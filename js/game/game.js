@@ -311,8 +311,9 @@ export function createGame(ctx) {
   // Lot 9k : caisses d'armes de la carte (achat et rachat en Zollars, js/core/armes/achat.js) : dessinées dans le groupe de leur étage, message à
   // deux cases et bouton tactile (js/game/achat-ui.js) ; aucune sous ?test=1&equilibrage=avant. Rien n'est écrit dans le stockage.
   const caissesListe = tableArmes ? lireCaisses(ctx.caisses) : [];
-  const caissesMesh = caissesListe.length && ctx.params.decorAvant !== true ? creerCaissesArmes({ caisses: caissesListe, groups: world.groups, armes: armesCfg }) : null;
+  const caissesMesh = caissesListe.length && ctx.params.decorAvant !== true ? creerCaissesArmes({ caisses: caissesListe, groups: world.groups, armes: armesCfg, couleurCraie: palette.stairsMark }) : null;
   const achatUi = caissesListe.length ? createAchatUi({ dict: ctx.dict, nomArme: (id) => ctx.dict[`game.armes.${id}`] ?? id, onAcheter: () => armesApi?.acheter() }) : null;
+  const PANNEAU_HAUTEUR = 40; // lot 9k, retours 1 : panneau d'une caisse, au-dessus de son couvercle (22 de haut)
   const distanceCaisses = Number.isFinite(ctx.reglages?.porte?.distance) ? ctx.reglages.porte.distance : 120; // deux cases, comme les portes
   const armesUi = tableArmes && armesCfg ? createArmesUi({ dict: ctx.dict, root: document.getElementById('game-root'), col: document.querySelector('.hud-tl'), centre: document.querySelector('.hud-tc'), donnees: armesCfg.donnees, choix: armesCfg.choix, annonce: (t) => ctx.ui?.setLive?.(t), onRecharger: () => armesApi?.recharger(), onChoisir: (i) => armesApi?.changerArme(i) }) : null;
   // Hauteur d'un étage (render.json) : le joueur reste à y = 0, c'est le monde qui descend quand il monte (world.setElevation).
@@ -1573,8 +1574,10 @@ export function createGame(ctx) {
     hud.update(sim.player, sim.kills, waveInfo(sim.waves), { chutes: sim.down.chutes, floor: multi ? pf() : null, maxWave: zoneCfg && !sim.waves.endless ? zoneCfg.wavesPerWorld : null, money: { balance: bank.balance(), gain: bank.gain(), gainMedailles: bank.gainMedailles() }, time: sim.time, trial: trialMode });
     floorFade.set(sim.trView.veil);
     porteMsg?.update(sim.player, pf(), sim.doors, !sim.dead);
-    achatUi?.update(sim.dead || sim.worldOver ? null : etatAchatCourant(), sim.time); // lot 9k
+    const etatAchatVu = sim.dead || sim.worldOver ? null : etatAchatCourant();
+    achatUi?.update(etatAchatVu, sim.time); // lot 9k
     caissesMesh?.etage(pf()); // lot 9k : caisses de l'étage du joueur seulement
+    if (caissesListe.length) majPanneaux(etatAchatVu); // lot 9k, retours 1 : contours jaunes et panneaux des caisses actives
     medaillesManche.update(sim.time, !sim.dead && !sim.worldOver);
     diamantsManche.update(sim.time, bank.gainDiamants(), bank.soldeDiamants(), !sim.dead && !sim.worldOver);
     hud.updateDown(sim.down, sim.dead, cfg.down); // lot 3l : E2-10 dans la colonne centrale du HUD (js/game/hud.js)
@@ -1670,6 +1673,34 @@ export function createGame(ctx) {
     if (!sim.inv || caissesListe.length === 0) return null;
     const c = caisseProche(caissesListe, sim.player, pf(), zonesOuvertes(), distanceCaisses, sim.caissesToutes);
     return c ? etatAchat({ caisse: c, inv: sim.inv, table: tableArmes, zollars: bank.balance(), debout: canMove(sim.down) && !sim.trView.locked && !sim.dead }) : null;
+  }
+
+  // Lot 9k, retours 1 (propriétaire : zones d'achat plus lisibles) : au-dessus de chaque caisse active de l'étage du joueur, visible à l'écran,
+  // un panneau HTML (arme, prix ou munitions ; prix jaune si l'achat est possible, grisé sinon), projeté à chaque image comme les étiquettes
+  // des fenêtres ; masqué pour la caisse proche (le message la remplace) et après la mort. Contour jaune au sol des caisses actives (dessin).
+  const panneauxEtat = []; // { id, x, y, visible } en pixels CSS (tests)
+  function majPanneaux(proche) {
+    const ouvertes = zonesOuvertes();
+    const actives = caissesListe.filter((c) => caisseActive(c, ouvertes, sim.caissesToutes)).map((c) => c.id);
+    caissesMesh?.actives(actives);
+    if (!achatUi) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const debout = canMove(sim.down) && !sim.trView.locked && !sim.dead;
+    panneauxEtat.length = 0;
+    const liste = [];
+    for (const c of caissesListe) {
+      let visible = !sim.dead && !sim.worldOver && c.floor === pf() && actives.includes(c.id) && proche?.caisse !== c.id;
+      let at = null;
+      if (visible) {
+        at = screenAt(c.x + c.w / 2, PANNEAU_HAUTEUR, c.y + c.h / 2);
+        visible = !at.behind && at.x >= 0 && at.x <= 1 && at.y >= 0 && at.y <= 1;
+      }
+      const etat = visible && sim.inv ? etatAchat({ caisse: c, inv: sim.inv, table: tableArmes, zollars: bank.balance(), debout }) : null;
+      liste.push({ id: c.id, visible: Boolean(etat), x: at ? at.x * w : 0, y: at ? at.y * h : 0, etat });
+      panneauxEtat.push({ id: c.id, x: at ? at.x * w : 0, y: at ? at.y * h : 0, visible: Boolean(etat) });
+    }
+    achatUi.panneaux(liste);
   }
 
   function zonesState() {
@@ -2049,7 +2080,8 @@ export function createGame(ctx) {
           liste: caissesListe.map((c) => ({ id: c.id, arme: c.arme, piece: c.piece, floor: c.floor, x: c.x, y: c.y, w: c.w, h: c.h, active: caisseActive(c, zonesOuvertes(), sim.caissesToutes) })),
           proche: etatAchatCourant(), toutes: sim.caissesToutes, zollars: bank.balance(), depense: bank.depense(), achats: sim.achats.map((a) => ({ ...a })),
           message: achatUi ? { texte: achatUi.texte(), visible: achatUi.element.dataset.visible === 'true' } : null, bouton: achatUi ? { visible: !achatUi.bouton.hidden } : null,
-          dessin: caissesMesh ? { maillages: caissesMesh.maillages, dessines: caissesMesh.dessines(), triangles: caissesMesh.triangles } : null,
+          dessin: caissesMesh ? { maillages: caissesMesh.maillages, dessines: caissesMesh.dessines(), triangles: caissesMesh.triangles, craies: caissesMesh.craiesVisibles() } : null,
+          panneaux: panneauxEtat.map((q) => ({ ...q, texte: achatUi?.textePanneau(q.id) ?? '' })),
         },
         stairLog: stairLog.map((l) => ({ ...l })),
         floorsMs: ctx.perf?.floorsMs ?? null,

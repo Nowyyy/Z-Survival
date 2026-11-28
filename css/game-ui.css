@@ -1162,7 +1162,7 @@
 
 /* ---------- Lot 9k : achat d'armes sur la carte (js/game/achat-ui.js) ---------- */
 /* Message à deux cases d'une caisse active, sous le joueur et au-dessus du message des portes (66 %) et des emplacements d'armes, aspect des blocs du HUD (suit --ui-k), sans transition (blocs fixes) ;
-   grisé quand l'achat est impossible (manque de Zollars, rechargement, à terre…). Touche « (B) » masquée sur écran tactile : le bouton la remplace. */
+   grisé quand l'achat est impossible (manque de Zollars, rechargement, à terre…). Touche « (E) » (lot 9k, retours 1 ; avant : B) masquée sur écran tactile : le bouton la remplace. */
 .achat-message {
   position: absolute;
   top: 62%;
@@ -1247,4 +1247,53 @@
 
 #game-root[data-input="touch"] .achat-touche {
   display: none;
+}
+
+/* Lot 9k, retours 1 (propriétaire : zones d'achat plus lisibles) : panneau au-dessus de chaque caisse active à l'écran (js/game/achat-ui.js,
+   placé par game.js) : nom de l'arme, puis prix (jaune des Zollars) ou munitions ; prix grisé quand l'achat est impossible. Aspect des blocs du HUD,
+   sans transition ni animation ; aucun clic (le bouton tactile et la touche E achètent). */
+.achat-panneaux {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.achat-panneau {
+  --panneau-x: 0px;
+  --panneau-y: 0px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--color-money);
+  border-radius: var(--hud-radius);
+  background: color-mix(in srgb, var(--hud-bg) calc(var(--hud-bg-alpha) * 100%), transparent);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--hud-fs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translate(calc(var(--panneau-x) - 50%), calc(var(--panneau-y) - 100%));
+}
+
+.achat-panneau[hidden] {
+  display: none;
+}
+
+.achat-panneau-prix {
+  color: var(--color-money);
+}
+
+.achat-panneau[data-possible="false"] {
+  border-color: var(--hud-border);
+}
+
+.achat-panneau[data-possible="false"] .achat-panneau-prix {
+  color: var(--color-text-muted);
 }
