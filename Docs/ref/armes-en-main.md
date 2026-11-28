@@ -199,7 +199,7 @@ Rayon du grand aligné sur son dessin (×1,11) ; recharge cartouche par cartouch
 - Cibles du prompt non tenues : aisance 0,75–0,85 (sans signification ici : 0,8 laisse mourir dans la manche), courbe 18–22 / 26–30 / 33–37, objets à +4–8 manches à chaque étape, Kar98k au-dessus du Colt.
 ### Caisses, achat (inchangé depuis la première proposition)
 - **Places** (deux par pièce, A recommandée) : aile A mur est (1455, 1240), B mur sud (1240, 2445) — toutes deux remplacent un objet du décor des murs (tous les murs libres de l'aile en portent) ; étage de gauche A mur est (1455, 1526), B mur ouest (1085, 1541) ; étage de droite A mur nord face sud (1665, 1965, remplace la carte murale), B mur est (2230, 2335).
-- **Touche B** (F = plein écran) ; message à deux cases « Acheter Winchester M1897 — 750 Z », « Munitions — 260 Z », grisé « … · Il manque 300 Z » ; bouton tactile « Acheter / 750 Z » ; son `arme-achat`.
+- **Touche B** (F = plein écran ; **E depuis les retours 1**, voir plus bas) ; message à deux cases « Acheter Winchester M1897 — 750 Z », « Munitions — 260 Z », grisé « … · Il manque 300 Z » ; bouton tactile « Acheter / 750 Z » ; son `arme-achat`.
 - Défaut des chemins relevé (existant) : un joueur resté dans une autre pièce, avec deux fenêtres ouvertes, fait boucler des zombies entre deux fenêtres.
 
 ## Résultats — partie C (caisses d'armes sur la carte, après « GO 9k » : « go comme ça, on testera »)
@@ -216,3 +216,11 @@ Rayon du grand aligné sur son dessin (×1,11) ; recharge cartouche par cartouch
 - **Trace** : premier écart au pas 1 dans les six scénarios, cause : la vie des zombies (`waves.hpMul`, scénarios 1 à 4 et 6) et les dégâts du Colt (scénario 5) ; `?test=1&equilibrage=avant` : identique à chaque pas à la référence du lot 9j.
 - **Lighthouse** (5 passes) : `index.html` 90, 90, 90, 90, 89 (médiane 90) ; `jeu.html` 78, 81, 76, 80, 80 (médiane 80, référence 80).
 - **Tests des bornes** : `tests/unit/equilibrage-armes.test.js` (prix 40–60 % des Zollars en poche, rachat 30–40 %, prix croissants, puissance à l'achat au-dessus du Colt, usure du pompe et de la Thompson, Kar98k plafonné par sa cadence, vie des zombies, coups inchangés) ; `lot9k-gel.test.js` (seule la vie change dans `waves.json`).
+
+## Retours du propriétaire après la fusion du lot 9k (retours 1, 28/11/2026)
+- « Rendre les zones d'achat d'arme plus lisibles » ; « retire la touche E pour changer d'arme et mets la touche d'achat / interaction sur E à la place de B ».
+- **Touches** : E achète (arme ou munitions) devant une caisse active ; B ne fait plus rien ; on change d'arme avec 1, 2 ou la molette (`ARME_CODES`, `js/game/input.js` ; `game.aria`, `game.achat.touche` « (E) »).
+- **Contour** : la craie des caisses de la carte prend le jaune `--game-stairs-mark` (celui des zones d'escalier utilisables) ; un maillage par caisse (géométrie du kit partagée), dessiné seulement si la caisse est active et à l'étage du joueur (`creerCaissesArmes(...).actives(ids)`) ; les caisses fermées n'ont plus de contour.
+- **Panneau** : au-dessus de chaque caisse active à l'écran (hauteur 40), nom de l'arme puis prix (jaune des Zollars si l'achat est possible, grisé sinon) ou « Munitions — N Z » si l'arme est portée ; masqué pour la caisse proche (le message à deux cases le remplace) et après la mort ; HTML décoratif (`aria-hidden`), placé à chaque image comme les étiquettes des fenêtres (`.achat-panneau`, `achat-ui.js` → `panneaux()`) ; `getState().caisses.panneaux` et `dessin.craies`.
+- Rendu : aucun appel de plus avec une seule caisse active (craie : 1 appel comme avant) ; +1 à l'étage quand le Kar98k et la Thompson sont actifs tous les deux.
+

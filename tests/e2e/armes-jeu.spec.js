@@ -244,9 +244,9 @@ test.describe('emplacements et changement d\'arme (partie E)', () => {
     });
     a = (await S(page)).armes;
     expect(a.emplacements.map((e) => e.id)).toEqual(['m1911', 'garand']);
-    // Touche E : vers le Colt ; ranger le Garand (0,30 s, son rythme) puis sortir le Colt (0,19 s, le sien), sans tir (retour du propriétaire).
+    // Touche 1 (lot 9k, retours 1 : E achète désormais ; avant : touche E) : vers le Colt ; ranger le Garand (0,30 s, son rythme) puis sortir le Colt (0,19 s, le sien), sans tir (retour du propriétaire).
     await page.mouse.move(400, 300);
-    await page.keyboard.press('KeyE');
+    await page.keyboard.press('Digit1');
     await page.evaluate(() => window.__zs.step(0.05));
     a = (await S(page)).armes;
     expect(a.actif).toBe('m1911');

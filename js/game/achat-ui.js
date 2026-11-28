@@ -2,6 +2,8 @@
 // grisé avec le manque ou le refus), un peu sous le message des portes, et bouton tactile contextuel au-dessus des emplacements d'armes (écran
 // tactile seulement, 44 px au moins). Lecture seule : l'état vient de js/core/armes/achat.js (etatAchat) ; le DOM n'est touché que quand le texte
 // change ; annoncé une fois par approche aux lecteurs d'écran (aria-live poli). Aucune écriture dans le stockage.
+// Retours 1 (propriétaire : zones d'achat plus lisibles) : panneaux au-dessus des caisses actives à l'écran (arme, puis prix ou munitions ; prix
+// jaune si l'achat est possible, grisé sinon), décoratifs (aria-hidden : le message près de la caisse est annoncé), positionnés par game.js.
 import { formatMoney } from '../core/economy.js';
 import { fmt } from './texts.js';
 
@@ -35,7 +37,11 @@ export function createAchatUi({ dict, root = document.getElementById('game-root'
     onAcheter();
   });
   bouton.addEventListener('pointerdown', (e) => e.stopPropagation()); // le bouton ne pose pas de stick
-  root.append(msg, bouton);
+  const panneauxRoot = document.createElement('div');
+  panneauxRoot.className = 'achat-panneaux';
+  panneauxRoot.setAttribute('aria-hidden', 'true');
+  root.append(panneauxRoot, msg, bouton);
+  const panneauxEls = new Map(); // id de caisse → { el, nom, prix, cle }
   let cle = null;
   let refusAffiche = null; // { texte, jusqua } : refus expliqué après un achat refusé (secondes de jeu)
 
@@ -72,6 +78,48 @@ export function createAchatUi({ dict, root = document.getElementById('game-root'
       if (etat) refusAffiche = { texte: texteDe(etat), jusqua: temps + 1.5 };
       cle = null;
     },
+    // liste : [{ id, visible, x, y (pixels CSS), etat (etatAchat ou null) }] ; le DOM n'est touché que quand le texte ou la place change.
+    panneaux(liste) {
+      for (const p of liste) {
+        let e = panneauxEls.get(p.id);
+        if (!e && !p.visible) continue;
+        if (!e) {
+          const el = document.createElement('span');
+          el.className = 'achat-panneau';
+          el.hidden = true;
+          const nomEl = document.createElement('span');
+          nomEl.className = 'achat-panneau-nom';
+          const prixEl = document.createElement('span');
+          prixEl.className = 'achat-panneau-prix';
+          el.append(nomEl, prixEl);
+          panneauxRoot.append(el);
+          e = { el, nom: nomEl, prix: prixEl, cle: null, place: null };
+          panneauxEls.set(p.id, e);
+        }
+        if (e.el.hidden === p.visible) e.el.hidden = !p.visible;
+        if (!p.visible || !p.etat) continue;
+        const etat = p.etat;
+        const nom = nomArme(etat.arme);
+        const prixTexte = etat.action === 'munitions' ? t('game.achat.munitions', { prix: formatMoney(etat.prix) }) : t('game.achat.prixCourt', { prix: formatMoney(etat.prix) });
+        const k = `${nom}|${prixTexte}|${etat.possible}`;
+        if (k !== e.cle) {
+          e.cle = k;
+          e.nom.textContent = nom;
+          e.prix.textContent = prixTexte;
+          e.el.dataset.possible = etat.possible ? 'true' : 'false';
+        }
+        const place = `${p.x.toFixed(1)}|${p.y.toFixed(1)}`;
+        if (place !== e.place) {
+          e.place = place;
+          e.el.style.setProperty('--panneau-x', `${p.x.toFixed(1)}px`);
+          e.el.style.setProperty('--panneau-y', `${p.y.toFixed(1)}px`);
+        }
+      }
+    },
+    textePanneau(id) {
+      const e = panneauxEls.get(id);
+      return e && !e.el.hidden ? `${e.nom.textContent} ${e.prix.textContent}` : '';
+    },
     texte: () => texte.textContent,
     get element() {
       return msg;
@@ -82,6 +130,7 @@ export function createAchatUi({ dict, root = document.getElementById('game-root'
     dispose() {
       msg.remove();
       bouton.remove();
+      panneauxRoot.remove();
     },
   };
 }
