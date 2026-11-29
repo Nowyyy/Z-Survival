@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "latest": "v0.8",
+  "latest": "v0.9",
   "versions": [
     {
       "id": "v0.1",
@@ -85,10 +85,21 @@
       "title": "Menus, monnaies d'amélioration et caisses. Interfaces pour grands écrans. Portes qui annoncent leur manche. Moins de br…",
       "date": "2026-11-15",
       "branch": "dev",
-      "ref": "df723e89372e9a5d93b4ac184181b3532aacd0aa",
+      "ref": "e6550bf6013fafbf9d0dda14e5a3145686ca0753",
+      "entry": "jeu.html",
+      "status": "archive",
+      "note": "Hash : tête de main archivée au lot 9m (e6550bf, fusion de la Pull Request #143) ; même jeu que df723e8 (tête de dev au lot 8m) : seuls diffèrent la publication du lot 8m (versions.json, noms, journal, documentation, tests) et le seed."
+    },
+    {
+      "id": "v0.9",
+      "label": "V0.9",
+      "title": "8 armes. Thème Seconde Guerre Mondiale (personnages, décor, armes, menus). Monnaies renommées. Équilibrage provisoire.…",
+      "date": "2026-11-29",
+      "branch": "dev",
+      "ref": "a30acafd7b2165cfd2e5190c02610aaeffda9fd7",
       "entry": "jeu.html",
       "status": "actuelle",
-      "note": "Menu principal (onglets, Personnage, Boutique, Studio, Profil, Options), diamants et médailles gardés, caisses à pitié et ouvertures en 3D, sons et musique du menu, sauvegarde v2, interfaces pour grands écrans, tirs par-dessus les meubles bas et à travers les grilles, nettoyage et tests allégés."
+      "note": "Huit armes, thème 1942 (soldats, zombies soldats, décor, intérieur, mobilier, menus), monnaies renommées, armes à acheter sur la carte, équilibrage provisoire, retour au menu sans rechargement, tests allégés ; publiée à l'heure dite depuis l'instantané publication/v0.9 (lot 9m)."
     }
   ],
   "dev": {

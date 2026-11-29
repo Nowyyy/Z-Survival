@@ -14,8 +14,8 @@ const OLD_VERSIONS = [{ version: 'V0.1', lot: 'lot-1' }, { version: 'V0.2', lot:
 const oldChangelog = { ...changelog, versions: OLD_VERSIONS };
 // Lot 5f : V0.6 publiée (actuelle, branche dev), V0.5 archivée. La liste figée d'avant le lot 5g décrit V0.1 à V0.5 (V0.5 en cours) : elle est comparée
 // à versions.json tel qu'il était avant la publication de V0.6 (même fichier sans V0.6, V0.5 actuelle et latest).
-// Lot 5p : V0.7 publiée ; avantV06 retire aussi V0.7 (avant : V0.6 seulement). Lot 8m : V0.8 publiée ; avantV06 retire aussi V0.8.
-const avantV06 = { ...real, latest: 'v0.5', versions: real.versions.filter((v) => !['v0.6', 'v0.7', 'v0.8'].includes(v.id)).map((v) => (v.id === 'v0.5' ? { ...v, status: 'actuelle' } : v)) };
+// Lot 5p : V0.7 publiée ; avantV06 retire aussi V0.7 (avant : V0.6 seulement). Lot 8m : V0.8 publiée ; avantV06 retire aussi V0.8. Lot 9m : V0.9 publiée ; avantV06 retire aussi V0.9.
+const avantV06 = { ...real, latest: 'v0.5', versions: real.versions.filter((v) => !['v0.6', 'v0.7', 'v0.8', 'v0.9'].includes(v.id)).map((v) => (v.id === 'v0.5' ? { ...v, status: 'actuelle' } : v)) };
 const FUSION_4B = 'e6cf00e0392250d1125e4c14c11a91837fca29db'; // fusion de lot-4b dans main (Pull Request #20), ancien ref de V0.5
 const clone = () => structuredClone(real);
 const errorsOf = (data) => validateVersions(data).errors.join('\n');
@@ -28,11 +28,12 @@ describe('versions.json du dépôt', () => {
   // Lot 5f : avant « V0.1 à V0.5, V0.5 actuelle et latest » ; après : V0.6 ajoutée (branche dev), actuelle et latest, V0.5 archive.
   // Lot 5p : avant « V0.1 à V0.6, V0.6 actuelle et latest, V0.1 à V0.5 archivées » ; après : V0.7 ajoutée (branche dev), actuelle et latest, V0.6 archive.
   // Lot 8m : avant « V0.1 à V0.7, V0.7 actuelle et latest, V0.1 à V0.6 archivées » ; après : V0.8 ajoutée (branche dev), actuelle et latest, V0.7 archive.
-  it('liste V0.1 à V0.8 dans l\'ordre, V0.8 actuelle et latest, V0.1 à V0.7 archivées', () => {
-    expect(real.versions.map((v) => [v.id, v.branch])).toEqual([['v0.1', 'lot-1'], ['v0.2', 'lot-1d'], ['v0.3', 'lot-2c'], ['v0.4', 'lot-3e'], ['v0.5', 'lot-4b'], ['v0.6', 'dev'], ['v0.7', 'dev'], ['v0.8', 'dev']]);
-    expect(real.latest).toBe('v0.8');
-    expect(real.versions.filter((v) => v.status === 'actuelle').map((v) => v.id)).toEqual(['v0.8']);
-    expect(real.versions.filter((v) => v.status === 'archive').map((v) => v.id)).toEqual(['v0.1', 'v0.2', 'v0.3', 'v0.4', 'v0.5', 'v0.6', 'v0.7']);
+  // Lot 9m : avant « V0.1 à V0.8, V0.8 actuelle et latest, V0.1 à V0.7 archivées » ; après : V0.9 ajoutée (branche dev), actuelle et latest, V0.8 archive.
+  it('liste V0.1 à V0.9 dans l\'ordre, V0.9 actuelle et latest, V0.1 à V0.8 archivées', () => {
+    expect(real.versions.map((v) => [v.id, v.branch])).toEqual([['v0.1', 'lot-1'], ['v0.2', 'lot-1d'], ['v0.3', 'lot-2c'], ['v0.4', 'lot-3e'], ['v0.5', 'lot-4b'], ['v0.6', 'dev'], ['v0.7', 'dev'], ['v0.8', 'dev'], ['v0.9', 'dev']]);
+    expect(real.latest).toBe('v0.9');
+    expect(real.versions.filter((v) => v.status === 'actuelle').map((v) => v.id)).toEqual(['v0.9']);
+    expect(real.versions.filter((v) => v.status === 'archive').map((v) => v.id)).toEqual(['v0.1', 'v0.2', 'v0.3', 'v0.4', 'v0.5', 'v0.6', 'v0.7', 'v0.8']);
     expect(validateVersions(avantV06)).toEqual({ ok: true, errors: [] });
   });
 
@@ -41,15 +42,17 @@ describe('versions.json du dépôt', () => {
   // Lot 5f : V0.6 vient de la branche dev (pas d'un lot) ; avant : chaque version (V0.1 à V0.5) désignait un lot. V0.1 à V0.5 le font toujours.
   // Lot 5p : V0.7 vient aussi de la branche dev (avant : V0.6 seulement).
   // Lot 8m : V0.8 vient aussi de la branche dev (avant : V0.6 et V0.7).
-  it('chaque version désigne un lot du journal (data/changelog.json → lots), sauf V0.6, V0.7 et V0.8 (branche dev) ; plus de liste « versions » ; liste d\'avant le lot 5g toujours cohérente', () => {
+  // Lot 9m : V0.9 vient aussi de la branche dev (avant : V0.6 à V0.8).
+  it('chaque version désigne un lot du journal (data/changelog.json → lots), sauf V0.6 à V0.9 (branche dev) ; plus de liste « versions » ; liste d\'avant le lot 5g toujours cohérente', () => {
     expect(changelog.versions).toBeUndefined();
-    for (const v of real.versions.filter((x) => !['v0.6', 'v0.7', 'v0.8'].includes(x.id))) expect(changelog.lots.map((e) => e.name), v.id).toContain(v.branch);
+    for (const v of real.versions.filter((x) => !['v0.6', 'v0.7', 'v0.8', 'v0.9'].includes(x.id))) expect(changelog.lots.map((e) => e.name), v.id).toContain(v.branch);
     expect(real.versions.find((v) => v.id === 'v0.6').branch).toBe(real.dev.branch);
     expect(real.versions.find((v) => v.id === 'v0.7').branch).toBe(real.dev.branch);
     expect(real.versions.find((v) => v.id === 'v0.8').branch).toBe(real.dev.branch);
+    expect(real.versions.find((v) => v.id === 'v0.9').branch).toBe(real.dev.branch);
     expect(checkChangelogConsistency(avantV06, oldChangelog)).toEqual({ ok: true, errors: [] });
     expect(avantV06.versions.map((v) => v.label)).toEqual(OLD_VERSIONS.map((v) => v.version));
-    expect(real.versions.map((v) => v.label)).toEqual([...OLD_VERSIONS.map((v) => v.version), 'V0.6', 'V0.7', 'V0.8']);
+    expect(real.versions.map((v) => v.label)).toEqual([...OLD_VERSIONS.map((v) => v.version), 'V0.6', 'V0.7', 'V0.8', 'V0.9']);
   });
 
   // Lot 5f : avant « V0.5 : fusion de lot-4b dans main (2 parents) » ; après : V0.5 = tête de main archivée (descend de cette fusion, qui a 2 parents),
@@ -58,9 +61,12 @@ describe('versions.json du dépôt', () => {
   // V0.7 = fusion dans dev (2 parents) qui descend de V0.6.
   // Lot 8m : V0.7 = tête de main archivée (fusion de la Pull Request #65, 2 parents ; avant : 3740ffd, fusion dans dev, 2 parents), qui descend de 3740ffd ;
   // V0.8 = tête de dev au départ du lot 8m (commit du seed, 1 parent : la fusion de lot-8l, 2 parents), qui descend de V0.7.
+  // Lot 9m : V0.8 = tête de main archivée (fusion de la Pull Request #143, 2 parents ; avant : df723e8, commit du seed, 1 parent), qui descend de df723e8 ;
+  // V0.9 = tête de dev au départ du lot 9m (fusion de lot-9l, 2 parents), qui descend de V0.8.
+  const ANCIEN_V08 = 'df723e89372e9a5d93b4ac184181b3532aacd0aa'; // ancien ref de V0.8 (lot 8m)
   const CEF_V06 = 'cef11b3158b0e62156aef2fb8187d44d9e8508e6'; // ancien ref de V0.6 (lot 5f)
   const ANCIEN_V07 = '3740ffd05fdb4e0a97680862711a392e4568a2f3'; // ancien ref de V0.7 (lot 5p)
-  it('gèle des hash qui existent dans le dépôt et désignent la bonne branche (V0.1 à V0.4 : tête de la branche ; V0.5 : tête de main issue de la fusion de lot-4b ; V0.6 et V0.7 : tête de main ; V0.8 : commit du seed sur dev, après la fusion de lot-8l)', () => {
+  it('gèle des hash qui existent dans le dépôt et désignent la bonne branche (V0.1 à V0.4 : tête de la branche ; V0.5 : tête de main issue de la fusion de lot-4b ; V0.6 à V0.8 : tête de main ; V0.9 : fusion de lot-9l dans dev)', () => {
     let history = true;
     try {
       execFileSync('git', ['cat-file', '-e', `${real.versions[0].ref}^{commit}`], { stdio: 'ignore' });
@@ -71,11 +77,7 @@ describe('versions.json du dépôt', () => {
     for (const v of real.versions) {
       execFileSync('git', ['cat-file', '-e', `${v.ref}^{commit}`]);
       const parents = execFileSync('git', ['log', '-1', '--format=%P', v.ref], { encoding: 'utf8' }).trim().split(' ');
-      if (v.id === 'v0.6' || v.id === 'v0.7') expect(parents, v.id).toHaveLength(2);
-      if (v.id === 'v0.8') {
-        expect(parents, v.id).toHaveLength(1);
-        expect(execFileSync('git', ['log', '-1', '--format=%P', parents[0]], { encoding: 'utf8' }).trim().split(' '), 'parent de v0.8').toHaveLength(2);
-      }
+      if (['v0.6', 'v0.7', 'v0.8', 'v0.9'].includes(v.id)) expect(parents, v.id).toHaveLength(2); // lot 9m : v0.8 (avant : 1 parent, le seed) et v0.9
     }
     const ref = (id) => real.versions.find((v) => v.id === id).ref;
     expect(execFileSync('git', ['log', '-1', '--format=%P', FUSION_4B], { encoding: 'utf8' }).trim().split(' ')).toHaveLength(2);
@@ -85,6 +87,8 @@ describe('versions.json du dépôt', () => {
     execFileSync('git', ['merge-base', '--is-ancestor', ref('v0.6'), ref('v0.7')]);
     execFileSync('git', ['merge-base', '--is-ancestor', ANCIEN_V07, ref('v0.7')]);
     execFileSync('git', ['merge-base', '--is-ancestor', ref('v0.7'), ref('v0.8')]);
+    execFileSync('git', ['merge-base', '--is-ancestor', ANCIEN_V08, ref('v0.8')]); // lot 9m
+    execFileSync('git', ['merge-base', '--is-ancestor', ref('v0.8'), ref('v0.9')]); // lot 9m
   });
 
   it('dev : branche dev servie à next/', () => {
@@ -154,7 +158,7 @@ describe('validateVersions : cohérence', () => {
   });
 
   it('latest inexistant refusé', () => {
-    expect(errorsOf({ ...clone(), latest: 'v0.9' })).toContain('latest : identifiant de version inexistant');
+    expect(errorsOf({ ...clone(), latest: 'v0.10' })).toContain('latest : identifiant de version inexistant');
   });
 
   it('latest qui n\'est pas la version actuelle refusé', () => {
