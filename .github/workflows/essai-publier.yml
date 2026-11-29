@@ -1,0 +1,25 @@
+name: Essai publication
+# Lot 9m : essai du mécanisme de publication planifiée (publier.yml) vers essai/publication-10-cible, jamais main ; branche d'essai seulement.
+run-name: Publication v0.9 essai-9m-10
+on:
+  push:
+    branches: ['essai/publication-10']
+permissions: {}
+jobs:
+  essai:
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+      pull-requests: write
+      actions: read
+    uses: ./.github/workflows/publier.yml
+    with:
+      version: v0.9
+      pr: '209'
+      sha: 1c61961c20761af4a7c33e05c0ce6694a52b0db7
+      heure: '2026-11-29T23:01:32Z'
+      essai: true
+      id: essai-9m-10
+      cible: essai/publication-10-cible
+      base: dev
