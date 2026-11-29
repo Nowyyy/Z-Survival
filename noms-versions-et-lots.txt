@@ -304,7 +304,7 @@ afficher: oui
 [lot-9l]
 version: v0.9
 nom: Fin de la V0.9 : tests allégés et nettoyage
-description: Tests regroupés et remesurés, code et réglages inutiles retirés, documentation remise à jour et quelques textes corrigés ; rien ne change dans le jeu.
+description: Tests regroupés et remesurés, code et réglages inutiles retirés, documentation à jour, quelques textes corrigés ; avec les animations réduites, un escalier n'est plus pris en passant à côté.
 afficher: non
 
 [v0.9]

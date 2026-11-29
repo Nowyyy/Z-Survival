@@ -30,8 +30,9 @@
 - `lot-9l` (v0.9, 2026-11-29) « Fin de la V0.9 : tests allégés et nettoyage » (3 points) ; bloc `[lot-9l]` (`afficher: non`).
 ## Passages du seed à réécrire par le propriétaire
 - l. 3 (lot 9l fait) ; « Tests » (21 zones : la zone `cinematiques` du lot 14a est repartie avec lui, référence du complet 9 586 s, exécutions et durées de la V0.9) ; « Documentation » (bilans de la V0.8 regroupés, archive `audits-v0.8-v0.9.md`) ; « Branches » (branches de la V0.8 et de la V0.9 à supprimer) ; l. 84 (option `RETOUR_SANS_RECHARGEMENT` retirée) ; l. 105 (`retours-9a.md` toujours séparé) ; « Lighthouse » (`tokens.css` 23 381 octets sur `dev`).
-## Retours 1 (propriétaire, 29/11)
-- Branches supprimées par toi (26) : il ne reste que `main`, `dev`, `archive` et `lot-9l`. Bloc `[v0.9]` écrit sous ta dictée dans `noms-versions-et-lots.txt` : `nom: V0.9`, `description: 8 armes. Thème 1942 (personnages, décor, armes, menus). Monnaies renommées. Équilibrage provisoire. Retour au menu sans rechargement de la page.` (144 caractères) ; aucun autre texte du fichier changé.
+## Retours du propriétaire (29/11)
+- **1** Branches supprimées par toi (26) : il ne reste que `main`, `dev`, `archive` et `lot-9l`. Bloc `[v0.9]` écrit sous ta dictée dans `noms-versions-et-lots.txt` : `nom: V0.9`, `description: 8 armes. Thème 1942 (personnages, décor, armes, menus). Monnaies renommées. Équilibrage provisoire. Retour au menu sans rechargement de la page.` (144 caractères) ; aucun autre texte du fichier changé.
+- **2** Bug signalé (capture, manche 31) : « téléporté en haut sans passer par l'escalier ». Cause : en mouvement réduit, toucher la zone de déclenchement d'un escalier par n'importe quel côté changeait d'étage (`js/game/game.js`) ; sans mouvement réduit, la montée exigeait déjà de marcher vers l'escalier (composante ≥ 0,3, inchangée, ton choix). Correction : même règle en mouvement réduit, échange immédiat gardé ; test `etage.spec` (échoue sans la correction) ; trace identique ; étages verts en bureau et en mobile ; journal (4e point) et bloc `[lot-9l]` mis à jour.
 ## À faire par moi
 1. ~~Supprimer les 26 branches listées~~ (fait le 29/11).
 2. Vérifier rapidement `…/dev/jeu.html` : menu, une partie, une caisse de la Boutique, une caisse d'armes.
