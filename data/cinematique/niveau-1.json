@@ -315,12 +315,12 @@
           "position": [
             44,
             14,
-            1571
+            1566
           ],
           "cible": [
             -14,
             -4,
-            1560
+            1555
           ],
           "focale": 24
         },
@@ -329,12 +329,12 @@
           "position": [
             40,
             16,
-            1569
+            1564
           ],
           "cible": [
             -18,
             -4,
-            1559
+            1554
           ],
           "focale": 26,
           "interpolation": "douce"
@@ -433,12 +433,12 @@
           "position": [
             -12,
             9,
-            1566
+            1561
           ],
           "cible": [
             -34,
             0,
-            1562
+            1557
           ],
           "focale": 35
         },
@@ -447,12 +447,12 @@
           "position": [
             -14,
             8,
-            1563
+            1558
           ],
           "cible": [
             -34,
             0,
-            1557
+            1552
           ],
           "focale": 42,
           "interpolation": "douce",
@@ -466,12 +466,12 @@
           "position": [
             -14,
             8,
-            1563
+            1558
           ],
           "cible": [
             -34,
             0,
-            1560
+            1555
           ],
           "focale": 42
         }
@@ -589,12 +589,12 @@
           "position": [
             -4,
             30,
-            1577
+            1572
           ],
           "cible": [
             -14,
             0,
-            1559
+            1554
           ],
           "focale": 26,
           "secousse": {
@@ -863,6 +863,20 @@
           1
         ]
       ],
+      "epave": [
+        [
+          0,
+          0
+        ],
+        [
+          1.5,
+          0
+        ],
+        [
+          1.55,
+          1
+        ]
+      ],
       "sons": [
         {
           "t": 1.45,
@@ -913,37 +927,36 @@
         ]
       ],
       "provisoire": [
-        "dev.cinematique.provisoire.extirper",
-        "dev.cinematique.provisoire.chute"
+        "dev.cinematique.provisoire.extirper"
       ],
       "cameras": [
         {
           "t": 0,
           "position": [
-            1640,
-            1790,
-            42
-          ],
-          "cible": [
-            1683,
-            1690,
+            1645,
+            1772,
             26
           ],
-          "focale": 30
+          "cible": [
+            1690,
+            1700,
+            10
+          ],
+          "focale": 32
         },
         {
           "t": 7,
           "position": [
-            1630,
-            1780,
-            34
+            1638,
+            1766,
+            24
           ],
           "cible": [
-            1665,
+            1676,
             1712,
-            12
+            8
           ],
-          "focale": 32,
+          "focale": 34,
           "interpolation": "douce"
         }
       ],
@@ -952,42 +965,31 @@
           {
             "t": 0,
             "position": [
-              1685,
-              1666,
+              1691,
+              1688,
               0
             ],
-            "cap": 90,
-            "pose": "touche",
+            "cap": 120,
+            "pose": "terre",
             "phase": 0,
-            "vitesse": 1.2
+            "vitesse": 0.5
           },
           {
-            "t": 1.8,
+            "t": 3,
             "position": [
-              1685,
-              1666,
-              12
+              1680,
+              1706,
+              0
             ]
           },
           {
-            "t": 2.8,
-            "position": [
-              1676,
-              1700,
-              14
-            ],
-            "pose": "touche"
-          },
-          {
-            "t": 3.4,
+            "t": 4.2,
             "position": [
               1672,
               1716,
               0
             ],
-            "pose": "terre",
-            "phase": 0,
-            "vitesse": 0.4
+            "cap": 140
           }
         ],
         "colt": [
@@ -1018,10 +1020,10 @@
           "provisoire": true
         },
         {
-          "t": 3.3,
-          "son": "joueur-chute",
+          "t": 3.5,
+          "son": "joueur-blesse",
           "variante": 0,
-          "gain": 0.9,
+          "gain": 0.7,
           "provisoire": true
         }
       ]
@@ -1056,27 +1058,27 @@
         {
           "t": 0,
           "position": [
-            1630,
-            1772,
-            34
+            1640,
+            1770,
+            30
           ],
           "cible": [
-            1690,
             1695,
-            20
+            1698,
+            14
           ],
           "focale": 32
         },
         {
-          "t": 2.5,
+          "t": 3.6,
           "position": [
-            1630,
-            1772,
-            30
+            1632,
+            1770,
+            28
           ],
           "cible": [
-            1682,
-            1712,
+            1686,
+            1708,
             14
           ],
           "focale": 34,
@@ -1125,7 +1127,7 @@
               1716,
               0
             ],
-            "cap": 300,
+            "cap": 330,
             "pose": "terre",
             "phase": 0,
             "vitesse": 0.4
@@ -1135,30 +1137,54 @@
           {
             "t": 0,
             "position": [
-              1685,
-              1666,
-              4
+              1700,
+              1689,
+              0
             ],
-            "cap": 90,
-            "pose": "touche",
+            "cap": 110,
+            "pose": "terre",
+            "phase": 0,
+            "vitesse": 0.3,
+            "visible": false
+          },
+          {
+            "t": 1,
+            "visible": true
+          },
+          {
+            "t": 2.2,
+            "position": [
+              1698,
+              1700,
+              0
+            ]
+          },
+          {
+            "t": 2.3,
+            "pose": "relevage",
+            "phase": 0
+          },
+          {
+            "t": 3.1,
+            "phase": 1
+          },
+          {
+            "t": 3.1,
+            "pose": "marche",
             "phase": 0,
             "vitesse": 0.8
           },
           {
-            "t": 1.6,
-            "position": [
-              1685,
-              1666,
-              14
-            ]
-          },
-          {
-            "t": 2.5,
+            "t": 3.7,
             "position": [
               1688,
-              1708,
-              6
+              1707,
+              0
             ],
+            "cap": 200
+          },
+          {
+            "t": 3.7,
             "pose": "touche",
             "phase": 0,
             "vitesse": 2.2
@@ -1168,7 +1194,7 @@
             "position": [
               1682,
               1712,
-              4
+              0
             ],
             "cap": 160
           },
@@ -1201,28 +1227,28 @@
       },
       "sons": [
         {
-          "t": 0.5,
+          "t": 1,
           "son": "zombie-gemissement",
           "variante": 0,
           "gain": 0.8,
           "provisoire": true
         },
         {
-          "t": 2.4,
+          "t": 3.6,
           "son": "zombie-attaque",
           "variante": 1,
           "gain": 1,
           "provisoire": true
         },
         {
-          "t": 2.9,
+          "t": 3.9,
           "son": "joueur-blesse",
           "variante": 0,
           "gain": 0.9,
           "provisoire": true
         },
         {
-          "t": 4.2,
+          "t": 4.6,
           "son": "zombie-grognement",
           "variante": 2,
           "gain": 0.8,
@@ -2065,31 +2091,46 @@
           "focale": 30
         },
         {
-          "t": 4.4,
+          "t": 4,
           "position": [
-            2300,
+            2310,
             1850,
-            85
+            80
           ],
           "cible": [
-            2430,
-            1932,
+            2425,
+            1925,
             30
           ],
           "focale": 30,
           "interpolation": "douce"
         },
         {
-          "t": 6,
+          "t": 4.05,
           "position": [
-            2320,
-            1860,
-            80
+            2470,
+            2110,
+            70
           ],
           "cible": [
             2430,
             1960,
-            28
+            30
+          ],
+          "focale": 32,
+          "interpolation": "coupe"
+        },
+        {
+          "t": 6,
+          "position": [
+            2465,
+            2100,
+            72
+          ],
+          "cible": [
+            2430,
+            1955,
+            32
           ],
           "focale": 32,
           "interpolation": "douce"
@@ -2107,10 +2148,10 @@
             "cap": 8,
             "pose": "marche",
             "phase": 0,
-            "vitesse": 2.736
+            "vitesse": 2.951
           },
           {
-            "t": 2,
+            "t": 1.85,
             "position": [
               2000,
               1790,
@@ -2119,40 +2160,39 @@
             "cap": 15
           },
           {
-            "t": 4.4,
+            "t": 4,
             "position": [
-              2430,
-              1905,
+              2420,
+              1900,
               0
             ],
-            "cap": 90
+            "cap": 80
           },
           {
-            "t": 4.5,
-            "pose": "repos",
-            "phase": 0
-          },
-          {
-            "t": 5,
+            "t": 4.05,
             "position": [
               2430,
-              1940,
-              18
-            ]
-          },
-          {
-            "t": 5.6,
-            "position": [
-              2430,
-              1985,
+              1990,
               0
             ],
+            "cap": 90,
             "pose": "relevage",
-            "phase": 0.5
+            "phase": 0.3,
+            "interpolation": "coupe"
+          },
+          {
+            "t": 4.9,
+            "phase": 1
+          },
+          {
+            "t": 4.9,
+            "pose": "repos",
+            "phase": 0,
+            "vitesse": 0.3
           },
           {
             "t": 6,
-            "phase": 1
+            "cap": 270
           }
         ],
         "camarade": [
@@ -2242,14 +2282,7 @@
           "provisoire": true
         },
         {
-          "t": 4.2,
-          "son": "pas-exterieur",
-          "variante": 0,
-          "gain": 0.7,
-          "provisoire": true
-        },
-        {
-          "t": 5.6,
+          "t": 4.05,
           "son": "joueur-chute",
           "variante": 1,
           "gain": 0.8,
@@ -2267,7 +2300,7 @@
     {
       "id": "p11-planches",
       "nom": "dev.cinematique.plan.p11",
-      "duree": 9,
+      "duree": 5.5,
       "decor": "carte",
       "brume": {
         "pres": 400,
@@ -2280,38 +2313,39 @@
           0.6
         ],
         [
-          9,
+          5.5,
           0.3
         ]
       ],
       "fenetre": [
         {
           "t": 0,
-          "planches": 0,
-          "reparation": 0
-        },
-        {
-          "t": 1.8,
-          "planches": 1,
-          "reparation": 0
-        },
-        {
-          "t": 3.6,
           "planches": 2,
           "reparation": 0
         },
         {
-          "t": 5.4,
+          "t": 1.79,
+          "planches": 2,
+          "reparation": 1
+        },
+        {
+          "t": 1.8,
           "planches": 3,
           "reparation": 0
         },
         {
-          "t": 7.2,
+          "t": 3.59,
+          "planches": 3,
+          "reparation": 1
+        },
+        {
+          "t": 3.6,
           "planches": 4,
           "reparation": 0
         }
       ],
       "provisoire": [
+        "dev.cinematique.provisoire.barricader",
         "dev.cinematique.provisoire.mains"
       ],
       "cameras": [
@@ -2319,8 +2353,8 @@
           "t": 0,
           "position": [
             2470,
-            2120,
-            85
+            2110,
+            80
           ],
           "cible": [
             2430,
@@ -2330,10 +2364,10 @@
           "focale": 32
         },
         {
-          "t": 9,
+          "t": 5.5,
           "position": [
-            2455,
-            2080,
+            2458,
+            2085,
             72
           ],
           "cible": [
@@ -2365,7 +2399,7 @@
             "t": 0,
             "position": [
               2430,
-              1900,
+              1890,
               0
             ],
             "cap": 90,
@@ -2375,11 +2409,11 @@
             "visible": false
           },
           {
-            "t": 5.6,
+            "t": 2.6,
             "visible": true
           },
           {
-            "t": 6.4,
+            "t": 3.3,
             "position": [
               2430,
               1918,
@@ -2387,7 +2421,7 @@
             ]
           },
           {
-            "t": 6.5,
+            "t": 3.4,
             "pose": "arracher",
             "phase": 0,
             "vitesse": 0.9
@@ -2398,40 +2432,26 @@
         {
           "t": 0,
           "son": "planche-posee",
-          "variante": 0,
+          "variante": 2,
           "gain": 0.9,
           "provisoire": true
         },
         {
           "t": 1.8,
           "son": "planche-posee",
-          "variante": 1,
-          "gain": 0.9,
-          "provisoire": true
-        },
-        {
-          "t": 3.6,
-          "son": "planche-posee",
-          "variante": 2,
-          "gain": 0.9,
-          "provisoire": true
-        },
-        {
-          "t": 5.4,
-          "son": "planche-posee",
           "variante": 3,
           "gain": 0.9,
           "provisoire": true
         },
         {
-          "t": 6.6,
+          "t": 3.4,
           "son": "zombie-grognement",
           "variante": 2,
           "gain": 0.9,
           "provisoire": true
         },
         {
-          "t": 7.4,
+          "t": 4,
           "son": "planche-craquement",
           "variante": 0,
           "gain": 0.9,
@@ -2472,8 +2492,8 @@
         {
           "t": 0,
           "position": [
-            2455,
-            2080,
+            2458,
+            2085,
             72
           ],
           "cible": [

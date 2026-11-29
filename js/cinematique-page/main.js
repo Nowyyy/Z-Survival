@@ -270,7 +270,7 @@ async function demarrer() {
       plan: dernier ? { index: dernier.plan.index, id: dernier.plan.id, nom: t(dernier.plan.nom), decor: dernier.plan.decor, provisoire: dernier.plan.provisoire.map((k) => t(k)) } : null,
       render: { calls: mesure.calls, triangles: mesure.triangles, max: { ...mesure.max } },
       acteurs: dernier ? dernier.acteurs.filter((a) => a.visible).map((a) => a.id) : [],
-      noir: dernier?.noir ?? 0, feu: dernier?.feu ?? 0, fenetre: dernier ? { ...dernier.fenetre } : null, camera: dernier ? { ...dernier.camera } : null,
+      noir: dernier?.noir ?? 0, feu: dernier?.feu ?? 0, epave: carte.stats().epave, fenetre: dernier ? { ...dernier.fenetre } : null, camera: dernier ? { ...dernier.camera } : null,
       sons: sons.etat(),
     });
     window.__zsCine = {

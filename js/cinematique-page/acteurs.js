@@ -89,7 +89,7 @@ export async function creerActeurs({ timeline, settings, palette, lookup, scenes
   atlas.magFilter = THREE.LinearFilter;
   atlas.needsUpdate = true;
   const matAvion = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true });
-  const matVerre = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--game-wreck-glass'), transparent: true, opacity: 0.3, depthWrite: false });
+  const matVerre = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--game-wreck-glass'), transparent: true, opacity: 0.45, depthWrite: false });
   const matDisque = new THREE.MeshBasicMaterial({ color: couleur(lookup, '--game-wreck-metal'), transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide });
   const matBloc = new THREE.MeshLambertMaterial({ color: couleur(lookup, '--game-provisoire') });
   const kitArmes = armes ? creerKitArmes({ donnees: armes.donnees, palette: armes.palette }) : null;

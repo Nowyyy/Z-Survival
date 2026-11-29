@@ -35,7 +35,7 @@ test('cinématique du niveau 1 : la page s\'ouvre, ?test=1 va à un temps donné
   expect(depart.erreur).toBe(null);
   expect(depart.pret).toBe(true);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
-  expect(depart.duree).toBe(80);
+  expect(depart.duree).toBe(76.5);
   expect(depart.plans).toHaveLength(12);
   expect(depart.lecture).toBe(false);
   for (const [i, p] of depart.plans.entries()) {
@@ -47,13 +47,19 @@ test('cinématique du niveau 1 : la page s\'ouvre, ?test=1 va à un temps donné
     expect(s.render.triangles, p.id).toBeLessThanOrEqual(60_000);
     await expect(page.locator('#cine-plan')).toContainText(`Plan ${i + 1}/12`);
   }
+  // Retours 1 : l'épave de la carte (avion, cratère, traînée) est retirée du rendu avant l'impact du plan 5, remise ensuite.
+  const avant = await page.evaluate(() => window.__zsCine.aller(24.5));
+  expect(avant.epave.visible).toBe(false);
+  expect(avant.epave.maillages).toBeGreaterThanOrEqual(2);
+  expect(avant.epave.triangles).toBeGreaterThan(400);
+  expect((await page.evaluate(() => window.__zsCine.aller(27))).epave.visible).toBe(true);
   // Aller à un temps donné : même état qu'une seconde fois (déterministe), plan et horloge suivent.
   const a = await page.evaluate(() => window.__zsCine.aller(45.2));
   const b = await page.evaluate(() => window.__zsCine.aller(45.2));
   expect(b.camera).toEqual(a.camera);
   expect(b.acteurs).toEqual(a.acteurs);
   expect(a.plan.id).toBe('p08-colt');
-  await expect(page.locator('#cine-horloge')).toHaveText('45,2 / 80,0 s');
+  await expect(page.locator('#cine-horloge')).toHaveText('45,2 / 76,5 s');
   expect(a.render.max.calls).toBeLessThanOrEqual(400);
   expect(a.render.max.triangles).toBeLessThanOrEqual(60_000);
   // Commandes : plan suivant et précédent.
