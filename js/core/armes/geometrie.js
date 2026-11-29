@@ -181,11 +181,6 @@ export function trianglesPiece(piece) {
   });
 }
 
-// Nombre de triangles d'une pièce sans la construire (budgets).
-export function compterPiece(piece) {
-  return trianglesPiece(piece).length;
-}
-
 // Pièces → maillage. options : { echelle (multiplie les positions), tuile(mat) → [u0, v0, u1, v1] (rectangle de l'atlas),
 // teinte(mat) → [r, g, b] (couleur de sommet du rôle), etirer(pièce) → facteur en x de la pièce (lot 9c-G : largeur vue de dessus ;
 // 1 par défaut) }. Renvoie { positions, normals, uvs, colors, triangles, bornes, parMatiere }.

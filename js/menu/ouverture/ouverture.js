@@ -50,10 +50,10 @@ function feuille() {
 
 // Lot 9i : choix d'époque des ouvertures (data/menu/caisses-epoque-choix.json, choix du propriétaire) : M1 Garand (avec sa douille) et caisses
 // d'époque ; valeur inconnue ou fichier illisible : défaut (Garand, caisses d'époque). → option epoque de creerScene.
-export function epoqueOuverture(j) {
-  const arme = j?.arme === 'fusil' ? null : 'garand';
-  const caisses = j?.caisses !== 'actuelles';
-  return arme || caisses ? { arme, caisses } : null;
+// Lot 9l (décisions 15 et 16 de Docs/ref/fin-v09-audit.md) : options « fusil » et « actuelles » retirées avec leurs modèles : toujours le Garand
+// et les caisses d'époque (le choix du propriétaire), quel que soit le fichier.
+export function epoqueOuverture() {
+  return { arme: 'garand', caisses: true };
 }
 
 // Préchargement (toucher de « Ouvrir ») : feuille, données, Three.js et la scène, données des zombies ; lot 9i : choix d'époque, modules du Garand

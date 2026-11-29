@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { waitReady } from './helpers.js';
 
 // Lot 9c : atelier des armes (atelier-armes.html, page technique à retirer au lot 13). Le journal window.__zsArmes (?test=1) donne l'état,
 // la construction de toutes les variantes (triangles, appels mesurés) et les mesures à l'écran. Bureau et mobile (projet mobile en local).
@@ -172,17 +171,3 @@ test('atelier des armes : sans mouvement réduit, la rotation automatique avance
   await expect(page.locator('#btn-rotation')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('menu de débogage de la pause : lien « Atelier des armes » vers atelier-armes.html', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 667, height: 375 }); // paysage (en portrait, la partie demande de tourner l'écran)
-  await page.goto('/jeu.html?test=1&seed=1&nospawn=1');
-  await waitReady(page);
-  await page.locator('#btn-pause').click();
-  await page.getByRole('button', { name: 'Débogage', exact: true }).click();
-  const lien = page.locator('#debug-atelier-armes');
-  await expect(lien).toHaveAttribute('href', 'atelier-armes.html');
-  await expect(lien).toHaveText('Ouvrir l\'atelier');
-  await expect(page.locator('#debug-panel')).toContainText('Atelier des armes');
-  const r = await lien.boundingBox();
-  expect(Math.round(r.height)).toBeGreaterThanOrEqual(44);
-});

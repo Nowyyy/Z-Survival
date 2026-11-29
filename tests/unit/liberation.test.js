@@ -117,17 +117,18 @@ describe('adresse de la page pour le menu (js/menu/adresse.js)', () => {
   });
 });
 
-// Option à l'essai (demande du propriétaire : « démontable facilement ») : une constante choisit le retour sans rechargement ou le rechargement d'avant.
-describe('retour sans rechargement : option démontable', () => {
-  it('une seule constante (js/core/menu-etat.js), donnée à demarrage.js par l\'écran de chargement ; false : menuRetour, comme avant le lot 9d', async () => {
-    const { RETOUR_SANS_RECHARGEMENT } = await import('../../js/core/menu-etat.js');
-    expect(typeof RETOUR_SANS_RECHARGEMENT).toBe('boolean');
-    expect(lire('js/core/menu-etat.js').match(/^export const RETOUR_SANS_RECHARGEMENT = (true|false);$/m)).not.toBeNull();
-    expect(lire('js/menu/chargement.js')).toContain('sansRechargement: RETOUR_SANS_RECHARGEMENT,');
+// Lot 9l (décision 17 de Docs/ref/fin-v09-audit.md) : l'option à l'essai du lot 9d (RETOUR_SANS_RECHARGEMENT) est retirée ; le retour sans
+// rechargement est le seul chemin du menu, le rechargement reste le filet de sécurité et le chemin de la partie directe.
+describe('retour sans rechargement : seul chemin du menu (option à l\'essai retirée au lot 9l)', () => {
+  it('ni constante ni réglage de test ; menuRetour seulement sans menu, sans partie ou en cas d\'échec de la libération', async () => {
+    const etat = await import('../../js/core/menu-etat.js');
+    expect(Object.hasOwn(etat, 'RETOUR_SANS_RECHARGEMENT')).toBe(false);
+    expect(lire('js/menu/chargement.js')).not.toContain('sansRechargement');
     const d = lire('js/menu/demarrage.js');
-    expect(d).toContain("const sansRechargement = rechargementForce === null ? chargementMenu?.sansRechargement === true : !rechargementForce;");
-    expect(d).toContain('if (!modeMenu || !quittee || !chargementMenu || !sansRechargement) return menuRetour();');
+    expect(d).not.toContain('rechargementForce');
+    expect(d).toContain('if (!modeMenu || !quittee || !chargementMenu) return menuRetour();');
   });
+
 });
 
 // Retour du propriétaire : le menu est détruit à « JOUER » et un menu neuf est chargé au retour (avant : le même menu revenait à l'écran exact).

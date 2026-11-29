@@ -5,7 +5,7 @@
 // des ombres ; particules en tampons réutilisés ; géométries et matériaux créés une fois, libérés par liberer() (contexte WebGL perdu de force).
 import * as THREE from 'three';
 import { instant, progres, promenade } from '../../core/ouverture.js';
-import { BOUT, CAISSE, TAPIS, caisseGeo, fusilGeo, lampeGeo, pilesGeo, tapisGeo } from './modeles.js';
+import { CAISSE, TAPIS, gantsGeo, lampeGeo, pilesGeo, tapisGeo } from './modeles.js';
 import { TACHE_R, VIDANGE_BORD, creerTextures } from './textures.js';
 import { creerZombies } from './zombies.js';
 
@@ -47,11 +47,12 @@ const lisseLocal = (x) => x * x * (3 - 2 * x);
 // Bruit lisse et déterministe (somme de sinus) : secousse, grésillement de la lampe.
 const bruit = (t, k) => Math.sin(t * 37.1 + k * 1.7) * 0.5 + Math.sin(t * 23.3 + k * 4.1) * 0.35 + Math.sin(t * 61.7 + k) * 0.15;
 
-// Lot 9i (atelier, avant le « GO 9i ») : epoque { arme: 'garand', caisses: true } montre le M1 Garand et les caisses d'époque (modules chargés à la
-// demande) ; absent (le menu), la scène est celle du lot 8f, inchangée.
-export async function creerScene({ canvas, couleur, chrono, reglages, cartes, modele, police, caseCible, epoque = null }) {
-  const modEpoque = epoque?.caisses === true ? await import('./caisses-epoque.js') : null;
-  const modGarand = epoque?.arme === 'garand' ? await import('./garand.js') : null;
+// Lot 9i : M1 Garand et caisses d'époque (modules chargés à la demande). Lot 9l (décisions 15 et 16 de Docs/ref/fin-v09-audit.md) : seul chemin
+// gardé (le fusil d'assaut et les caisses du lot 8f, atteints seulement par les options « fusil » et « actuelles », sont retirés) ; l'option
+// epoque des appelants n'est plus lue.
+export async function creerScene({ canvas, couleur, chrono, reglages, cartes, modele, police, caseCible }) {
+  const modEpoque = await import('./caisses-epoque.js');
+  const modGarand = await import('./garand.js');
   const nettoyages = [];
   const col = (jeton) => new THREE.Color(couleur(jeton));
   // Contexte WebGL 2 demandé ici (Three.js 0.186 n'accepte que WebGL 2) : s'il n'y en a pas, l'ouverture s'arrête sans que Three.js n'écrive
@@ -194,20 +195,16 @@ export async function creerScene({ canvas, couleur, chrono, reglages, cartes, mo
   scene.add(chassis, tapis, rouleaux);
 
   // --- Caisses (trois à la fois au plus : en attente, au centre, partie) ----------------------------------------------------------------------
-  const CG = modEpoque ? modEpoque.caisseGeoEpoque(modele) : caisseGeo(modele);
+  const CG = modEpoque.caisseGeoEpoque(modele);
   for (const g of [CG.corps.principal, CG.corps.garniture, CG.couvercle.principal, CG.couvercle.garniture, CG.interieur, CG.q]) geo(g);
   const forme = CG.forme;
   // Lot 8l : dessins bois et elite, variantes recrues, legendes, mode et couture retirés (plus utilisés par aucune caisse depuis le lot 8k).
-  const corpsJeton = { militaire: '--ouv-militaire', malle: '--ouv-veterans', valise: '--ouv-tenues' }[forme];
-  const couvercleJeton = { militaire: '--ouv-militaire-couvercle', malle: `${corpsJeton}-couvercle`, valise: corpsJeton }[forme];
-  const texEpoque = modEpoque ? modEpoque.texturesEpoque(forme, couleur, Math.min(4, renderer.capabilities.getMaxAnisotropy())) : null;
-  if (texEpoque) nettoyages.push(texEpoque.liberer);
-  const texMetal = texEpoque ? texEpoque.corps : T.metal(corpsJeton, 7);
-  const brillance = texEpoque ? (forme === 'valise' ? 18 : 8) : 48;
-  const matCorps = mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texMetal, shininess: brillance, specular: texEpoque ? SPEC_MAT : SPEC_METAL }));
-  const matCouvercle = mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texEpoque ? texEpoque.couvercle : T.metal(couvercleJeton, 8), shininess: brillance, specular: texEpoque ? SPEC_MAT : SPEC_METAL }));
-  const jetonGarniture = texEpoque ? modEpoque.JETONS_EPOQUE[forme].garniture : forme === 'militaire' ? '--ouv-militaire-arete' : forme === 'valise' ? '--ouv-sangle' : '--ouv-clou';
-  const matGarniture = mat(new THREE.MeshPhongMaterial({ color: col(jetonGarniture), shininess: texEpoque && forme !== 'cantine' ? 12 : 48, specular: SPEC_METAL }));
+  const texEpoque = modEpoque.texturesEpoque(forme, couleur, Math.min(4, renderer.capabilities.getMaxAnisotropy()));
+  nettoyages.push(texEpoque.liberer);
+  const brillance = forme === 'valise' ? 18 : 8;
+  const matCorps = mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texEpoque.corps, shininess: brillance, specular: SPEC_MAT }));
+  const matCouvercle = mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texEpoque.couvercle, shininess: brillance, specular: SPEC_MAT }));
+  const matGarniture = mat(new THREE.MeshPhongMaterial({ color: col(modEpoque.JETONS_EPOQUE[forme].garniture), shininess: forme !== 'cantine' ? 12 : 48, specular: SPEC_METAL }));
   const matInterieur = mat(new THREE.MeshBasicMaterial({ color: col('--ouv-noir') }));
   const texQ = T.question(police);
   const matQ = mat(new THREE.MeshBasicMaterial({ color: col('--ouv-q'), map: texQ, transparent: true, depthWrite: false }));
@@ -339,45 +336,34 @@ export async function creerScene({ canvas, couleur, chrono, reglages, cartes, mo
     });
   }
 
-  // --- Fusil à la première personne ---------------------------------------------------------------------------------------------------------
-  const FG = fusilGeo();
+  // --- Arme à la première personne : M1 Garand (lot 9i), mains gantées et manches -------------------------------------------------------------
+  const FG = gantsGeo();
   for (const g of Object.values(FG)) geo(g);
-  // Retour du propriétaire (« des textures sur l'arme, la lunette ») : métal bruni aux arêtes usées, polymère grainé, cuir des gants à
-  // coutures, tissu des manches, verre bleuté à reflet (textures sur canevas, couleurs --ouv-*).
+  // Retour du propriétaire (« des textures sur l'arme… ») : cuir des gants à coutures, tissu des manches (textures sur canevas, couleurs --ouv-*).
   const fusil = new THREE.Group();
-  const texFusil = [T.armeUsee(), T.polymere(), T.gantCuir(), T.tissu()];
+  const texFusil = [T.gantCuir(), T.tissu()];
   const meshesFusil = [
-    new THREE.Mesh(FG.arme, mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texFusil[0], shininess: 60, specular: SPEC_METAL }))),
-    new THREE.Mesh(FG.polymere, mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texFusil[1], shininess: 10, specular: SPEC_MAT }))),
-    new THREE.Mesh(FG.gant, mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texFusil[2], shininess: 10, specular: SPEC_MAT }))),
-    new THREE.Mesh(FG.manche, mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texFusil[3], shininess: 10, specular: SPEC_MAT }))),
-    new THREE.Mesh(FG.lentille, mat(new THREE.MeshBasicMaterial({ color: NEUTRE, map: T.lentilleVerre() }))),
-    new THREE.Mesh(FG.point, mat(new THREE.MeshBasicMaterial({ color: col('--ouv-point') }))),
+    new THREE.Mesh(FG.gant, mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texFusil[0], shininess: 10, specular: SPEC_MAT }))),
+    new THREE.Mesh(FG.manche, mat(new THREE.MeshPhongMaterial({ color: NEUTRE, map: texFusil[1], shininess: 10, specular: SPEC_MAT }))),
   ];
-  // Lueur propre du fusil, des gants et des manches (sans lumière d'appoint) : ils restent lisibles au premier plan (même texture en lueur).
-  meshesFusil.slice(0, 4).forEach((m, k) => {
+  // Lueur propre des gants et des manches (sans lumière d'appoint) : ils restent lisibles au premier plan (même texture en lueur).
+  meshesFusil.forEach((m, k) => {
     m.material.emissiveMap = texFusil[k];
-    m.material.emissive.setScalar(k === 0 ? 0.08 : 0.12);
+    m.material.emissive.setScalar(0.12);
   });
-  // Lot 9i : Garand à la place du fusil d'assaut (mêmes gants et manches ; ni lunette ni point rouge) ; bout du canon : celui du Garand.
-  let bout = BOUT;
-  let douille = null;
-  if (modGarand) {
-    const g = await modGarand.creerGarand({ couleur, anisotropie: Math.min(4, renderer.capabilities.getMaxAnisotropy()) });
-    g.geometries.forEach(geo);
-    g.materiaux.forEach(mat);
-    nettoyages.push(() => g.textures.forEach((t) => t.dispose()));
-    for (const k of [0, 1, 4, 5]) meshesFusil[k].visible = false;
-    fusil.add(g.mesh);
-    bout = g.bout;
-    // Retour du propriétaire (atelier 9i) : une douille de laiton part de la fenêtre d'éjection à chaque tir (vers le haut et la droite, comme celle
-    // du Garand), suivie d'après l'instant du tir de la chronologie (aucune décision ici) ; un petit maillage, libéré avec la scène.
-    douille = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.55, 0.55, 4, 8).rotateZ(Math.PI / 2)), mat(new THREE.MeshPhongMaterial({ color: col('--ouv-arm-laiton'), shininess: 80, specular: SPEC_METAL, emissive: col('--ouv-arm-laiton') })));
-    douille.material.emissiveIntensity = 0.25;
-    douille.visible = false;
-    fusil.add(douille);
-  }
-  fusil.add(...meshesFusil.filter((m) => m.visible));
+  const g = await modGarand.creerGarand({ couleur, anisotropie: Math.min(4, renderer.capabilities.getMaxAnisotropy()) });
+  g.geometries.forEach(geo);
+  g.materiaux.forEach(mat);
+  nettoyages.push(() => g.textures.forEach((t) => t.dispose()));
+  fusil.add(g.mesh);
+  const bout = g.bout;
+  // Retour du propriétaire (atelier 9i) : une douille de laiton part de la fenêtre d'éjection à chaque tir (vers le haut et la droite, comme celle
+  // du Garand), suivie d'après l'instant du tir de la chronologie (aucune décision ici) ; un petit maillage, libéré avec la scène.
+  const douille = new THREE.Mesh(geo(new THREE.CylinderGeometry(0.55, 0.55, 4, 8).rotateZ(Math.PI / 2)), mat(new THREE.MeshPhongMaterial({ color: col('--ouv-arm-laiton'), shininess: 80, specular: SPEC_METAL, emissive: col('--ouv-arm-laiton') })));
+  douille.material.emissiveIntensity = 0.25;
+  douille.visible = false;
+  fusil.add(douille);
+  fusil.add(...meshesFusil);
   const flamme = new THREE.Sprite(mat(new THREE.SpriteMaterial({ map: texEtoile, color: col('--ouv-flamme'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })));
   flamme.position.set(...bout).add(new THREE.Vector3(0, 0, -3));
   fusil.add(flamme);

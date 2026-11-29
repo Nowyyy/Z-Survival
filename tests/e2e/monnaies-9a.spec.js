@@ -14,7 +14,6 @@ const hex = (nom) => tokens.match(new RegExp(`${nom}:\\s*(#[0-9a-f]{6})`, 'i'))[
 const rgb = (h) => `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`;
 const BRONZE = rgb(hex('--color-money-medaille'));
 const GEMME = rgb(hex('--color-money-blue'));
-const state = (page) => page.evaluate(() => window.__zs.getState());
 const step = (page, s) => page.evaluate((x) => window.__zs.step(x), s);
 const stored = async (page) => nomsDuCode(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), CLE_V2) ?? 'null')); // lot 9b : noms du code
 const couleur = (loc) => loc.evaluate((n) => getComputedStyle(n).color);
@@ -88,46 +87,6 @@ test.describe('monnaies interverties et Zollars (lot 9a)', () => {
     expect([await couleur(page.locator('#menu-solde')), await couleur(page.locator('#menu-diamants'))]).toEqual([BRONZE, GEMME]);
   });
 
-  test('porte ouverte : gemme bleue et « solde (+gain) » des diamants ; écran de fin : « Solde médailles » (médaille) puis « Solde diamants » (gemme), chacun avec son gain', async ({ page }) => {
-    test.setTimeout(180_000);
-    await open(page);
-    await page.evaluate(() => window.__zs.startWave(10));
-    await finirManche(page);
-    for (let i = 0; i < 80 && !(await state(page)).zones.doors.some((d) => d.open); i += 1) await step(page, 0.25);
-    const s = await state(page);
-    expect(s.zones.doors.filter((d) => d.open).length).toBe(1);
-    const bloc = page.locator('#hud-diamants-manche');
-    await expect(bloc).toBeVisible();
-    await expect(bloc.locator('svg.hud-gem')).toHaveCount(1);
-    await expect(bloc.locator('svg.hud-medaille')).toHaveCount(0);
-    expect(await couleur(bloc)).toBe(GEMME);
-    await expect(bloc).toContainText(`(+${s.save.diamants.run.total})`);
-    // Mort : écran de fin.
-    await page.evaluate(() => { const zs = window.__zs; zs.setChutes(0); zs.downPlayer(); zs.step(0.3); });
-    await expect(page.locator('#end-panel')).toBeVisible();
-    const fin = await state(page);
-    await expect(page.locator('#end-balance-text')).toHaveText(`Solde médailles : ${fmt(fin.save.medailles.solde)}`);
-    await expect(page.locator('#end-balance svg.hud-medaille')).toHaveCount(1);
-    await expect(page.locator('#end-medailles-text')).toHaveText(`+${fmt(fin.save.medailles.run)}`);
-    await expect(page.locator('#end-diamants-solde')).toBeVisible();
-    await expect(page.locator('#end-diamants-solde-text')).toHaveText(`Solde diamants : ${fmt(fin.save.diamants.solde)}`);
-    await expect(page.locator('#end-diamants-solde svg.hud-gem')).toHaveCount(1);
-    await expect(page.locator('#end-diamants-text')).toHaveText(`+${fmt(fin.save.diamants.run.total)}`);
-    expect([await couleur(page.locator('#end-balance')), await couleur(page.locator('#end-diamants-solde'))]).toEqual([BRONZE, GEMME]);
-    // Retour du propriétaire après le lot 9a : dans la place libre sous les diamants, le bonus de la première partie du jour (compris dans le gain).
-    await expect(page.locator('#end-jour')).toBeVisible();
-    await expect(page.locator('#end-jour-text')).toHaveText('Bonus du jour obtenu : +100');
-    await expect(page.locator('#end-jour svg.hud-gem')).toHaveCount(1);
-    expect(await couleur(page.locator('#end-jour'))).toBe(GEMME);
-    // Seconde partie du même jour : plus de bonus, plus de ligne.
-    await page.locator('#btn-replay').click();
-    await expect(page.locator('#end-panel')).toBeHidden();
-    await finirManche(page);
-    await page.evaluate(() => { const zs = window.__zs; zs.setChutes(0); zs.downPlayer(); zs.step(0.3); });
-    await expect(page.locator('#end-panel')).toBeVisible();
-    await expect(page.locator('#end-jour')).toBeHidden();
-  });
-
   test('Boutique en diamants (gemme, « Il manque N diamants », nom accessible), Inventaire et Fusion en médailles (« Il manque N médailles »)', async ({ page }) => {
     test.setTimeout(120_000);
     await poserProgression(page, progressionDemo({ medailles: 10, diamants: 40 }));
@@ -154,7 +113,7 @@ test.describe('monnaies interverties et Zollars (lot 9a)', () => {
   });
 });
 
-// Garantie 6 : Recette (V0.8, `git archive origin/main`) et dev (arbre de travail) sur la MÊME origine, avec zs.save.v2 partagée : la V0.8 garde ses
+// Garantie 6 : Recette (V0.8, `git archive` de son commit de versions.json) et dev (arbre de travail) sur la MÊME origine, avec zs.save.v2 partagée : la V0.8 garde ses
 // anciens noms (les médailles y sont « Diamants ») et ne peut ni défaire ni faire perdre quoi que ce soit ; chaque côté ajoute ses gains.
 test.describe('Recette V0.8 et dev sur la même origine (garantie 6)', () => {
   test.skip(({ isMobile }) => isMobile, 'bureau seulement (deux versions du jeu chargées)');
@@ -167,15 +126,17 @@ test.describe('Recette V0.8 et dev sur la même origine (garantie 6)', () => {
     const { mkdtempSync, mkdirSync, symlinkSync } = await import('node:fs');
     const { tmpdir } = await import('node:os');
     const { join } = await import('node:path');
+    // Lot 9l : la V0.8 est prise à son commit de versions.json (avant : origin/main tant qu'il était en V0.8 ; après la publication de la V0.9 au
+    // lot 9m, le test aurait été sauté pour toujours), comme sauvegarde.spec.js pour la V0.7 (lot 9a). Commit absent (copie sans historique) : sauté.
+    const ref = JSON.parse((await import('node:fs')).readFileSync('versions.json', 'utf8')).versions.find((v) => v.id === 'v0.8')?.ref;
     try {
-      execSync('git rev-parse --verify --quiet origin/main', { stdio: 'ignore' });
-      if (!JSON.parse(execSync('git show origin/main:versions.json', { encoding: 'utf8' })).latest.startsWith('v0.8')) return;
+      execSync(`git cat-file -e ${ref}^{commit}`, { stdio: 'ignore' });
     } catch {
       return;
     }
     dir = mkdtempSync(join(tmpdir(), 'zs-9a-'));
     mkdirSync(join(dir, 'Recette'));
-    execSync(`git archive origin/main | tar -x -C "${join(dir, 'Recette')}"`, { stdio: 'ignore', shell: '/bin/bash' });
+    execSync(`git archive ${ref} | tar -x -C "${join(dir, 'Recette')}"`, { stdio: 'ignore', shell: '/bin/bash' });
     symlinkSync(process.cwd(), join(dir, 'dev'), 'dir');
     const { startServer } = await import('../../scripts/site/serve.mjs');
     server = await startServer({ root: dir, port: PORT, base: '/', quiet: true });
@@ -211,7 +172,7 @@ test.describe('Recette V0.8 et dev sur la même origine (garantie 6)', () => {
   };
 
   test('V0.8 → dev → V0.8 → dev : mêmes champs, noms d\'écran propres à chaque version, aucun solde perdu, aucune interversion défaite', async ({ page }) => {
-    test.skip(server === null, 'origin/main absent ou pas en V0.8 : versions côte à côte impossibles');
+    test.skip(server === null, 'commit de la V0.8 absent (copie sans historique) : versions côte à côte impossibles');
     test.setTimeout(240_000);
     await page.setViewportSize(SIZE);
     await page.goto(`${BASE}/dev/sauvegarde.html`);

@@ -2,13 +2,14 @@
 // Three.js ; tokenColor donne un tableau [r, g, b] pour les générateurs de textures (js/core/texgen.js).
 import { parseColor, toHex } from '../core/color.js';
 
-const NAMES = ['floor', 'wall', 'ground', 'player', 'zombie', 'laser', 'hit', 'bullet', 'muzzle', 'skin', 'trousers', 'boot', 'gun',
-  'zombie-clothes', 'zombie-trousers', 'sun', 'ambient', 'fog', 'void', 'stairs-mark', 'road', 'grass', 'car', 'tree', 'furniture', 'fire', 'fire-edge', 'smoke',
+// Lot 9l (décision 18 de Docs/ref/fin-v09-audit.md) : trousers, zombie-clothes, zombie-trousers et car retirés (lus ici, jamais utilisés).
+const NAMES = ['floor', 'wall', 'ground', 'player', 'zombie', 'laser', 'hit', 'bullet', 'muzzle', 'skin', 'boot', 'gun',
+  'sun', 'ambient', 'fog', 'void', 'stairs-mark', 'road', 'grass', 'tree', 'furniture', 'fire', 'fire-edge', 'smoke',
   'wreck-hull', 'wreck-soot', 'wreck-metal', 'wreck-glass', 'car-burnt', 'car-soot', 'crater-burnt', 'crater-earth', 'smoke-light', // lot 5a : épaves (couleurs de sommet), cratère, fumée légère
   'lamp-metal', 'lamp-reservoir', 'lamp-flame', 'lamp-core', 'lamp-light']; // lot 5k : lampes à huile et leur lumière
 const camel = (name) => name.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 
-// Renvoie { floor, wall, ground, player, zombieClothes, ... } en chaînes CSS ; lève une erreur si un jeton manque.
+// Renvoie { floor, wall, ground, player, ... } en chaînes CSS ; lève une erreur si un jeton manque.
 export function readPalette(root = document.documentElement) {
   const style = getComputedStyle(root);
   return Object.fromEntries(NAMES.map((name) => {

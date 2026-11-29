@@ -37,7 +37,7 @@ describe('pureté des nouveaux modules de js/core/', () => {
 });
 
 // Lot 3l (fusion dans lot-4b) : le groupe « le jeu n'est pas modifié » (garde-fou propre à la branche lot-3k) est retiré, comme prévu par
-// Docs/ref/fusion-3k.md (point 3) : l'intégration modifie le jeu. Restent les règles valables pour toute la branche d'intégration.
+// Docs/ref/archives/audits-v0.8-v0.9.md#fusion-3k (point 3) : l'intégration modifie le jeu. Restent les règles valables pour toute la branche d'intégration.
 describe('dépendances et fichiers binaires (git diff avec main)', () => {
   it('package.json : dépendances inchangées', () => {
     if (!ref) return;

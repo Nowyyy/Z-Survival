@@ -73,6 +73,11 @@ const BILANS = (() => {
   }
 })();
 const ALIAS = new Map(BILANS.filter((b) => b.groupe).map((b) => [cheminSepare(b.lot), b.groupe]));
+// Lot 9l : fiches archivées mot pour mot dans Docs/ref/archives/*.md (scripts/docs/archiver-ref.mjs, repère « <!-- fiche: … | ancien: … | … -->
+// ») : leur ancien chemin se résout vers l'archive, comme celui d'un bilan regroupé (avant : compté « introuvable »).
+for (const f of FILES.filter((x) => /^Docs\/ref\/archives\/[^/]+\.md$/.test(x) && existsSync(join(ROOT, x)))) {
+  for (const m of readFileSync(join(ROOT, f), 'utf8').matchAll(/<!-- fiche: [^|]+\| ancien: (\S+) \|/g)) if (!ALIAS.has(m[1])) ALIAS.set(m[1], f);
+}
 for (const [ancien, g] of ALIAS) if (!PAR_NOM.has(posix.basename(ancien))) PAR_NOM.set(posix.basename(ancien), [g]);
 const anciensChemins = [];
 

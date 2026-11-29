@@ -10,7 +10,7 @@ import { rectGap } from '../../js/core/collision.js';
 import { angleRotor, decalageTole, helicopterFootprint, helicopterModel, helicopterRotor, reglagesRotor, ROTOR_DEFAUT, ROTOR_PIECES, teinteAcier, TOLE_TUILE, toleHelicoptere, tournerAutour, uvTole } from '../../js/core/epaves.js';
 
 // Lot 9a : message des portes à deux cases ; hélicoptère en tôle de métal (texture calculée, aucune image) et rotor de queue qui tourne en temps de
-// jeu (décor seulement) (Docs/ref/debut-v09.md).
+// jeu (décor seulement) (Docs/ref/archives/audits-v0.8-v0.9.md#debut-v09).
 const lire = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const reglages = lire('data/game/reglages-partie.json');
 const textures = lire('data/game/textures.json');

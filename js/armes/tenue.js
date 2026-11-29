@@ -373,21 +373,3 @@ export function poserArme(perso, arme, s, objet, { points = null, regles = REGLE
   };
 }
 
-// Applique une pose enregistrée (data/armes/poses.json) à une instance après setAnim('repos') : angles, écartement, allongement ; l'arme
-// (objet) est placée à sa position dans le repère du personnage.
-export function appliquerPose(perso, p, objet = null) {
-  const o = lesOs(perso.root);
-  const x = { R: o.R[0].position.x, L: o.L[0].position.x };
-  for (const [cote, s] of [['R', -1], ['L', 1]]) {
-    o[cote][0].position.x = p.epaules === 11.5 ? x[cote] : s * p.epaules;
-    o[cote][0].scale.setScalar(p.bras);
-    o[cote][2].scale.setScalar(1 / p.bras);
-  }
-  for (const [n, a] of Object.entries(p.angles ?? {})) perso.root.getObjectByName(n)?.rotation.set(a[0], a[1], a[2]);
-  if (objet) {
-    objet.position.set(...p.arme.position);
-    objet.rotation.set(...p.arme.rotation);
-    perso.root.add(objet);
-  }
-  perso.root.updateMatrixWorld(true);
-}

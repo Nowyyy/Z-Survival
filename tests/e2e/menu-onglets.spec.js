@@ -50,10 +50,22 @@ const panneaux = (page) => page.locator('.e8-jouer-panneau').evaluateAll((ns) =>
 test.describe('onglet Jouer (E8-3)', () => {
   for (const size of SIZES) {
     test(`${size.width}×${size.height} : scène décorative ; bandeau, record, portes ; en-tête, onglets et Jouer à leur place, trois barres dans le bandeau (lot 8l : venu de menu.spec.js) ; monde précédent désactivé ; monde 2 verrouillé ; rien hors de l'écran ni superposé ; 44 px ; axe`, async ({ page }) => {
-      await ouvrirMenu(page, size);
+      // Lot 9l (fusion J, venu de menu-epoque.spec.js, lot 9i) : écran de chargement C de 1942 (poteaux, piquets), vu avant l'apparition du menu.
+      await page.setViewportSize(size);
+      await page.goto('/jeu.html?test=1&menu=1&seed=1');
+      await expect(page.locator('#e7 .e7-poteau')).toHaveCount(4, { timeout: 60_000 });
+      await expect(page.locator('#e7 .e7-piquet').first()).toBeAttached();
+      await expect(page.locator('#menu-jouer')).toBeVisible({ timeout: 60_000 });
+      await page.waitForFunction(() => window.__zsMenu?.etat()?.menu !== null && !document.getElementById('e7'));
       const scene = page.locator('#menu-ecran-jouer .e8-jouer-scene');
       await expect(scene).toHaveAttribute('aria-hidden', 'true');
       await expect(scene.locator('svg')).toHaveCount(1);
+      // Onglet Histoire B de 1942 (lot 9i) : ni pointillés centraux ni voiture moderne ; deux ornières, cinq poteaux, deux rangées de barbelés, zombies casqués.
+      await expect(scene.locator('.e8-jouer-route-trait')).toHaveCount(0);
+      await expect(scene.locator('.e8-jouer-orniere')).toHaveCount(2);
+      await expect(scene.locator('.e8-jouer-poteau')).toHaveCount(5);
+      await expect(scene.locator('.e8-jouer-barbeles')).toHaveCount(2);
+      expect(await scene.locator('g[transform] > path.e8-jouer-zombie').count()).toBeGreaterThanOrEqual(12); // casque, capote, bras de chaque zombie
       await expect(page.locator('#menu-ecran-jouer .menu-bandeau-libelle')).toHaveText('Monde 1 · histoire');
       await expect(page.locator('#menu-titre-jouer')).toHaveText('Night of the Undead');
       await expect(page.locator('#menu-jouer-record')).toHaveText('Record : —');

@@ -8,7 +8,7 @@ import { sacsBoxes } from '../../js/core/decor-interieur.js';
 import { CHAMPS_STOCKES } from '../../js/core/progression.js';
 import { nomsDuCode, waitReady } from './helpers.js';
 
-// Lot 9a (Docs/ref/debut-v09.md) : message des portes à deux cases ; rotor de queue de l'hélicoptère (temps de jeu, figé en pause, immobile sous
+// Lot 9a (Docs/ref/archives/audits-v0.8-v0.9.md#debut-v09) : message des portes à deux cases ; rotor de queue de l'hélicoptère (temps de jeu, figé en pause, immobile sous
 // mouvement réduit) ; sol « en bois » de la capture du propriétaire : sacs de sable, solides et en toile de jute depuis le lot 9a-I. ?test=1, step() et
 // positions de test (setPlayer) ; aucune durée réelle attendue.
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
@@ -17,7 +17,6 @@ const world = json(`${D}world.json`);
 const LAYOUTS = buildLayouts({ rdc: { world, decor: json(`${D}decor.json`) }, etage: { world: json(`${D}etage.world.json`) }, zones: zonesToWorld(parseZones(json(`${D}zones.json`)), world.transform) });
 const bloc = (id) => LAYOUTS.doors.find((d) => d.id === id).blocks.rdc[0].rect;
 const DISTANCE = json('data/game/reglages-partie.json').porte.distance;
-const VITESSE = json('data/game/reglages-partie.json').helicoptere.rotorDegParSeconde;
 const SACS = world.obstacles.filter((o) => o.kind === 'sacs'); // lot 9a-I : obstacles de world.json (décor solide)
 const state = (page) => page.evaluate(() => window.__zs.getState());
 const images = (page, n = 4) => page.evaluate((k) => new Promise((r) => {
@@ -32,7 +31,9 @@ async function open(page, url) {
   await waitReady(page);
 }
 
-test.describe('portes, hélicoptère et sol de la capture (lot 9a)', () => {
+// Lot 9l : tests du rotor de l'hélicoptère retirés (décision 7 de Docs/ref/fin-v09-audit.md : l'hélicoptère n'est plus dessiné que sous
+// ?test=1&decor=avant depuis le lot 9h ; ses données et sa tôle restent vérifiées par correctifs-9a.test.js et epaves.test.js).
+test.describe('portes et sol de la capture (lot 9a)', () => {
   test('message « Porte ouverte à la manche 11 » jusqu\'à deux cases (120) du bloc de la porte 1, jamais au-delà', async ({ page }) => {
     await open(page, '/jeu.html?test=1&seed=1&nospawn=1');
     expect(DISTANCE).toBe(120);
@@ -51,36 +52,6 @@ test.describe('portes, hélicoptère et sol de la capture (lot 9a)', () => {
     expect(vus.some(([, reel, v]) => v && reel >= 110)).toBe(true);
     expect(vus.some(([, reel, v]) => !v && reel > DISTANCE && reel <= 130)).toBe(true);
     await expect(page.locator('#porte-message')).toHaveAttribute('data-visible', 'false');
-  });
-
-  test('rotor de queue : figé en pause (images réelles, aucun pas de jeu), tourne en temps de jeu (step) ; aucune collision ajoutée', async ({ page }) => {
-    await open(page, '/jeu.html?test=1&seed=1&nospawn=1&decor=avant'); // lot 9h : l'hélicoptère n'existe plus que dans le décor d'avant (avion à sa place)
-    // Pause : la boucle d'images continue (images réelles), le temps de jeu non ; le rotor non plus.
-    await page.locator('#btn-pause').click();
-    await expect(page.locator('#pause-panel')).toBeVisible();
-    const r0 = (await state(page)).scene.wrecks.rotor;
-    expect(r0).toMatchObject({ degParSeconde: VITESSE, triangles: 24 });
-    await images(page, 20);
-    const r1 = (await state(page)).scene.wrecks.rotor;
-    expect([r1.t, r1.angle]).toEqual([r0.t, r0.angle]);
-    // Temps de jeu : une seconde de pas de jeu = VITESSE degrés de plus (modulo un tour).
-    await page.evaluate(() => window.__zs.step(1));
-    const r2 = (await state(page)).scene.wrecks.rotor;
-    expect(r2.t - r1.t).toBeCloseTo(1, 5);
-    expect(r2.angle).toBeCloseTo((((r2.t * VITESSE) % 360) * Math.PI) / 180, 6);
-    expect(r2.angle).not.toBe(r1.angle);
-    // Décor seulement : les rectangles de collision de l'hélicoptère sont ceux de decor.json (trois), rien de plus.
-    const heli = json(`${D}decor.json`).wrecks.helicopter;
-    expect((await state(page)).scene.wrecks.helicopter.rects).toEqual(heli.rects.map((x) => x.id));
-  });
-
-  test('mouvement réduit : rotor immobile (angle 0) même quand le temps de jeu avance', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await open(page, '/jeu.html?test=1&seed=1&nospawn=1&decor=avant'); // lot 9h : rotor de l'hélicoptère du décor d'avant
-    await page.evaluate(() => { window.requestAnimationFrame = () => 0; window.__zs.step(2); });
-    const r = (await state(page)).scene.wrecks.rotor;
-    expect(r.angle).toBe(0);
-    expect(r.t).toBe(0);
   });
 
   // Lot 9a-I (décision du propriétaire) : les sacs de sable sont solides et en toile de jute, à tous les réglages graphiques (avant : décor léger,

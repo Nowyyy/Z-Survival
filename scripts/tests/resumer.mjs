@@ -2,7 +2,9 @@
 // chargements de page, totaux par catégorie d'après scripts/tests/classement.json, tests les plus lents, échecs et instables.
 // Écrit l'annexe de l'audit (Markdown) et un résumé JSON hors du dépôt.
 //
-// Usage : node scripts/tests/resumer.mjs [--out <dossier des mesures>] [--annexe Docs/ref/tests-audit-annexe.md]
+// Usage : node scripts/tests/resumer.mjs [--out <dossier des mesures>] [--annexe <fichier Markdown>]
+// Lot 9l : annexe écrite par défaut hors du dépôt (<dossier temporaire>/zs-tests-audit-annexe.md) ; l'annexe du lot 4e est archivée dans
+// Docs/ref/archives/audits-v0.8-v0.9.md (avant : Docs/ref/tests-audit-annexe.md, recréé à chaque lancement).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,7 +17,7 @@ const arg = (name, def) => {
   return i < 0 ? def : process.argv[i + 1];
 };
 const OUT = resolve(arg('--out', join(tmpdir(), 'zs-mesure-tests')));
-const ANNEXE = resolve(ROOT, arg('--annexe', 'Docs/ref/tests-audit-annexe.md'));
+const ANNEXE = resolve(ROOT, arg('--annexe', join(tmpdir(), 'zs-tests-audit-annexe.md')));
 const readJson = (p) => (existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
 const min = (ms) => (ms / 60000).toFixed(1).replace('.', ',');
 const sec = (ms) => (ms / 1000).toFixed(1).replace('.', ',');

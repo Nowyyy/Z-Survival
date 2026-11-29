@@ -2,6 +2,8 @@
 
 **Lot 9b** : les noms de monnaie de ce plan (`bleu`, « monnaie bleue », `medailles` des lots 8h et 8k) sont ceux des champs **stockés**, gardés ; le code les lit sous `medailles` (ex-`bleu`) et `diamants` (ex-`medailles`) par la table de la section 14.
 
+**État à la fin de la V0.9 (lot 9l)** : format inchangé depuis le lot 8k (`zs.save.v2`, `v: 2`) ; lot 9a : médailles et diamants intervertis à l'écran, Zollars (jaune) jamais écrits, gains de la partie écrits à sa fin (mort ou monde terminé), perdus à « Quitter » ; lot 9b : noms du code = noms affichés, champs stockés gardés (`CHAMPS_STOCKES`) ; lot 9k : Zollars dépensés aux caisses d'armes, en mémoire seulement.
+
 **État à la fin de la V0.8 (lot 8l)** : plan **réalisé** au lot 8h (sections « Livré ») puis complété au lot 8k (médailles, pitié, diamants : `Docs/ref/economie.md`). Ce qui a changé depuis le plan : clés de la monnaie bleue dans `economy.json` = `waveBonusBase`, `waveBonusPerWave`, `reinforcedBonusMul`, `worldBonus`, `maxBleu` (les noms `bleu.*` du plan n'ont jamais existé) ; écran de fin (E2-7) et en-tête du menu refaits au lot 8k (deux soldes, « Diamants : N », « Médailles : N » ; plus de ligne « Monnaie jaune perdue ») ; **six** outils de débogage (« Ajouter 10 000 diamants », « Ajouter 1 000 médailles », « Remettre la pitié à zéro », inventaire de démonstration, personnages, remise à zéro) ; prix des caisses en médailles.
 
 État d'origine : **plan (partie A)**, écrit avant tout changement de code, sur la base `origin/dev` `ed0aa8d` (branche `lot-8h`). Rien n'est codé avant le « GO 8h » du propriétaire ; ses réponses iront dans « Décisions au GO » et primeront sur ce plan. Les noms de branches, de fichiers, de clés et le contenu des anciennes versions sont des données.
@@ -10,7 +12,7 @@
 | Question | Réponse | Effet sur le plan |
 |---|---|---|
 | 1. Niveaux de base | « c'est quoi ? » (expliqué : les 9 niveaux de `stats` de `zs.save.v1`, 0 à 10, qu'aucun écran n'achète) | gardés dans le format (`niveaux`), **tous à 0 au départ** (confirmé le 2026-11-14) ; un futur lot d'équilibrage donnera à chaque personnage ses statistiques de base, améliorées ensuite par l'équipement (« Idées ») |
-| 2. Achats avec l'argent | la jaune : à ajouter dans un prochain lot | aucun achat en jaune dans ce lot (déjà prévu : lot 6) |
+| 2. Achats avec l'argent | la jaune : à ajouter dans un prochain lot *(lot 9k : achat d'armes aux caisses de la carte, Zollars dépensés en mémoire, jamais écrits)* | aucun achat en jaune dans ce lot (déjà prévu : lot 6) |
 | 3. Suivi de la V0.7 | « on peut repartir de 0 » | **confirmé** (2026-11-14) : tout le monde repart de zéro dans la V0.8 ; `zs.save.v1` n'est **ni lue ni écrite** par la V0.8 (ni migration ni suivi) ; niveaux et records à 0 |
 | 4. Import `ZS1` | remplacer | un code `ZS1` **remplace** la progression v2 (niveaux et record du code, 0 bleu, inventaire vide), après aperçu et case à cocher |
 | 5. Son dans `zs.device.v1` | la V0.7 reste pour l'historique, peu importe ce qui n'y marche plus | `{ v: 2, …, son }` gardé (le plus simple ; la V0.7 démarre toujours) ; le test de compatibilité V0.7 → V0.8 → V0.7 est gardé, réduit à « démarre, garde sa propre progression, joue » |

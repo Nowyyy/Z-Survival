@@ -86,7 +86,7 @@ Total hors ouvertures : 9 sons à créer ou intégrer (clic, musique, achat, qua
 
 ## Lot 8i : fait (mode d'emploi)
 > Avant les retours du propriétaire : l'état final est en fin de fiche (« État final du lot 8i »).
-**Aucun son n'a été écouté par l'agent** : tout est décrit et mesuré (durées, crêtes, niveaux moyens, mémoire), rien n'est jugé à l'oreille. Bilan et preuves : `Docs/lots/lot-8i.md`.
+**Aucun son n'a été écouté par l'agent** : tout est décrit et mesuré (durées, crêtes, niveaux moyens, mémoire), rien n'est jugé à l'oreille. Bilan et preuves : `Docs/lots/versions/v0.8.md#lot-8i`.
 
 ### Ce qui joue, et quand
 - **Clic** : un seul son (`clic`) pour toute commande du menu (boutons, onglets, entrées, liens, cases), par écoute déléguée sur `#e8` (`ecouterClics`, `js/menu/sons/sons.js`) ; jamais au défilement, ni sur une commande désactivée, ni en plus d'un son précis (achat, équiper…) ; un seul à la fois (écart minimal de 50 ms), moins fort quand on touche vite (× 0,6 dans les 250 ms, plancher 0,25 : `clic` de `data/menu/sons.json`). Une commande peut s'en passer : attribut `data-son="aucun"` (« Passer »).
@@ -166,7 +166,7 @@ Cette section fait foi : les sections « plan » et « fait » plus haut décriv
 | `ouv-pas` | B | 0,2 s | −15,7 | `219519d0496a` | | `ouv-carte` | B | 0,3 s | −27,3 | `3788be46a480` |
 | `ouv-case` | A | 0,12 s | −19,3 | `f1feb6430e96` | | `ouv-passer` | B | 0,18 s | −17,8 | `c4867c28e8aa` |
 
-Crête de −3,0 dBFS pour tous. `ouv-carte` B est nettement plus faible en moyenne que les autres (−27 dBFS) : à monter par son `gain` s'il s'entend trop peu. Bilan : `Docs/lots/lot-8i.md`.
+Crête de −3,0 dBFS pour tous. `ouv-carte` B est nettement plus faible en moyenne que les autres (−27 dBFS) : à monter par son `gain` s'il s'entend trop peu. Bilan : `Docs/lots/versions/v0.8.md#lot-8i`.
 
 ## Lot 8j : volumes au pour cent, sons des zombies
 - Volumes de 1 en 1 % (voir « Volumes ») ; `zs.device.v1` garde un entier de 0 à 100 (les anciens multiples de 10 restent valides ; une valeur invalide reprend son défaut). Sons de la partie : environ un coup de zombie sur quatre fait un son (`data/game/reglages-partie.json` → `sonsZombies`, `js/core/sons-coups.js`), la mort toujours ; tampons inchangés. `Docs/ref/correctifs-8j.md`.

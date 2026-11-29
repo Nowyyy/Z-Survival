@@ -10,7 +10,7 @@ import {
 } from '../../js/core/interieur-epoque.js';
 import { LENTILLE, PIECES_TL122, avecLampeCoudee } from '../../js/core/lampe-coudee.js';
 import { BRETELLE, garandOuverture } from '../../js/menu/ouverture/garand.js';
-import { CAISSE, caisseGeo } from '../../js/menu/ouverture/modeles.js';
+import { CAISSE } from '../../js/menu/ouverture/modeles.js';
 import { FORMES_EPOQUE, JETONS_EPOQUE, caisseGeoEpoque } from '../../js/menu/ouverture/caisses-epoque.js';
 import { armeParId, lireArmes, lireChoix as lireChoixArmes, piecesArme, varianteDe } from '../../js/core/armes/armes.js';
 
@@ -223,8 +223,9 @@ describe('choix', () => {
   });
   it('choix du menu : valeurs connues', () => {
     const m = lire('data/menu/caisses-epoque-choix.json');
-    expect(['epoque', 'actuelles']).toContain(m.caisses);
-    expect(['garand', 'fusil']).toContain(m.arme);
+    // Lot 9l (décisions 15 et 16) : options « actuelles » et « fusil » retirées avec leurs modèles (avant : ['epoque', 'actuelles'], ['garand', 'fusil']).
+    expect(['epoque']).toContain(m.caisses);
+    expect(['garand']).toContain(m.arme);
     expect(['A', 'B']).toContain(m.histoire);
     expect(['A', 'B', 'C']).toContain(m.chargement);
   });
@@ -307,10 +308,12 @@ describe('ouvertures : Garand et caisses d\'époque', () => {
     expect(code('js/menu/sons/synthese.js')).not.toMatch(/^import .*synth\.js/m);
     for (const f of ['js/menu/sons/calcul.js', 'js/menu/sons/moteur.js']) expect(code(f)).toMatch(/import\('\.\.\/\.\.\/core\/synth\.js'\)/);
   });
-  it('trois caisses d\'époque : mêmes dimensions et mêmes places des « ? » que les caisses actuelles', () => {
+  // Lot 9l : caisseGeo (caisses d'avant 1942) retiré ; ses « ? » sont relevés dans helpers/caisses-q-lot8f.json (mêmes comparaisons qu'avant).
+  it('trois caisses d\'époque : mêmes dimensions et mêmes places des « ? » que les caisses d\'avant 1942', () => {
     expect(FORMES_EPOQUE).toEqual({ militaire: 'munitions', veterans: 'cantine', tenues: 'valise' });
+    const ref = lire('tests/unit/helpers/caisses-q-lot8f.json');
     for (const modele of Object.keys(FORMES_EPOQUE)) {
-      const a = caisseGeo(modele);
+      const a = { haut: ref[modele].haut, q: { attributes: { position: { array: { length: ref[modele].longueur, ...ref[modele].q } } } } };
       const e = caisseGeoEpoque(modele);
       expect(e.haut).toBe(a.haut);
       expect(e.haut).toBe(CAISSE.h);

@@ -1,4 +1,4 @@
-# Décor extérieur d'époque (lot 9h) — relevé et plan
+# Décor d'époque : extérieur (lot 9h), intérieur et menu (lot 9i), mobilier et décor des murs (lot 9j) — relevés et plans
 Carte 1 (« Night of the Undead », 1942). Base : `origin/dev` `7514702` (seed 0.38), puis `d43689a` (lot 9g fusionné). **« GO 9h » du propriétaire : tout gardé, variantes proposées** (`data/game/decor-epoque-choix.json` inchangé) ; valeurs provisoires (positions, couleurs).
 
 ## Extérieur actuel (relevé sur `origin/dev`)
@@ -147,3 +147,8 @@ Base `origin/dev` `de25a4f` (seed 0.41). Mobilier du lot 3g : `js/core/mobilier-
 - Correctif : faces nord des détails retirées (jamais vues par la caméra du jeu ; gardées dans le gros plan), gravats en blocs plus grands qui se chevauchent, caisses plus grandes, un seul rang sous la bâche (C), contenu répandu moins dense. Rez-de-chaussée 1 388 + 1 286, étage 264 + 298 : 3 236 contre 3 052 (**+184**) ; pire choix possible +394 (test ≤ 450) ; pire cas du sang U4 44 635, U1 44 485.
 - Retours 1 (« éboulement des escaliers plus fin ») : `modeleEscalier` (**A éboulis fin, retenu par le propriétaire**, B barricade de planches, C chevaux de frise et barbelés), corps seulement, dans le maillage de chaque bloc d'escalier fermé ; `escaliers` dans `mobilier-epoque-choix.json` → `mobilier.world.json` (`epoque.escaliers`) ; 138 à 260 triangles contre 440 et 340.
 - Retours 3 et 4 : plafond de la vue à 60 000 triangles (décision du propriétaire) ; décor des murs généré (`emplacementsMurs`, `modeleMur` ; `epoque.murs` de `mobilier.world.json`, dessiné si `murs: true` dans le fichier de choix ; atlas : la case du blanc partagée en quatre, + affiche, horloge, tableau d'ordres).
+
+## État final de la V0.9 (lot 9l)
+- Retours 4 et 5 du lot 9j : affiche en allemand « ACHTUNG » parmi les objets accrochés ; **décor des murs activé** (`murs: true` dans `data/game/mobilier-epoque-choix.json` ; 22 emplacements : 6 accrochés, 16 au pied des murs) ; plafond de la vue à 60 000 triangles (décision du propriétaire).
+- Lot 9k : les trois caisses d'armes (`data/game/maps/rez-de-chaussee/caisses-armes.json` → `npm run carte`, obstacles `caisse-arme` 70 × 30, 22 de haut, tirs par-dessus) prennent leur place contre les murs ; dans l'aile, les bidons du décor des murs leur cèdent la place (`Docs/ref/armes-en-main.md`, « Résultats — partie C »).
+- Réglage d'essai `?test=1&decor=avant` : décor extérieur, intérieur et mobilier d'avant la V0.9 (voitures modernes, hélicoptère, aspects du lot 3g), gardé pour les références de rendu et la trace logique ; les boîtes du lot 3g restent la référence des collisions, des tirs et des feux.

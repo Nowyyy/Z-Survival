@@ -1,5 +1,5 @@
 # Armes — modèles 3D, caisse d'armes, visuels du menu (lot 9c, V0.9)
-Atelier seulement (`atelier-armes.html`, à retirer au lot 13) : **rien n'est branché sur la partie** (statistiques, prix, cartes : lot d'intégration).
+Atelier seulement (`atelier-armes.html`, à retirer au lot 13) : **rien n'est branché sur la partie** (statistiques, prix, cartes : lot d'intégration). *(Lot 9l : faux depuis la V0.9 : armes en main au lot 9e (`Docs/ref/armes-en-main.md`), caisses d'armes et prix sur la carte au lot 9k ; l'atelier reste la page de référence des modèles.)*
 
 ## Échelle et taille à l'écran (relevées sur `origin/dev` `2752cc1`)
 - Personnage du joueur (v2) : **61 unités** de haut (≈ 1,75 m), 28 de large bras compris ; articulation `prop` (arme) à 13 devant la poitrine.
@@ -37,7 +37,7 @@ Atelier seulement (`atelier-armes.html`, à retirer au lot 13) : **rien n'est br
 
 ## Caisse d'armes
 - **Caisse militaire ouverte** 70 × 30, 22 de haut, couvercle posé de travers à côté (204 triangles) ; **râtelier mural bas** 72 × 16, 28 de haut (120 triangles) ; texture 256 px propre (planches, pochoirs inventés « ARMES Z-7 », « LOT 44-C 1/1 », « N 3 »). Arme couchée sur le côté (droite en haut) : **33,6 au plus** (Panzerschreck), sous 43.
-- Aperçu de l'approche : contour à la craie (48 triangles, matière transparente, allumé ou éteint) et texte « {arme} — 500 Zollars » (prix d'exemple fictif) au-dessus de la caisse.
+- Aperçu de l'approche : contour à la craie (48 triangles, matière transparente, allumé ou éteint) et texte « {arme} — 500 Zollars » (prix d'exemple fictif) au-dessus de la caisse. *(En jeu depuis le lot 9k, retours 1 : panneau HTML « arme, prix » au-dessus de la caisse active, contour jaune ; prix réels de `data/game/armes-partie.json`.)*
 
 ## Visuels du menu
 - `visuelArme()` : SVG de profil (viewBox 400 × 120) projeté depuis les pièces, aplats par tuile, trait sombre, veines et reflet ; **2,2 à 3,6 Ko** ; aucun Three.js.
@@ -50,6 +50,7 @@ Atelier seulement (`atelier-armes.html`, à retirer au lot 13) : **rien n'est br
 - Vitest `armes.test.js` (budgets, longueurs à 2 % et dans l'ordre, déterminisme, atlas, caisse sous 43, choix invalide, SVG) ; Playwright `armes-atelier.spec.js` (toutes les variantes, un appel, vues, craie, comparaison, planche, visuels, choix, mouvement réduit, axe, aucune requête, aucune écriture, lien de débogage) ; bureau et mobile en local.
 
 ## Achat et équilibrage (lot 9k — partie A : relevé sur `origin/dev` `5d3d766`)
+*(Lot 9l : relevé d'avant le lot 9k, gardé tel quel ; état final — Colt à 50 de dégâts, Zollars dépensés aux caisses d'armes, touche **E** pour acheter, prix des retours 2 — : `Docs/ref/armes-en-main.md`, « Résultats » et « Retours ».)*
 Mesures reproductibles : `node scripts/equilibrage/armes.mjs [--joueur résultats.json]` (aisance, en texte), `node scripts/equilibrage/joueur.mjs` (joueur automatique du lot 9e avec achats, profils `nu` et `equipe`, tables de remplacement servies par interception), `node scripts/equilibrage/caisses.mjs` (emplacements possibles). Modèle pur : `scripts/equilibrage/modele.mjs`.
 ### Difficulté par vague (`waves.json`, `enemies.json`)
 | Vague | 1 | 5 R | 10 R | 11 | 15 R | 20 R | 21 | 25 R | 28 | 31 | 40 R |

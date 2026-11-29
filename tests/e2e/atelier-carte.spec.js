@@ -9,6 +9,10 @@ const SIZE = { width: 667, height: 375 };
 // Lot 5e : références remesurées avec la variante A (&perso=A&sang=0 ; l'ancien modèle, référence d'avant, est retiré), sur lot-5c 92e4556,
 // par scripts/nettoyage/inventaire-ancien.mjs --remesure (mêmes scènes et gestes, épaves retirées) ; mêmes tolérances qu'avant.
 const REF = { R1: [58, 14044], R2: [58, 14142], R3: [56, 13458], U1: [64, 14358], U4: [68, 15116] };
+// Lot 9l (décision 11 de Docs/ref/fin-v09-audit.md) : référence du projet mobile mesurée sur origin/dev 5b1b21e (fusion du lot 14a ; même code de jeu
+// que la fin du lot 9k), épaves comprises : le téléphone dessine plus que le bureau dans ces scènes (de 4 à 572 triangles au-dessus de la référence
+// du bureau, jamais vu par la CI standard, qui ne joue que le bureau) ; mêmes marges (+ 300 triangles, + 6 appels). Bureau : inchangé.
+const REF_MOBILE = { R1: [58, 15243], R2: [57, 15201], R3: [57, 14933], U1: [66, 15879], U4: [70, 16743] };
 // Lot 5a : triangles des épaves (hélicoptère écrasé et voiture calcinée, 3 boîtes de 10 triangles et 4 roues de 32), dessinés aussi avec ?detail=0 : ils sont solides.
 const EPAVES = (JSON.parse(readFileSync('data/game/maps/rez-de-chaussee/decor.json', 'utf8')).wrecks?.helicopter?.triangles ?? 0) + 158 + (JSON.parse(readFileSync('data/game/maps/rez-de-chaussee/decor.json', 'utf8')).wrecks?.helicopter?.scarTriangles ?? 0); // lot 5a-F : + le cratère et la traînée (sol de terre)
 const U = (px) => px * 5 + 800;
@@ -103,8 +107,9 @@ test.describe('budgets de rendu après la partie B (≤ référence + 300 triang
       }, sc);
       testInfo.annotations.push({ type: 'rendu', description: `${id} : ${r.calls} appels, ${r.triangles} triangles (référence ${REF[id].join(' / ')})` });
       console.log(`BUDGET lot 3g-B ${id} : ${r.calls} appels, ${r.triangles} triangles (référence ${REF[id][0]} / ${REF[id][1]})`);
-      expect(r.triangles).toBeLessThanOrEqual(REF[id][1] + 300 + EPAVES); // lot 5a : + les triangles des épaves
-      expect(r.calls).toBeLessThanOrEqual(REF[id][0] + 6);
+      const [appels, triangles] = testInfo.project.name === 'mobile' ? REF_MOBILE[id] : [REF[id][0], REF[id][1] + EPAVES]; // lot 5a : + les triangles des épaves
+      expect(r.triangles).toBeLessThanOrEqual(triangles + 300);
+      expect(r.calls).toBeLessThanOrEqual(appels + 6);
     });
   }
 });

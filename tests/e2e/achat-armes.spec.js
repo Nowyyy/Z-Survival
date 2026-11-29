@@ -70,35 +70,13 @@ test.describe('achat d\'armes sur la carte', () => {
     expect(w.problems).toEqual([]);
   });
 
-  test('pas assez de Zollars : message grisé avec le manque, achat refusé ; avant l\'ouverture de l\'aile, aucun message ; débogage « armes ouvertes »', async ({ page }) => {
-    test.setTimeout(120_000);
-    const w = watch(page);
-    await page.goto('/jeu.html?test=1&seed=1&wave=11&nospawn=1&lum=off&vhs=0&zollars=100');
-    await waitReady(page);
-    await devantPompe(page);
-    await expect(page.locator('#achat-message')).toContainText(`Il manque ${fmtZ(PRIX - 100)} Z`);
-    await expect(page.locator('#achat-message')).toHaveAttribute('data-possible', 'false');
-    expect(await page.evaluate(() => window.__zs.acheter())).toMatchObject({ ok: false, etat: { refus: 'zollars', manque: PRIX - 100 } });
-    expect(await page.evaluate(() => window.__zs.getState().caisses.depense)).toBe(0);
-    await page.goto('/jeu.html?test=1&seed=1&wave=1&nospawn=1&lum=off&vhs=0&zollars=5000');
-    await waitReady(page);
-    const ferme = await devantPompe(page);
-    expect(ferme.liste[0].active).toBe(false);
-    expect(ferme.proche).toBeNull();
-    await expect(page.locator('#achat-message')).toBeHidden();
-    const ouvert = await page.evaluate(() => { window.__zs.armesOuvertes(true); for (let i = 0; i < 2; i += 1) window.__zs.step(0.05); return window.__zs.getState().caisses; });
-    expect(ouvert.toutes).toBe(true);
-    expect(ouvert.proche).toMatchObject({ arme: 'winchester1897', possible: true });
-    expect(w.problems).toEqual([]);
-  });
-
+  // Lot 9l (fusion B) : ce test reprend « zones d'achat lisibles » (lot 9k, retours 1), qui chargeait les deux mêmes états (manche 11 avec 100 Z,
+  // manche 1 : aile fermée, le solde n'y joue aucun rôle) : mêmes assertions, deux chargements de moins.
   // Lot 9k, retours 1 (propriétaire : zones d'achat plus lisibles) : contour jaune et panneau (arme, prix) des caisses actives seulement ;
   // le panneau s'efface près de la caisse (le message le remplace) ; aucun appel de dessin de plus quand une seule caisse est active.
-  test('zones d\'achat lisibles : panneau « arme, prix » au-dessus de la caisse active vue de loin, masqué près d\'elle ; contour jaune des caisses actives seulement', async ({ page }) => {
+  test('pas assez de Zollars : message grisé avec le manque, achat refusé ; zones d\'achat lisibles : panneau « arme, prix » au-dessus de la caisse active vue de loin, masqué près d\'elle, contour jaune des caisses actives seulement ; avant l\'ouverture de l\'aile, ni message, ni panneau, ni contour ; débogage « armes ouvertes »', async ({ page }) => {
     test.setTimeout(120_000);
     const w = watch(page);
-    await page.goto('/jeu.html?test=1&seed=1&wave=1&nospawn=1&lum=off&vhs=0&zollars=100');
-    await waitReady(page);
     const loin = (dx) => page.evaluate((d) => {
       const zs = window.__zs;
       const c = zs.getState().caisses.liste.find((x) => x.arme === 'winchester1897');
@@ -106,11 +84,13 @@ test.describe('achat d\'armes sur la carte', () => {
       for (let i = 0; i < 4; i += 1) zs.step(0.05);
       return zs.getState().caisses;
     }, dx);
-    const ferme = await loin(260);
-    expect(ferme.dessin.craies).toEqual([]);
-    expect(ferme.panneaux.filter((q) => q.visible)).toEqual([]);
-    await page.goto(`/jeu.html?test=1&seed=1&wave=11&nospawn=1&lum=off&vhs=0&zollars=100`);
+    await page.goto('/jeu.html?test=1&seed=1&wave=11&nospawn=1&lum=off&vhs=0&zollars=100');
     await waitReady(page);
+    await devantPompe(page);
+    await expect(page.locator('#achat-message')).toContainText(`Il manque ${fmtZ(PRIX - 100)} Z`);
+    await expect(page.locator('#achat-message')).toHaveAttribute('data-possible', 'false');
+    expect(await page.evaluate(() => window.__zs.acheter())).toMatchObject({ ok: false, etat: { refus: 'zollars', manque: PRIX - 100 } });
+    expect(await page.evaluate(() => window.__zs.getState().caisses.depense)).toBe(0);
     const vu = await loin(260);
     expect(vu.dessin.craies).toEqual(['caisse-winchester1897']);
     const p = vu.panneaux.find((q) => q.id === 'caisse-winchester1897');
@@ -124,6 +104,18 @@ test.describe('achat d\'armes sur la carte', () => {
     expect(pres.proche).not.toBeNull();
     expect(pres.panneaux.filter((q) => q.visible)).toEqual([]);
     await expect(page.locator('.achat-panneau:not([hidden])')).toHaveCount(0);
+    await page.goto('/jeu.html?test=1&seed=1&wave=1&nospawn=1&lum=off&vhs=0&zollars=5000');
+    await waitReady(page);
+    const fermeLoin = await loin(260);
+    expect(fermeLoin.dessin.craies).toEqual([]);
+    expect(fermeLoin.panneaux.filter((q) => q.visible)).toEqual([]);
+    const ferme = await devantPompe(page);
+    expect(ferme.liste[0].active).toBe(false);
+    expect(ferme.proche).toBeNull();
+    await expect(page.locator('#achat-message')).toBeHidden();
+    const ouvert = await page.evaluate(() => { window.__zs.armesOuvertes(true); for (let i = 0; i < 2; i += 1) window.__zs.step(0.05); return window.__zs.getState().caisses; });
+    expect(ouvert.toutes).toBe(true);
+    expect(ouvert.proche).toMatchObject({ arme: 'winchester1897', possible: true });
     expect(w.problems).toEqual([]);
   });
 

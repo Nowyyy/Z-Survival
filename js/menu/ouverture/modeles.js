@@ -64,101 +64,16 @@ const bulle = (w, h, d, n = 16) => new THREE.SphereGeometry(0.5, n, Math.max(6, 
 // Dimensions communes : largeur 150 (retour du propriétaire : « carrées dans l'animation, rectangulaires dans le menu » ; avant 110), profondeur 80,
 // corps 62 de haut, couvercle 12 ; origine au centre du bas.
 export const CAISSE = Object.freeze({ w: 150, d: 80, h: 62, couvercle: 12 });
-// Forme d'un modèle (data/menu/caisses.json → modele ; lot 8l : les seuls dessins encore acceptés par js/core/caisses.js).
-export const FORMES = Object.freeze({ militaire: 'militaire', veterans: 'malle', tenues: 'valise' });
+// Lot 9l (décision 16) : dessins 3D des caisses d'avant 1942 (caisseGeo, FORMES) retirés avec l'option « actuelles » ; caisses d'époque :
+// js/menu/ouverture/caisses-epoque.js (mêmes dimensions CAISSE, mêmes places des « ? »).
 
-// { corps: { principal, garniture }, couvercle: { principal, garniture }, interieur, q (quatre « ? »), y : hauteur du haut du corps }.
-export function caisseGeo(modele) {
-  const forme = FORMES[modele] ?? 'militaire';
-  const { w, d, h, couvercle: hc } = CAISSE;
-  const corps = [];
-  const garniture = [];
-  const cp = [];
-  const cg = [];
-  if (forme === 'militaire') {
-    corps.push(piece(boite(w - 4, h, d - 4), [0, h / 2, 0]));
-    // Nervures, poignées, loquets.
-    for (const x of [-w * 0.3, w * 0.3]) garniture.push(piece(boite(5, h - 4, d - 1), [x, h / 2, 0]));
-    for (const sx of [-1, 1]) garniture.push(piece(boite(4, 4, 30), [sx * (w / 2), h * 0.62, 0]));
-    for (const sx of [-1, 1]) garniture.push(piece(boite(10, 10, 3), [sx * w * 0.36, h - 4, d / 2 - 1]));
-    cp.push(piece(boite(w, hc, d), [0, hc / 2, 0]));
-    cg.push(piece(boite(40, 3, 6), [0, hc + 1.5, 0]));
-  } else if (forme === 'malle') {
-    corps.push(piece(boite(w - 4, h, d - 4), [0, h / 2, 0]));
-    for (const y of [h * 0.22, h * 0.78]) garniture.push(piece(boite(w - 2, 4, d - 2), [0, y, 0]));
-    // Plaques d'identité accrochées sur le côté.
-    garniture.push(piece(boite(9, 13, 1.5), [w * 0.32, h * 0.5, d / 2 - 0.5], [0, 0, -0.2]));
-    garniture.push(piece(boite(9, 13, 1.5), [w * 0.4, h * 0.45, d / 2 - 0.2], [0, 0, 0.18]));
-    cp.push(piece(boite(w, hc, d), [0, hc / 2, 0]));
-    cg.push(piece(boite(w + 1, 3, d + 1), [0, 1, 0]));
-  } else {
-    // Valise de cuir à sangles, coins protégés.
-    corps.push(piece(boite(w - 4, h, d - 8), [0, h / 2, 0]));
-    for (const x of [-w * 0.24, w * 0.24]) garniture.push(piece(boite(8, h + 1, d - 6), [x, h / 2, 0]));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) garniture.push(piece(boite(8, 8, 8), [sx * (w / 2 - 5), 4, sz * (d / 2 - 7)]));
-    cp.push(piece(boite(w - 2, hc, d - 6), [0, hc / 2, 0]));
-    cg.push(piece(new THREE.TorusGeometry(10, 2, 6, 12, Math.PI), [0, hc, 0]));
-    for (const x of [-w * 0.24, w * 0.24]) cg.push(piece(boite(8, hc + 1, d - 4), [x, hc / 2, 0]));
-  }
-  const top = h;
-  // Intérieur sombre (vu quand le couvercle est parti).
-  const interieur = fusion([piece(new THREE.PlaneGeometry(w * 0.86, d * 0.8), [0, top + 0.6, 0], [-Math.PI / 2, 0, 0])]);
-  // Quatre « ? » : un grand au milieu de la face, deux petits, un sur le côté droit.
-  const zf = (forme === 'valise' ? d / 2 - 4 : d / 2 - 2) + 0.9;
-  const q = fusion([
-    piece(new THREE.PlaneGeometry(34, 34), [0, top * 0.52, zf]),
-    piece(new THREE.PlaneGeometry(15, 15), [-w * 0.33, top * 0.4, zf]),
-    piece(new THREE.PlaneGeometry(15, 15), [w * 0.33, top * 0.4, zf]),
-    piece(new THREE.PlaneGeometry(18, 18), [w / 2 - 2 + 0.9, top * 0.5, 0], [0, Math.PI / 2, 0]),
-  ]);
-  return {
-    forme,
-    corps: { principal: fusion(corps), garniture: fusion(garniture) },
-    couvercle: { principal: fusion(cp), garniture: fusion(cg) },
-    interieur,
-    q,
-    haut: top,
-  };
-}
-
-// --- Fusil d'assaut et mains (première personne) -------------------------------------------------------------------------------------------
-// Repère du fusil : le canon vers −z, origine au boîtier ; unités ≈ 1 cm. Par matière : arme (métal), polymère (garde-main, chargeur, poignée,
-// crosse), gant, manche, lentille, point rouge. Bout du canon : BOUT.
-export const BOUT = Object.freeze([0, 0.6, -50]);
-export function fusilGeo() {
-  const arme = [];
-  const poly = [];
+// --- Mains et manches (première personne) ---------------------------------------------------------------------------------------------------
+// Repère de l'arme : le canon vers −z, origine au boîtier ; unités ≈ 1 cm. Par matière : gant, manche. Lot 9l (décision 15 de
+// Docs/ref/fin-v09-audit.md) : le fusil d'assaut à lunette du lot 8f (métal, polymère, lentilles, point rouge, BOUT), remplacé par le M1 Garand au lot
+// 9i (js/menu/ouverture/garand.js) et construit puis caché à chaque ouverture, est retiré ; mains et manches inchangées (mêmes pièces, même ordre).
+export function gantsGeo() {
   const gant = [];
   const manche = [];
-  // Boîtier, canon, cache-flamme, rail à encoches.
-  arme.push(piece(boite(4.4, 5.6, 20), [0, 0, 0]));
-  arme.push(piece(cyl(0.75, 0.75, 16), [0, 0.6, -38], [Math.PI / 2, 0, 0]));
-  arme.push(piece(cyl(1.15, 1.05, 4.5, 10), [0, 0.6, -47.5], [Math.PI / 2, 0, 0]));
-  arme.push(piece(boite(2.4, 0.9, 34), [0, 3.4, -9]));
-  for (let k = 0; k < 15; k += 1) arme.push(piece(boite(2.8, 0.7, 0.9), [0, 3.95, -24 + k * 2.2]));
-  // Retour du propriétaire (« des textures sur l'arme, la lunette… ») : lunette de visée à la place du viseur point rouge : deux montures sur
-  // le rail, tube, objectif évasé à l'avant, oculaire à l'arrière, tourelles de réglage (dessus et côté), bagues.
-  const L = { y: 6.6, z: -4 }; // axe du tube
-  for (const z of [-8, 0]) {
-    arme.push(piece(boite(2.4, 2.2, 1.6), [0, 4.9, z]));
-    arme.push(piece(cyl(1.5, 1.5, 1.3, 16), [0, L.y, z], [Math.PI / 2, 0, 0]));
-  }
-  arme.push(piece(cyl(1.25, 1.25, 12, 16), [0, L.y, L.z], [Math.PI / 2, 0, 0]));
-  arme.push(piece(cyl(1.25, 1.95, 3.5, 16), [0, L.y, -11.75], [Math.PI / 2, 0, 0]));
-  arme.push(piece(cyl(2.05, 2.05, 0.8, 16), [0, L.y, -13.9], [Math.PI / 2, 0, 0]));
-  arme.push(piece(cyl(1.7, 1.25, 3.5, 16), [0, L.y, 3.75], [Math.PI / 2, 0, 0]));
-  arme.push(piece(cyl(1.8, 1.8, 0.8, 16), [0, L.y, 5.9], [Math.PI / 2, 0, 0]));
-  arme.push(piece(cyl(0.75, 0.75, 1.7, 10), [0, L.y + 1.9, L.z]));
-  arme.push(piece(cyl(0.75, 0.75, 1.7, 10), [1.9, L.y, L.z], [0, 0, Math.PI / 2]));
-  // Garde-main à fentes (polymère, fentes en métal sombre par-dessus).
-  poly.push(piece(boite(4.2, 4.6, 20), [0, 0.4, -20]));
-  for (let k = 0; k < 4; k += 1) for (const sx of [-1, 1]) arme.push(piece(boite(0.4, 1.2, 3.2), [sx * 2.15, 0.6, -27 + k * 4.6]));
-  // Chargeur courbe, poignée pistolet, crosse.
-  poly.push(piece(boite(2.8, 8.5, 4.4), [0, -6.6, -3.5], [-0.22, 0, 0]));
-  poly.push(piece(boite(2.8, 2.8, 4.4), [0, -11.4, -5.3], [-0.42, 0, 0]));
-  poly.push(piece(boite(3, 7, 3.4), [0, -5.6, 7.2], [0.38, 0, 0]));
-  poly.push(piece(boite(3.6, 5, 14), [0, -0.8, 16]));
-  arme.push(piece(boite(1.2, 2.2, 3.4), [0, -3.4, 3.4]));
   // Main gauche sous le garde-main (retour du propriétaire, photo à l'appui : on voit le flanc gauche du fusil, donc seulement le pouce et une
   // partie de la paume ; les quatre doigts passent de l'autre côté) : paume en berceau sous le garde-main, débordant un peu sur le flanc gauche ;
   // pouce allongé vers l'avant le long du flanc gauche (côté visible) ; quatre doigts repliés sur le flanc droit (cachés par le fusil) ; talon
@@ -184,15 +99,7 @@ export function fusilGeo() {
   manche.push(entre([0.8, -10.4, 12.6], [6.5, -25, 27], 3.3, 4.6, 24));
   manche.push(piece(bulle(6.6, 6.6, 6.6), [-2.2, -5.4, -17]));
   manche.push(piece(bulle(7, 7, 7), [0.8, -10.4, 12.6]));
-  return {
-    arme: fusion(arme),
-    polymere: fusion(poly),
-    gant: fusion(gant),
-    manche: fusion(manche),
-    // Verres de la lunette : oculaire (vers le tireur) et objectif (vers l'avant) ; point rouge du réticule sur l'oculaire.
-    lentille: fusion([piece(new THREE.CircleGeometry(1.5, 16), [0, 6.6, 6.32]), piece(new THREE.CircleGeometry(1.85, 16), [0, 6.6, -14.32], [0, Math.PI, 0])]),
-    point: fusion([piece(new THREE.CircleGeometry(0.16, 8), [0, 6.6, 6.34])]),
-  };
+  return { gant: fusion(gant), manche: fusion(manche) };
 }
 
 // --- Décor du hangar ------------------------------------------------------------------------------------------------------------------------

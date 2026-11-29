@@ -138,13 +138,24 @@ test.describe('panneaux et marges', () => {
   }
 });
 
-test('sticks tactiles : cachés à la souris, visibles au repos après un premier toucher (CDP)', async ({ browser, baseURL }, testInfo) => {
+// Lot 9l (décision 11 de Docs/ref/fin-v09-audit.md) : depuis le lot 9e-T, un écran tactile sans souris est en mode tactile dès l'ouverture
+// (« (hover: none) and (pointer: coarse) », js/game/input.js) : les sticks y sont visibles avant tout toucher. Le test attendait l'ancien
+// comportement (cachés jusqu'au premier toucher) ; il ne tournait qu'au palier complet, en mobile. « Cachés à la souris » : vérifié sans écran tactile.
+test('sticks tactiles : cachés à la souris, visibles au repos dès l\'ouverture sur un écran tactile et après un toucher (CDP)', async ({ browser, baseURL }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'une seule fois');
+  const souris = await browser.newContext({ viewport: SIZE, hasTouch: false, isMobile: false, locale: 'fr-FR' });
+  const pageSouris = await souris.newPage();
+  await pageSouris.goto(baseURL + URL());
+  await waitReady(pageSouris);
+  await expect(pageSouris.locator('#stick-left .stick-base')).toBeHidden();
+  await expect(pageSouris.locator('#game-root')).toHaveAttribute('data-input', 'mouse');
+  await souris.close();
   const context = await browser.newContext({ viewport: SIZE, hasTouch: true, isMobile: true, locale: 'fr-FR' });
   const page = await context.newPage();
   await page.goto(baseURL + URL());
   await waitReady(page);
-  await expect(page.locator('#stick-left .stick-base')).toBeHidden();
+  await expect(page.locator('#stick-left .stick-base')).toBeVisible();
+  await expect(page.locator('#game-root')).toHaveAttribute('data-input', 'touch');
   const cdp = await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 120, y: 250, id: 1 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
