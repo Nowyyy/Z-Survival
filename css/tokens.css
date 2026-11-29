@@ -249,13 +249,6 @@
   --game-lamp-flame: #f08a2c;       /* bas de la flamme (émissif) */
   --game-lamp-core: #ffe7a6;        /* pointe de la flamme (émissive) */
   --game-lamp-light: #ffc27a;       /* lumière ponctuelle d'une lampe (chaude) */
-  /* Lot 14a : cinématique du niveau 1 (page technique cinematique.html ; provisoire) : ciel du crépuscule du plateau de vol, campagne, blocs gris. */
-  --game-ciel-haut: #1c2642;        /* haut du ciel au crépuscule (bleu nuit) */
-  --game-ciel-horizon: #a8694a;     /* horizon au soleil couchant (cuivre) ; aussi couleur de la brume du plateau de vol */
-  --game-ciel-bas: #2e2c33;         /* sous l'horizon (campagne lointaine dans la brume) */
-  --game-ciel-soleil: #f0b48a;      /* lumière basse du soleil couchant */
-  --game-campagne: #9aa08a;         /* teinte de l'herbe vue d'avion (multipliée par la texture d'herbe) */
-  --game-provisoire: #8c8c8c;       /* blocs gris des pièces provisoires (sièges, tableau de bord, bandage) */
 }
 
 /* Menu principal (lot 8a) : bloc isolé, lu par css/menu.css et par le logo partagé de base.css (accueil) ; aucune couleur dans le JavaScript. */
