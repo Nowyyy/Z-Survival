@@ -309,4 +309,4 @@ afficher: non
 
 [v0.9]
 nom: V0.9
-description: 8 armes. Thème 1942 (personnages, décor, armes, menus). Monnaies renommées. Équilibrage provisoire. Retour au menu sans rechargement de la page.
+description: 8 armes. Thème Seconde Guerre Mondiale (personnages, décor, armes, menus). Monnaies renommées. Équilibrage provisoire. Retour au menu sans rechargement de la page.
