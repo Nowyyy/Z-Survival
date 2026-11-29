@@ -330,14 +330,30 @@ export const dependances = controle('avant-14', 'dépendances', ({ packageJson }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
 // Contrôles --apres
-export const mainEgalDev = controle('apres-1', 'contenu de main = dev', ({ resume }) => {
+// Lot 9m : reference = branche comparée à main (« dev », ou l'instantané « publication/v0.N » quand il existe : dev n'est plus gelée pendant la
+// publication planifiée, Docs/ref/publication-planifiee.md) ; avant : toujours dev.
+export const mainEgalDev = controle('apres-1', 'contenu de main = dev', ({ resume, reference = 'dev' }) => {
   if (illisible(resume) || typeof resume !== 'string') return { resultat: NV, texte: `git diff impossible (${raison(resume)})` };
-  return resume.trim() === '' ? { resultat: OK, texte: 'arbres identiques' } : { resultat: KO, texte: `arbres différents : ${resume.trim().split('\n').slice(-1)[0]}` };
+  const ref = typeof reference === 'string' && reference ? reference : 'dev';
+  return resume.trim() === '' ? { resultat: OK, texte: ref === 'dev' ? 'arbres identiques' : `arbres identiques (main = ${ref})` } : { resultat: KO, texte: `arbres différents (main et ${ref}) : ${resume.trim().split('\n').slice(-1)[0]}` };
 });
 
-export const pagesMain = controle('apres-2', 'Pages sur main', ({ mainSha, runs }) => {
+// Lot 9m : publication planifiée : la poussée sur main faite par le jeton de publier.yml ne relance pas pages.yml ; le mécanisme met en ligne
+// lui-même. publications = exécutions de « Publication » (publier.yml) ; mainDate = date du commit de main (le commit de fusion, créé pendant
+// l'exécution) : sans exécution de Pages sur main, une exécution de Publication réussie dont la durée encadre cette date vaut mise en ligne.
+const dansLaDuree = (r, date) => {
+  const t = Date.parse(date);
+  return Number.isFinite(t) && Date.parse(r.created_at) <= t + 1000 && t <= Date.parse(r.updated_at) + 1000;
+};
+export const pagesMain = controle('apres-2', 'Pages sur main', ({ mainSha, runs, publications = [], mainDate = null }) => {
   if (illisible(runs) || !Array.isArray(runs)) return { resultat: NV, texte: `exécutions illisibles (${raison(runs)})` };
   const pages = runs.filter((r) => isObject(r) && r.name === 'Pages');
+  if (pages.length === 0 && Array.isArray(publications) && typeof mainDate === 'string') {
+    const pub = publications.filter((r) => isObject(r) && r.name === 'Publication' && r.status === 'completed' && dansLaDuree(r, mainDate));
+    const ok = pub.find((r) => r.conclusion === 'success');
+    if (ok) return { resultat: OK, texte: `mis en ligne par la publication planifiée (${ok.id}, ${nettoyer(ok.display_title ?? '', 60)}) sur ${court(mainSha)}` };
+    if (pub.length) return { resultat: KO, texte: `Publication : ${pub[0].conclusion} (${pub[0].id})` };
+  }
   if (pages.length === 0) return { resultat: KO, texte: `aucune exécution de Pages sur ${court(mainSha)}` };
   if (pages.some((r) => r.status !== 'completed')) return { resultat: KO, texte: 'Pages en cours : relancer le contrôle à la fin' };
   const push = pages.filter((r) => r.event === 'push');

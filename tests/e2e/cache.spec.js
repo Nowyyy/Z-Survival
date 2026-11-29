@@ -209,34 +209,159 @@ test.describe.serial('scénario réel de cache (mandataire max-age=600, déploie
     await context.close();
   });
 
-  test('retour au menu après un déploiement : bandeau « Nouvelle version disponible », jamais de rechargement imposé ; « Recharger » : version N+1', async ({ browser }) => {
-    const context = await browser.newContext({ viewport: TAILLE });
-    const page = await context.newPage();
-    const nav = compterNavigations(page);
-    await page.goto(`${P()}Recette/jeu.html?test=1&menu=1&seed=1`);
+  // Lot 9m (décision 3 du propriétaire) : le message « Une nouvelle version est disponible » remplace le bandeau du lot 9f au retour au menu ; compte
+  // à rebours puis rechargement automatique unique (rv=1), « Recharger maintenant » ; jamais pendant une partie. Le compte à rebours est avancé par
+  // window.__zsMaj.avancer (même chemin que la minuterie, sous ?test=1) : jamais une durée réelle.
+  const jouer = async (page) => {
     await page.locator('#menu-jouer').click({ timeout: 60_000 });
     await page.waitForFunction(() => (window.__zs?.getState()?.time ?? 0) > 0.05, null, { timeout: 60_000 });
-    await expect(page.locator('#maj-bandeau')).toHaveCount(0);
-    mandataire.deploiement = 'b';
+  };
+  const quitter = async (page) => {
     await page.locator('#btn-pause').click();
     await page.locator('#btn-quit').click();
     await page.locator('#btn-quit-ok').click();
     await expect(page.locator('#menu-jouer')).toBeVisible({ timeout: 60_000 });
-    await expect(page.locator('#maj-bandeau .maj-bandeau-texte')).toHaveText('Nouvelle version disponible');
-    await expect(page.locator('#maj-bandeau-recharger')).toHaveText('Recharger');
+  };
+  const RECHARGEMENTS = /^\/Z-Survival\/Recette\/jeu\.html\?test=1&menu=1&seed=1(&store=local)?&rv=1&r=\d+$/;
+  const lecturesVersion = () => recus(/^\/Z-Survival\/Recette\/build-info\.json\?r=\d+&v=\w+$/);
+
+  test('retour au menu (« Quitter ») après un déploiement : message, compte à rebours, rechargement automatique unique (rv=1) vers N+1 ; version lue sans cache ; aucune écriture, aucune requête externe', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: TAILLE });
+    const page = await context.newPage();
+    const suivi = versionsDemandees(page);
+    const nav = compterNavigations(page);
+    await page.goto(`${P()}Recette/jeu.html?test=1&menu=1&seed=1`);
+    await jouer(page);
+    await expect(page.locator('#maj-bandeau')).toHaveCount(0);
+    mandataire.deploiement = 'b';
+    const lectures = lecturesVersion();
+    await quitter(page);
+    await expect(page.locator('#maj-bandeau .maj-bandeau-texte')).toHaveText('Une nouvelle version est disponible');
+    expect(lecturesVersion() - lectures, 'build-info.json relu au retour, adresse unique (r=) : jamais servi par le cache').toBe(1);
+    await expect(page.locator('#maj-bandeau-compte')).toHaveText('Rechargement dans 5 s');
+    await expect(page.locator('#maj-bandeau-recharger')).toHaveText('Recharger maintenant');
     const boite = await page.locator('#maj-bandeau-recharger').boundingBox();
     expect(Math.min(boite.width, boite.height)).toBeGreaterThanOrEqual(44);
+    const cadre = await page.locator('#maj-bandeau').boundingBox();
+    expect([cadre.x >= 0, cadre.x + cadre.width <= TAILLE.width]).toEqual([true, true]);
     expect((await new AxeBuilder({ page }).include('#maj-bandeau').analyze()).violations).toEqual([]);
-    expect(nav.v, 'aucun rechargement imposé').toBe(1);
+    expect(await page.evaluate(() => window.__zsMaj.etat())).toEqual({ auto: true, reste: 5, fini: false });
+    await page.evaluate(() => window.__zsMaj.avancer(4));
+    await expect(page.locator('#maj-bandeau-compte')).toHaveText('Rechargement dans 1 s');
+    expect(nav.v, 'pas encore de rechargement').toBe(1);
     expect(await versionDe(page)).toBe(N);
-    const rechargements = /^\/Z-Survival\/Recette\/jeu\.html\?test=1&menu=1&seed=1&rv=1&r=\d+$/;
-    const avant = recus(rechargements);
+    const avant = recus(RECHARGEMENTS);
+    await page.evaluate(() => window.__zsMaj.avancer(1));
+    await page.waitForFunction((v) => document.querySelector('meta[name="zs-version"]')?.content === v, N1, { timeout: 30_000 });
+    await expect(page.locator('#menu-jouer')).toBeVisible({ timeout: 60_000 });
+    await page.waitForLoadState('networkidle');
+    expect(recus(RECHARGEMENTS) - avant, 'un seul rechargement').toBe(1);
+    expect(nav.v).toBe(2);
+    expect(page.url()).toBe(`${P()}Recette/jeu.html?test=1&menu=1&seed=1`); // rv, r et #retour retirés
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-zs-rv'))).toBe('1');
+    await expect(page.locator('#maj-bandeau')).toHaveCount(0);
+    expect(suivi.externes).toEqual([]);
+    await stockageVide(page, context);
+    await context.close();
+  });
+
+  test('« Recharger maintenant » : un seul rechargement vers N+1, aussitôt', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: TAILLE });
+    const page = await context.newPage();
+    const nav = compterNavigations(page);
+    await page.goto(`${P()}Recette/jeu.html?test=1&menu=1&seed=1`);
+    await jouer(page);
+    mandataire.deploiement = 'b';
+    await quitter(page);
+    const avant = recus(RECHARGEMENTS);
     await page.locator('#maj-bandeau-recharger').click();
     await page.waitForFunction((v) => document.querySelector('meta[name="zs-version"]')?.content === v, N1, { timeout: 30_000 });
-    expect(recus(rechargements) - avant).toBe(1);
     await expect(page.locator('#menu-jouer')).toBeVisible({ timeout: 60_000 });
-    expect(page.url()).toBe(`${P()}Recette/jeu.html?test=1&menu=1&seed=1`); // rv, r et #retour retirés
+    await page.waitForLoadState('networkidle');
+    expect(recus(RECHARGEMENTS) - avant).toBe(1);
+    expect(nav.v).toBe(2);
     await expect(page.locator('#maj-bandeau')).toHaveCount(0);
+    await context.close();
+  });
+
+  test('version changée en pleine manche : rien pendant la partie (ni message, ni lecture, ni rechargement) ; fin de partie : gains déjà écrits, puis message et rechargement unique ; le rechargement n\'écrit rien', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: TAILLE });
+    const page = await context.newPage();
+    const suivi = versionsDemandees(page);
+    const nav = compterNavigations(page);
+    await page.goto(`${P()}Recette/jeu.html?test=1&menu=1&seed=1&store=local`);
+    await jouer(page);
+    mandataire.deploiement = 'b'; // déploiement en pleine manche
+    const lectures = lecturesVersion();
+    await page.evaluate(() => { for (let i = 0; i < 120; i += 1) window.__zs.step(1 / 60); });
+    await page.evaluate(() => window.__zsMaj.avancer(30));
+    await expect(page.locator('#maj-bandeau')).toHaveCount(0);
+    expect(lecturesVersion() - lectures, 'aucune lecture de version pendant la partie').toBe(0);
+    expect(nav.v).toBe(1);
+    // Manche 10 terminée (médailles de la manche), puis mort : la fin de partie écrit les gains (lot 9a).
+    await page.evaluate(() => { const zs = window.__zs; zs.startWave(10); for (let i = 0; i < 192; i += 1) zs.step(1 / 60); zs.skipWave(); for (let i = 0; i < 12; i += 1) zs.step(1 / 60); });
+    expect((await page.evaluate(() => window.__zs.getState().save.medailles.run)), 'médailles gagnées pendant la partie').toBeGreaterThan(0);
+    const avantMort = await page.evaluate(() => ({ ...localStorage }));
+    await page.evaluate(() => { const zs = window.__zs; zs.setChutes(0); zs.downPlayer(); zs.step(0.3); });
+    await expect(page.locator('#btn-menu')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('#maj-bandeau')).toHaveCount(0);
+    const fin = await page.evaluate(() => ({ ...localStorage }));
+    expect(Object.keys(fin), 'gains de la partie écrits à la fin de la partie, avant le retour au menu').toContain('zs.save.v2');
+    expect(fin['zs.save.v2'], 'sauvegarde récrite par la fin de partie').not.toBe(avantMort['zs.save.v2']);
+    await page.locator('#btn-menu').click();
+    await expect(page.locator('#menu-jouer')).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('#maj-bandeau .maj-bandeau-texte')).toHaveText('Une nouvelle version est disponible');
+    expect(await page.evaluate(() => ({ ...localStorage }))).toEqual(fin);
+    const avant = recus(RECHARGEMENTS);
+    await page.evaluate(() => window.__zsMaj.avancer(5));
+    await page.waitForFunction((v) => document.querySelector('meta[name="zs-version"]')?.content === v, N1, { timeout: 30_000 });
+    await expect(page.locator('#menu-jouer')).toBeVisible({ timeout: 60_000 });
+    await page.waitForLoadState('networkidle');
+    expect(recus(RECHARGEMENTS) - avant).toBe(1);
+    expect(await page.evaluate(() => ({ ...localStorage })), 'aucune écriture du message ni du rechargement').toEqual(fin);
+    expect(suivi.externes).toEqual([]);
+    await context.close();
+  });
+
+  test('« JOUER » pendant le compte à rebours : message retiré, aucun rechargement, la partie continue', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: TAILLE });
+    const page = await context.newPage();
+    const nav = compterNavigations(page);
+    await page.goto(`${P()}Recette/jeu.html?test=1&menu=1&seed=1`);
+    await jouer(page);
+    mandataire.deploiement = 'b';
+    await quitter(page);
+    await expect(page.locator('#maj-bandeau')).toHaveCount(1);
+    await page.evaluate(() => window.__zsMaj.avancer(3));
+    await jouer(page);
+    await expect(page.locator('#maj-bandeau')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__zsMaj.etat())).toBe(null);
+    await page.evaluate(() => window.__zsMaj.avancer(30));
+    await page.evaluate(() => { for (let i = 0; i < 60; i += 1) window.__zs.step(1 / 60); });
+    expect(nav.v, 'aucun rechargement en partie').toBe(1);
+    expect(await versionDe(page)).toBe(N);
+    await context.close();
+  });
+
+  test('pas de boucle : page déjà rechargée une fois (rv=1) et version toujours différente : message et bouton seulement, aucun rechargement automatique', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: TAILLE });
+    const page = await context.newPage();
+    mandataire.deploiement = 'b';
+    mandataire.shaForce = 'fffffff'; // CDN en retard : build-info.json annonce toujours une autre version
+    const nav = compterNavigations(page);
+    await page.goto(`${P()}Recette/jeu.html?test=1&menu=1&seed=1`);
+    await expect(page.locator('#menu-jouer')).toBeVisible({ timeout: 60_000 });
+    await page.waitForLoadState('networkidle');
+    expect(nav.v, 'le rechargement du démarrage (lot 9f)').toBe(2);
+    await jouer(page);
+    await quitter(page);
+    await expect(page.locator('#maj-bandeau .maj-bandeau-texte')).toHaveText('Une nouvelle version est disponible');
+    await expect(page.locator('#maj-bandeau-compte')).toHaveCount(0);
+    await expect(page.locator('#maj-bandeau-recharger')).toHaveText('Recharger maintenant');
+    await page.evaluate(() => window.__zsMaj.avancer(30));
+    expect(await page.evaluate(() => window.__zsMaj.etat())).toEqual({ auto: false, reste: 5, fini: false });
+    expect(nav.v, 'aucun rechargement automatique').toBe(2);
+    await stockageVide(page, context);
     await context.close();
   });
 });
