@@ -3,12 +3,12 @@
 - **Base** : `origin/dev` `5d3d766` (bilan 9j présent, Tests verts) ; branche `lot-9k` ; commits : A `26890f6` (relevé), B `f00ac85`, `5117261`, `416bf15` (proposition et deux révisions, arrêt), C `ddf268c` (caisses), D `d020c65` (équilibrage), E (ce bilan). Fiches : `Docs/ref/armes.md` (relevé), `Docs/ref/armes-en-main.md` (proposition, résultats C et D).
 - **Choix du propriétaire** : « Un minimum dur », le joueur meurt et progresse par ses objets (à la Archero) ; armes : **dégâts et prix seulement** (chargeur, réserve, cadence, rechargement gardés) ; **vie des zombies plus régulière, coups inchangés** ; joueur automatique qui répare ; **pompe et Kar98k faibles assumés** ; places A (Thompson en B, forcée), touche B ; « Go comme ça, on testera ».
 ## Caisses
-| Pièce (ouverture) | Place | Arme | Prix | Rachat |
+| Pièce (ouverture) | Place | Arme | Prix (avant les retours 2) | Rachat |
 |---|---|---|---|---|
-| Aile (manche 11) | A, mur est (1440, 1205) | Winchester M1897 | 750 Z | 260 Z |
-| Étage gauche (21) | A, mur est (1440, 1491) | Kar98k | 2 400 Z | 840 Z |
-| Étage droite (31) | B, mur est (2215, 2300) | Thompson M1928 | 5 000 Z | 1 750 Z |
-- **Achat** : **E** au clavier (retours 1 ; avant : B) ; message à deux cases sous le joueur (« Acheter Winchester M1897 — 750 Z », « Munitions — 260 Z », grisé « Il manque N Z ») ; bouton tactile au-dessus des emplacements (44 px) ; refus expliqués : Zollars, recharge, changement d'arme, à terre, munitions pleines ; son `arme-achat`. L'arme va dans le second emplacement, le Colt reste dans le premier ; rien n'est écrit (Zollars dépensés en mémoire, `bank.js`). Logique pure `js/core/armes/achat.js` ; débogage « Armes ouvertes ». Carte : `caisses-armes.json` → `npm run carte` : obstacles `caisse-arme` 70 × 30, 22 de haut, tirs par-dessus ; les bidons de l'aile cèdent la place.
+| Aile (manche 11) | A, mur est (1440, 1205) | Winchester M1897 | 1 350 Z (750) | 470 Z (260) |
+| Étage gauche (21) | A, mur est (1440, 1491) | Kar98k | 4 050 Z (2 400) | 1 420 Z (840) |
+| Étage droite (31) | B, mur est (2215, 2300) | Thompson M1928 | 7 750 Z (5 000) | 2 710 Z (1 750) |
+- **Achat** : **E** au clavier (retours 1 ; avant : B) ; message à deux cases sous le joueur (« Acheter Winchester M1897 — 1 350 Z », « Munitions — 470 Z », grisé « Il manque N Z ») ; bouton tactile au-dessus des emplacements (44 px) ; refus expliqués : Zollars, recharge, changement d'arme, à terre, munitions pleines ; son `arme-achat`. L'arme va dans le second emplacement, le Colt reste dans le premier ; rien n'est écrit (Zollars dépensés en mémoire, `bank.js`). Logique pure `js/core/armes/achat.js` ; débogage « Armes ouvertes ». Carte : `caisses-armes.json` → `npm run carte` : obstacles `caisse-arme` 70 × 30, 22 de haut, tirs par-dessus ; les bidons de l'aile cèdent la place.
 ## Équilibrage
 | Arme | Dégâts (avant) | Dégâts/s théoriques | Aisance 1 / 10 / 11 / 21 / 31 / 40 |
 |---|---|---|---|
@@ -27,6 +27,7 @@
 - **Lignes à ajouter à `CLAUDE.md` et `conventions.md`** : `CLAUDE.md` : « Achat d'armes (lot 9k) : caisses-armes.json → npm run carte ; js/core/armes/achat.js ; touche E (E ne change plus d'arme) ; Zollars dépensés en mémoire (bank.js), jamais écrits ; ?test=1&equilibrage=avant ; Docs/ref/armes-en-main.md. » ; `conventions.md` : « Caisses d'armes : obstacles kind `caisse-arme` (tirs par-dessus), dessin `js/game/caisses-armes-mesh.js`, étage du joueur seulement. »
 - **Passages du seed à réécrire par le propriétaire** : l. 3 (lots faits : ajouter 9k) ; l. 6 et l. 125 (« serviront à acheter des armes », « rien ne s'achète encore ») ; l. 93 (« s'achèteront sur la carte (lot 6) ») ; l. 94 (« à venir : achat d'armes sur la carte »).
 - **Retours 1** (propriétaire, 28/11) : touche **E** pour acheter (avant : B ; E ne change plus d'arme : 1, 2, molette) ; zones d'achat lisibles : contour à la craie **jaune** (`--game-stairs-mark`, jaune des escaliers utilisables) des seules caisses actives, **panneau** HTML au-dessus de chaque caisse active à l'écran (arme, prix jaune ou grisé, munitions si l'arme est portée), masqué près de la caisse ; aucun appel de dessin de plus avec une caisse active (+1 à l'étage avec les deux) ; `achat-armes.spec` complété, `armes-jeu.spec` (touche 1 au lieu de E).
+- **Retours 2** (propriétaire, 29/11 : « à peine assez d'argent pour acheter en arrivant dans la pièce à la vague 11, 21, 31 ») : prix = 95 % des Zollars en poche à l'ouverture si tout est tué (1 460, 4 280, 8 180 ; l'arme précédente achetée, aucun rachat), arrondis à 50 : il reste 110, 230 et 430 Z, plus les planches ; rachat 35 % ; gains inchangés (10 par zombie, 1 par planche) ; `equilibrage-armes.test` : 90 à 100 % (avant : 40 à 60 %).
 ## À faire par moi
 1. Sur PC et téléphone, jouer une partie jusqu'à la manche 21 au moins sans équipement, puis une avec l'équipement de référence, en achetant les armes.
 2. Dire si chaque arme « suit » assez, trop ou pas assez, et si les prix sont justes.

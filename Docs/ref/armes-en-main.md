@@ -224,3 +224,10 @@ Rayon du grand aligné sur son dessin (×1,11) ; recharge cartouche par cartouch
 - **Panneau** : au-dessus de chaque caisse active à l'écran (hauteur 40), nom de l'arme puis prix (jaune des Zollars si l'achat est possible, grisé sinon) ou « Munitions — N Z » si l'arme est portée ; masqué pour la caisse proche (le message à deux cases le remplace) et après la mort ; HTML décoratif (`aria-hidden`), placé à chaque image comme les étiquettes des fenêtres (`.achat-panneau`, `achat-ui.js` → `panneaux()`) ; `getState().caisses.panneaux` et `dessin.craies`.
 - Rendu : aucun appel de plus avec une seule caisse active (craie : 1 appel comme avant) ; +1 à l'étage quand le Kar98k et la Thompson sont actifs tous les deux.
 
+## Retours 2 du lot 9k : prix des armes (29/11/2026)
+- Propriétaire : « il faut que le joueur ait à peine assez d'argent pour acheter quand il arrive dans la pièce à la vague 11, 21, 31 ; peut-être faut-il rééquilibrer les niveaux d'argent ».
+- Zollars en poche à l'ouverture si tout est tué (10 par zombie ; les planches ajoutent 1 chacune) : 1 460 à la 11 ; 4 280 à la 21 (pompe achetée) ; 8 180 à la 31 (Kar98k acheté) ; gains des manches 11 à 20 : 4 170, 21 à 30 : 7 950.
+- **Prix = 95 % de la poche, arrondis à 50 en dessous** : Winchester 1 350 (750), Kar98k 4 050 (2 400), Thompson 7 750 (5 000) ; reste 110, 230 et 430 Z, plus les planches. Rachat 35 % : 470, 1 420, 2 710.
+- Gains inchangés (règle durable : 10 par zombie, 1 par planche) : seuls les rapports prix / poche comptent ; changer les gains reviendrait au même.
+- Conséquence : un joueur qui rachète des munitions n'a plus assez pour l'arme suivante à l'ouverture ; il lui faut quelques manches de plus (une manche rapporte environ 260 Z à la 11, 570 à la 21, 980 à la 31).
+
