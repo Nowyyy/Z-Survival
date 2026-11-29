@@ -1,5 +1,5 @@
-# Cinématique du niveau 1 (lot 14a) — relevé, format et points ouverts
-Branche `lot-14a`, partie A (relevé, aucun code). Base `origin/dev` `1d2ffcf` (fusion de `lot-9k`, seed 0.42). Le seed ne parle pas encore de cinématique. Toutes les valeurs proposées ici sont **provisoires**.
+# Cinématique du niveau 1 (lot 14a) — relevé, format, décisions et animatique
+Branche `lot-14a`. Partie A : relevé (§1 à §7) ; décisions du propriétaire (§8) ; partie B : animatique (§9). Base `origin/dev` `1d2ffcf` (fusion de `lot-9k`, seed 0.42). Le seed ne parle pas encore de cinématique. Toutes les valeurs proposées ici sont **provisoires**.
 **Dormante** : aucune entrée dans `jeu.html`, le menu, la sauvegarde ni le décor. On ne l'atteint que par la page technique `cinematique.html` (partie B). Le déclenchement en jeu et le menu Cinématiques appartiennent au lot 14d, qui n'est pas planifié.
 
 ## 1. Ce qui se réutilise (chemins exacts)
@@ -365,22 +365,91 @@ Branche `lot-14a`, partie A (relevé, aucun code). Base `origin/dev` `1d2ffcf` (
   - L'ordre chronologique des `date` du journal (`data-changelog.test.js`) impose d'écrire l'entrée de `lot-14a` à sa vraie place quand la branche rejoint `dev` (lots 9l et suivants).
 - **Contrôle de publication** : `evolutions` (`controles.mjs` l.226-234) applique `noms-versions-et-lots.txt` avant de compter. Avec un bloc `[lot-14a]` en `afficher: non`, le lot n'apparaît pas sur l'accueil et ne fait pas échouer le contrôle de la V0.9. Sans ce bloc, il le ferait (« 1 lot(s) d'une version non publiée »).
 
-## 8. Points ouverts (à valider par le propriétaire)
-- **P1 — Échelle de l'avion.** L'épave du jeu est à 22 unités par mètre, les personnages à 35. Proposition :
-  - plans 1 à 4 (vol et cockpit) : avion intact à **35 unités par mètre** (×1,59), décor de vol sans personnage à l'échelle du jeu, comme un plateau de cinéma ;
-  - plans 5 à 12 : **épave exacte du jeu à 22**, telle que le joueur la verra ensuite ; la sortie du cockpit se cadre serrée pour masquer l'écart.
-  - Autre possibilité : tout à 22, avec des personnages réduits à 0,63 dans les plans 2 à 4.
-- **P2 — Camarade.** `epoque-C` (manches retroussées) en tenue `boue` ? En 14a, sur un squelette de joueur, avec les poses existantes ; en 14b, recette zombie à part.
-- **P3 — Verrière allongée** pour le siège arrière (de −0,7 à environ −1,6 m), propre à la cinématique ?
-- **P4 — Feu de l'épave.** En jeu, l'épave fume sans brûler. Flammes de la Jeep pendant les plans 5 à 9, éteintes en fumée seule au plan 12 (continuité), ou fumée seule partout ?
-- **P5 — Fenêtre F4** (salle de départ, 789 de l'épave) plutôt que F2 (aile, 305, fermée au départ) : confirmé par le prompt (« dans la salle de départ »), à valider.
-- **P6 — Premier lancement** = premier « JOUER » (après le menu), pas avant le menu (pilier 16).
-- **P7 — Mémoire** dans `zs.save.v2` (`cinematiques.vues`) plutôt que `zs.device.v1`.
-- **P8 — Durée totale** : 80 s (somme du découpage) au lieu de ≈ 75 s ?
-- **P9 — Sauvegarde verrouillée** : la cinématique ne se joue pas d'elle-même ?
-- **P10 — Sons provisoires** : `sounds.json` seulement (prompt), ou aussi les sons du menu (`ouv-explosion`, `ouv-souffle`) pour le crash ?
-- **P11 — `cinematique.html`** porte `zs-canal` (`?test=1` sur `source`) comme `jeu.html`. Les pages techniques doivent disparaître au lot 13 ; celle-ci sert aussi au mode capture (14e) : à garder ?
-- **P12 — Budgets de la page** : ceux du prompt (≤ 400 appels, ≤ 60 000 triangles ; le jeu s'en tient à 45 000).
-  - Pire plan estimé : plan 9 (décor complet ≈ 13 000 à 39 000 triangles, plus les silhouettes).
-  - Élevé : au plus 8 zombies riches (≈ 2 100 chacun). Moyen : 10 zombies simples (≈ 750).
-- **P13 — Version de rattachement** : v0.10 (après la V0.9), tests du journal adaptés à la partie C, bloc `[lot-14a]` avec `afficher: non`.
+## 8. Décisions du propriétaire (validation de la partie A)
+| Point | Décision |
+|---|---|
+| P1 — Échelle | Plans 1 à 4 : avion intact à 35 unités par mètre (×1,59), plateau de vol sans repère à l'échelle du jeu. Plans 5 à 12 : épave exacte du jeu à 22 ; sortie du cockpit et sortie du camarade cadrées serré pour masquer l'écart. |
+| P2 — Camarade | `epoque-C` en tenue `boue`. En 14a : squelette de joueur et poses existantes ; recette zombie à part en 14b. |
+| P3 — Verrière | Allongée de −0,7 à −1,6 m, propre à la cinématique, dans `js/core/cinematique/avion.js`. |
+| P4 — Feu | Flammes de la Jeep (`createFire` à flammes) pendant les plans 5 à 9, réduites à la fumée seule du jeu au plan 12. |
+| P5 — Fenêtre | F4, validée. |
+| P6 — Premier lancement | Premier « JOUER » (Histoire, monde 1), après le menu (pilier 16). **Consigné pour le lot 14d ; rien n'est codé.** |
+| P7 — Mémoire | `zs.save.v2` (`cinematiques.vues`), jamais `zs.device.v1`. **Consigné pour le lot 14d ; rien n'est écrit dans la sauvegarde.** |
+| P8 — Durée | 80 s, découpage gardé tel quel. La version YouTube pourra être raccourcie au lot 14e. |
+| P9 — Lancement automatique | Avec une sauvegarde verrouillée, en mode essai ou sous `?test=1` sans `store=local`, la cinématique ne se joue pas d'elle-même. **Consigné pour le lot 14d.** |
+| P10 — Sons provisoires | `sounds.json`, plus les sons du menu `ouv-explosion` et `ouv-souffle` pour le crash. Tous marqués provisoires. |
+| P11 — Canal | `cinematique.html` porte `zs-canal` comme `jeu.html` (voir la note ci-dessous). |
+| P12 — Budgets | ≤ 400 appels et ≤ 60 000 triangles dans la vue : c'est le plafond du jeu depuis le lot 9j, le 45 000 de `CLAUDE.md` est l'ancien. Plan 9 : au plus 8 zombies riches en Élevé, 10 simples en Moyen. |
+| P13 — Version | v0.10. Tests du journal et de publication adaptés à la partie C, dans les tests seulement ; bloc `[lot-14a]` avec `afficher: non`. |
+
+**Note P11 (canal et lot 13).**
+- `cinematique.html` porte `<meta name="zs-canal" content="source">`. L'assembleur ne réécrit que `jeu.html` (`ecrireCanalFichier`, `scripts/assemble.mjs` l.275, 286, 317) : sous `/dev/`, la page reste donc sur le canal `source`.
+- Ses paramètres (`?cine=`, `?t=`, `?gfx=`, `?test=1`) sont lus par `pageSearch()` (`js/menu/adresse.js`).
+- **Au lot 13**, elle sera retirée de la production comme les outils de débogage, mais **gardée sur les canaux `source` et `dev`** pour le mode capture du lot 14e. C'est pourquoi ses tests ont leur propre zone (`cinematiques` dans `tests/selection.json`) et non la zone `pages-techniques` « à retirer au lot 13 ».
+
+## 9. Partie B — animatique (réalisée)
+### Fichiers
+| Fichier | Rôle |
+|---|---|
+| `js/core/cinematique/timeline.js` | Pur. `validerCatalogue`, `validerTimeline`, `estDebloquee`, `etatA` (t → état), `sonsEntre`, `sonsUtilises`, `planIndexA`, `planSuivant`, `planPrecedent`, `debutPlan`, `dureeTotale`. |
+| `js/core/cinematique/avion.js` | Pur. `avionIntact({ echelle, cockpit })` à partir de `modeleAvion('p51')`, sans le modifier. |
+| `data/cinematique/index.json` | Catalogue. |
+| `data/cinematique/niveau-1.json` | Timeline des 12 plans, 80 s, toutes les valeurs provisoires. |
+| `cinematique.html`, `css/cinematique.css` | Page technique, `noindex`, chemins relatifs. |
+| `js/cinematique-page/main.js` | Chargement, boucle, commandes, mesure, grain de film, accès de test. |
+| `js/cinematique-page/carte.js` | Vrai monde du jeu, construit comme par `js/game/main.js` et `game.js`, plus le feu de l'épave. |
+| `js/cinematique-page/vol.js` | Plateau de vol : ciel du crépuscule, campagne qui défile, lumières basses. |
+| `js/cinematique-page/acteurs.js` | Personnages du kit v2, P-51 intact, Colt couché, blocs gris. |
+| `js/cinematique-page/sons.js` | Lecteur de sons propre à la page. |
+
+Autres fichiers touchés :
+- textes : clés `dev.cinematique.*` et `game.cinematique.niveau-1` (français seul) ;
+- jetons `--game-ciel-*`, `--game-campagne` et `--game-provisoire` dans `css/tokens.css` ;
+- `ENTRIES.push('cinematique.html')` dans `scripts/build.mjs` ;
+- test e2e ajouté aux essentiels de `playwright.config.js` ;
+- zone `cinematiques` dans `tests/selection.json` et classement dans `scripts/tests/classement.json`.
+
+**Rien ne change dans le jeu.** `jeu.html`, le menu, la sauvegarde, `modeleAvion` et le décor sont intacts : les empreintes sha256 sont vérifiées par `tests/unit/cinematique.test.js`, et un test vérifie que ni `jeu.html`, ni `js/menu/`, ni `js/game/`, ni `js/save/` ne mentionnent la cinématique.
+
+### Format réalisé (écarts avec le §5)
+- **Catalogue** : `fichier` vaut toujours `<id>.json` (imposé par la validation). La page charge `data/cinematique/${id}.json` : cette forme littérale reçoit l'empreinte `?v=` du site construit.
+- **Timeline**, en plus du §5 :
+  - `figurants` : maximum de figurants par préréglage (`faible`, `moyen`, `eleve`) ; un acteur porte `figurant: rang`.
+  - `brume` : réglage par défaut ; chaque plan a sa `brume` `{ pres, loin, nappes }` (`nappes: false` = seulement `scene.fog`, pour les caméras basses).
+  - `fenetre` : `{ id: 'F4', planches: 4 }` par défaut ; dans un plan, des clés `{ t, planches, reparation }`.
+  - `feu` et `noir` : courbes `[t, valeur]`.
+  - `grain` : intensité du grain de film.
+  - `defilement` : vitesse du sol du plateau de vol, en unités par seconde.
+  - `provisoire` : clés i18n des pièces provisoires du plan, affichées en haut à gauche.
+- **Acteurs** :
+  - `attache: { parent, place }` : personnage ou bloc posé dans l'avion intact, à la place `pilote` ou `arriere`. Sa position devient un décalage dans le repère de l'avion.
+  - Champs propres à chaque modèle : `tenue`, `lampe` (lampe coudée du Survivant), `pistolet` (pistolet d'origine du kit), `cockpit`.
+  - Clés partielles : une valeur absente reprend la dernière valeur connue.
+  - Phase en cycles : une `vitesse` la fait avancer sans saut ; sans vitesse, elle est interpolée d'une clé à l'autre.
+- **Mouvement réduit** : un mouvement de caméra plus rapide que `reduit.vitesseMax` (400 unités/s) ou `reduit.angleMax` (60°/s) devient une coupe franche vers la clé d'arrivée. Aucune secousse. Grain figé. Hélice immobile (le disque reste).
+
+### Page
+- **Commandes** : choix de la cinématique, plan précédent et suivant, lecture et pause, barre de temps, vitesse (0,25, 0,5, 0,75, 1), préréglage (Faible, Moyen, Élevé : la page se recharge au même temps), plein écran (et verrouillage en paysage s'il est permis), masquer les commandes.
+- **Affichage** : numéro et nom du plan, liste des pièces provisoires, panneau de mesure (i/s, appels, triangles, préréglage), message en portrait sur téléphone.
+- **Clavier** (`event.code`) : Espace, flèches gauche et droite, F.
+- **Sons** : seuls ceux de la timeline sont calculés, dès le chargement (échantillons seulement, comme l'écran de préparation du jeu ; les sons du menu en premier). Le contexte audio naît au premier geste et rien n'est joué avant. Les sons s'arrêtent à la pause et au déplacement de la tête de lecture. Les recettes de l'atelier calculées d'habitude à la demande (`preload` 0 : vent, feu, lointains, cœur) sont calculées ici en une variante.
+- **Accès de test** (`?test=1`) : `window.__zsCine` avec `getState()`, `aller(t)`, `plan(i)` et `lecture(on)`.
+
+### Mesures (Chromium sans carte graphique, 667 × 375)
+| Préréglage | Plan | Appels | Triangles |
+|---|---|---|---|
+| Élevé | 1 à 4 (plateau de vol) | 9 à 12 | ≈ 5 300 |
+| Élevé | 5 à 12 | 30 à 49 | 13 100 à 18 400 |
+| Élevé | 9 (8 silhouettes riches) | 49 | 29 935 |
+| Moyen | 9 (10 silhouettes simples) | 53 | 22 747 |
+
+Toutes ces valeurs sont loin des plafonds (400 appels et 60 000 triangles). Les images par seconde de cette machine ne disent rien des téléphones : la mesure du propriétaire vient à la partie C. Avion intact : 234 triangles à l'extérieur, 318 avec le cockpit.
+
+### Limites connues de l'animatique
+- Personnages debout, enfoncés dans le fuselage (aucune pose assise) : tête à 1,95 m, sous le haut de la verrière.
+- Le camarade zombie est un soldat de genre joueur.
+- La course est une marche accélérée ; le saut par la fenêtre est un glissement ; ramasser le Colt est un changement de personnage (pilote sans arme, puis pilote au pistolet d'origine du kit).
+- Pas de fumée en piqué ; campagne sans relief.
+- Au plan 5, l'épave du jeu est déjà sur la carte : le cadrage regarde l'avion arriver et laisse l'épave hors champ, puis le noir couvre l'impact.
+- Fin : version « premier lancement » seulement (la caméra monte jusqu'à la vue du jeu). VHS, « REC », manche 1 et retour au menu : lot 14d.
+- Ces points sont listés plan par plan dans la page.
