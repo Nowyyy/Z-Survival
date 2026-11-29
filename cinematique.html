@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="zs-canal" content="source">
+  <title>Z-Survival · Cinématiques (animatique)</title>
+  <link rel="icon" href="data:,">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+  <link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/barlow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cinematique.css">
+  <script type="module" src="js/cinematique-page/main.js"></script>
+</head>
+<body class="cine-page">
+  <noscript>
+    <p class="noscript">Cette page a besoin de JavaScript.</p>
+  </noscript>
+  <main id="app" class="cine" hidden>
+    <h1 id="cine-titre" class="cine-cache" data-i18n="dev.cinematique.titre"></h1>
+    <div id="cine-scene" class="cine-scene" aria-hidden="true"></div>
+    <div id="cine-grain" class="cine-grain" aria-hidden="true"></div>
+    <div id="cine-noir" class="cine-noir" aria-hidden="true"></div>
+
+    <section class="cine-haut" aria-labelledby="cine-titre">
+      <p id="cine-plan" class="cine-plan" aria-live="polite"></p>
+      <p class="cine-avertissement" data-i18n="dev.cinematique.avertissement"></p>
+      <ul id="cine-provisoire" class="cine-provisoire" aria-label="Provisoire" data-i18n-label="dev.cinematique.provisoire.titre"></ul>
+    </section>
+
+    <section id="cine-mesure" class="cine-mesure" aria-labelledby="cine-mesure-titre">
+      <h2 id="cine-mesure-titre" class="cine-mesure-titre" data-i18n="dev.cinematique.mesure.titre"></h2>
+      <dl class="cine-mesure-liste">
+        <div><dt data-i18n="dev.cinematique.mesure.ips"></dt><dd id="mesure-ips">–</dd></div>
+        <div><dt data-i18n="dev.cinematique.mesure.appels"></dt><dd id="mesure-appels">–</dd></div>
+        <div><dt data-i18n="dev.cinematique.mesure.triangles"></dt><dd id="mesure-triangles">–</dd></div>
+        <div><dt data-i18n="dev.cinematique.mesure.preset"></dt><dd id="mesure-preset">–</dd></div>
+      </dl>
+    </section>
+
+    <div id="cine-barre" class="cine-barre" role="group" aria-label="Commandes" data-i18n-label="dev.cinematique.commandes">
+      <div class="cine-ligne cine-ligne-temps">
+        <button id="ctl-precedent" class="cine-bouton" type="button" data-i18n="dev.cinematique.precedent"></button>
+        <button id="ctl-lecture" class="cine-bouton cine-lecture" type="button" aria-pressed="false" data-i18n="dev.cinematique.lecture"></button>
+        <button id="ctl-suivant" class="cine-bouton" type="button" data-i18n="dev.cinematique.suivant"></button>
+        <label class="cine-temps" for="ctl-temps"><span data-i18n="dev.cinematique.temps"></span></label>
+        <input id="ctl-temps" class="cine-curseur" type="range" min="0" max="80" step="0.05" value="0">
+        <output id="cine-horloge" class="cine-horloge" for="ctl-temps">0,0 / 80,0 s</output>
+      </div>
+      <div class="cine-ligne cine-ligne-reglages">
+        <label class="cine-champ"><span data-i18n="dev.cinematique.choix"></span><select id="ctl-cinematique" class="cine-select"></select></label>
+        <label class="cine-champ"><span data-i18n="dev.cinematique.vitesse"></span><select id="ctl-vitesse" class="cine-select"></select></label>
+        <label class="cine-champ"><span data-i18n="dev.cinematique.preset"></span><select id="ctl-preset" class="cine-select"></select></label>
+        <button id="ctl-plein-ecran" class="cine-bouton" type="button" data-i18n="dev.cinematique.pleinEcran"></button>
+        <button id="ctl-masquer" class="cine-bouton" type="button" aria-pressed="false" data-i18n="dev.cinematique.masquer"></button>
+      </div>
+    </div>
+    <p id="cine-statut" class="cine-statut" role="status" aria-live="polite"></p>
+    <p class="cine-portrait" data-i18n="dev.cinematique.portrait"></p>
+  </main>
+</body>
+</html>
