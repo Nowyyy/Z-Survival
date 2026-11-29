@@ -163,11 +163,16 @@ function apres(_args, api) {
   const runs = mainSha.erreur ? mainSha : api(`/actions/runs?head_sha=${mainSha}&per_page=100`);
   const branches = branchesOrigin();
   const fusionnees = (re) => (branches.erreur ? branches : branches.filter((b) => re.test(b.nom) && gitOk('merge-base', '--is-ancestor', b.sha, 'origin/dev') === true).map((b) => b.nom));
-  const diff = executer('git', ['diff', '--stat', 'origin/dev', 'origin/main']);
+  // Lot 9m : main comparée à l'instantané publication/<latest> s'il existe (dev peut avoir avancé), sinon à dev ; mise en ligne par Pages ou par la
+  // publication planifiée (publier.yml), Docs/ref/publication-planifiee.md.
+  const instantane = typeof mainVersions?.latest === 'string' && !branches.erreur && branches.some((b) => b.nom === `publication/${mainVersions.latest}`) ? `publication/${mainVersions.latest}` : 'dev';
+  const diff = executer('git', ['diff', '--stat', `origin/${instantane}`, 'origin/main']);
+  const publications = api('/actions/workflows/publier.yml/runs?per_page=30');
+  const mainDate = mainSha.erreur ? null : git('log', '-1', '--format=%cI', 'origin/main');
   return [
     C.fraicheur(references()),
-    C.mainEgalDev({ resume: diff.erreur ? diff : diff.code === 0 ? diff.stdout : { erreur: diff.stderr.trim().slice(0, 160) } }),
-    C.pagesMain({ mainSha, runs: runs.erreur ? runs : runs.workflow_runs }),
+    C.mainEgalDev({ resume: diff.erreur ? diff : diff.code === 0 ? diff.stdout : { erreur: diff.stderr.trim().slice(0, 160) }, reference: instantane }),
+    C.pagesMain({ mainSha, runs: runs.erreur ? runs : runs.workflow_runs, publications: publications?.erreur ? [] : publications?.workflow_runs ?? [], mainDate: typeof mainDate === 'string' ? mainDate : null }),
     C.adresses({ reponses, latest: mainVersions?.latest, remplacee }),
     C.mainAncetreApres({ ancetre: gitOk('merge-base', '--is-ancestor', 'origin/main', 'origin/dev') }),
     C.dernierComplet({ valeur: json(gitFichier('origin/main', 'tests/dernier-complet.json')) }),
