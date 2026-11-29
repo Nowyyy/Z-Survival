@@ -300,3 +300,9 @@ version: v0.9
 nom: Armes à acheter sur la carte
 description: Trois caisses d'armes derrière les portes, le pompe, le Kar98k et la Thompson, à acheter avec ses Zollars, munitions comprises ; nouvel équilibrage provisoire des armes et des zombies.
 afficher: oui
+
+[lot-9l]
+version: v0.9
+nom: Fin de la V0.9 : tests allégés et nettoyage
+description: Tests regroupés et remesurés, code et réglages inutiles retirés, documentation remise à jour et quelques textes corrigés ; rien ne change dans le jeu.
+afficher: non
