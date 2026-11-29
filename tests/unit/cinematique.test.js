@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DUREE_PLAN_MAX, debutPlan, dureeTotale, estDebloquee, etatA, planIndexA, planPrecedent, planSuivant, sonsEntre, sonsUtilises, validerCatalogue, validerTimeline } from '../../js/core/cinematique/timeline.js';
 import { BUDGET, ECHELLE_JEU, ECHELLE_PERSOS, VERRIERE_ARRIERE, avionIntact } from '../../js/core/cinematique/avion.js';
 import { modeleAvion } from '../../js/core/decor-epoque.js';
+import { reecrire } from '../../scripts/site/empreinte.mjs';
 
 const lire = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const brut = lire('data/cinematique/niveau-1.json');
@@ -41,6 +42,17 @@ describe('catalogue des cinématiques (data/cinematique/index.json)', () => {
     expect(validerCatalogue({ schema: 1, cinematiques: [{ ...e, ordre: undefined }] }).ok).toBe(false);
     expect(validerCatalogue({ schema: 1, cinematiques: [{ ...e, deblocage: { type: 'secret' } }] }).ok).toBe(false);
     expect(validerCatalogue({ schema: 1, cinematiques: [{ ...e, deblocage: { type: 'monde' } }] }).ok).toBe(false);
+  });
+
+  // Retour après la fusion dans dev : sur le site construit, la forme `${c.id}.json` de la validation recevait ?v= et tout catalogue était refusé.
+  it('site construit : l\'empreinte ?v= ne réécrit dans js/core/cinematique/ que les imports (aucune comparaison faussée)', () => {
+    for (const f of readdirSync('js/core/cinematique')) {
+      const avant = readFileSync(`js/core/cinematique/${f}`, 'utf8').split('\n');
+      const apres = reecrire(avant.join('\n'), `js/core/cinematique/${f}`, 'abcdef0', () => true).split('\n');
+      // Seules les lignes d'import reçoivent l'empreinte (voulu) ; aucune autre chaîne n'est touchée.
+      const touchees = avant.filter((l, i) => l !== apres[i]);
+      expect(touchees.filter((l) => !/^import .* from '\.\.?\/[^']+\.js';$/.test(l)), f).toEqual([]);
+    }
   });
 
   it('déblocage (lot 14d) : toujours, monde n, manche n ; jamais sans faits', () => {
