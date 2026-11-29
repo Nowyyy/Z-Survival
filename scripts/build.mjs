@@ -17,7 +17,6 @@ ENTRIES.push('atelier-armes.html'); // lot 9c : atelier des armes (page techniqu
 ENTRIES.push('atelier-decor.html'); // lot 9h : atelier du décor extérieur d'époque (page technique)
 ENTRIES.push('atelier-interieur.html'); // lot 9i : atelier de l'intérieur et du menu de 1942 (page technique)
 ENTRIES.push('atelier-mobilier.html'); // lot 9j : atelier du mobilier de 1942 (page technique)
-ENTRIES.push('cinematique.html'); // lot 14a : cinématiques, animatique du niveau 1 (page technique, dormante : ni le jeu ni le menu ne la chargent)
 for (const entry of ENTRIES) {
   if (existsSync(entry)) cpSync(entry, `${OUT}/${entry}`, { recursive: true });
 }
