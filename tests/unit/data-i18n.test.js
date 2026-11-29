@@ -28,11 +28,6 @@ scripts.push(...fichiersDe('js/menu').map((f) => readFileSync(f, 'utf8')), readF
 // Lot 5j : les libellés des options (écran Options du jeu) sont nommés dans data/game/graphics.json et lus par js/game/options-menu.js ; chaque clé y est
 // écrite entre guillemets : le fichier compte comme consommateur (avant : seuls les scripts et les pages).
 const graphicsJson = readFileSync('data/game/graphics.json', 'utf8');
-// Lot 14a : page des cinématiques (cinematique.html, js/cinematique-page/) ; le catalogue et les timelines de data/cinematique/ nomment les titres, les
-// noms des plans et les pièces provisoires (clés entre guillemets, comme graphics.json).
-pages.push(readFileSync('cinematique.html', 'utf8'));
-scripts.push(...readdirSync('js/cinematique-page').map((f) => readFileSync(`js/cinematique-page/${f}`, 'utf8')));
-const cinematiquesJson = readdirSync('data/cinematique').map((f) => readFileSync(`data/cinematique/${f}`, 'utf8')).join('\n');
 // Une clé est utilisée si elle apparaît entre apostrophes ou si son préfixe est construit dynamiquement (`préfixe.${…}`).
 const dynamicUse = (k) => scripts.some((js) => js.includes(`${k.slice(0, k.lastIndexOf('.') + 1)}\${`));
 const keysOf = (list) => new Set(list.flatMap((p) => [...p.matchAll(/data-(?:i18n|title-key|i18n-label)="([^"]+)"/g)].map((m) => m[1])));
@@ -61,7 +56,7 @@ describe('dictionnaires fr / en', () => {
 
   it('n\'ont aucune clé orpheline (toutes sont utilisées par la page ou main.js)', () => {
     for (const k of Object.keys(fr)) {
-      expect(usedKeys.has(k) || scripts.some((js) => js.includes(`'${k}'`)) || dynamicUse(k) || graphicsJson.includes(`"${k}"`) || cinematiquesJson.includes(`"${k}"`), k).toBe(true);
+      expect(usedKeys.has(k) || scripts.some((js) => js.includes(`'${k}'`)) || dynamicUse(k) || graphicsJson.includes(`"${k}"`), k).toBe(true);
     }
     // Lot 8b : chaque clé de l'accueil est lue par l'accueil (page, js/page.js, js/accueil/).
     for (const k of Object.keys(afr)) expect(homeKeys.has(k) || accueilSources.some((js) => js.includes(`'${k}'`)), k).toBe(true);

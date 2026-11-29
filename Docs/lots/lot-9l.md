@@ -9,7 +9,7 @@
 - **Durées** : 1 647 exécutions du complet remesurées en local (`budget-mesure.json`) ; référence du complet 8 346 → 9 586 s (remise à la mesure, pas un allègement) ; projection du standard corrigée (8 tranches au lieu de 3 pour le rejeu total).
 ## Code et données
 - Retirés : `js/core/arena.js` et `crowd.js` ; exports jamais importés (`createMeasures`, `ZOMBIE_SLOTS`, `appliquerPose`, `compterPiece`, `partieActive`, `FORMES_MENU`, `LAYER_TYPES` avec l'exception commune `helpers/lot9l.js` et `lot9l-gel.test.js`) ; `priority2` du sang ; `waves.proposition.json` ; fusil d'assaut et caisses d'avant 1942 des ouvertures et de la Boutique (options « fusil » et « actuelles », CSS, textures) ; option `RETOUR_SANS_RECHARGEMENT` (filet de rechargement gardé).
-- Jetons : `tokens.css` 24 799 → 24 130 octets (8 jetons, −669 avec un commentaire corrigé) ; `ouvertures.css` 7 842 → 7 240 (19 jetons) ; `menu.css` 149 101 → 148 322.
+- Jetons : `tokens.css` −669 octets (8 jetons, un commentaire corrigé) : 24 799 → 24 130 avec les jetons de la page des cinématiques, **24 050 → 23 381** depuis leur retrait par le lot 14a ; `ouvertures.css` 7 842 → 7 240 (19 jetons) ; `menu.css` 149 101 → 148 322.
 ## Textes corrigés
 - Astuces (« 10 Zollars, à dépenser aux caisses d'armes », « 1 Zollar »), écran Information (deux phrases retirées), évolutions de l'accueil `lot-9e` (touche E, « l'achat viendra ensuite »), textes des ateliers des armes, de l'intérieur et de l'interface. Seuls changements visibles.
 ## Documentation

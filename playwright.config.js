@@ -9,7 +9,7 @@ const channel = process.env.CI ? 'chrome' : undefined;
 // lancent à la demande avec `npm run test:e2e:full` (environ 40 minutes). Le projet mobile ne passe que les pages courtes qui dépendent du téléphone.
 const FULL = process.env.E2E_FULL === '1';
 const files = (names) => (FULL ? undefined : names.map((n) => `**/${n}.spec.js`));
-const ESSENTIAL = ['attente', 'carte', 'sons-page', 'sauvegarde', 'argent', 'jeu-interface', 'atelier-retours', 'interface-integree', 'persos-integres', 'publication', 'cinematique']; // lot 14a : page technique des cinématiques (animatique) ; lot 4c : publication par versions (site assemblé de test ; lot 5g : dev retiré avec le journal, ses garde-fous sont dans publication) ; lot 3g : retours du propriétaire (portes, mur percé, escaliers) ; lot 3l : interface intégrée ; lot 3m : personnages intégrés
+const ESSENTIAL = ['attente', 'carte', 'sons-page', 'sauvegarde', 'argent', 'jeu-interface', 'atelier-retours', 'interface-integree', 'persos-integres', 'publication']; // lot 4c : publication par versions (site assemblé de test ; lot 5g : dev retiré avec le journal, ses garde-fous sont dans publication) ; lot 3g : retours du propriétaire (portes, mur percé, escaliers) ; lot 3l : interface intégrée ; lot 3m : personnages intégrés
 const PAGES = ['attente', 'sauvegarde', 'sons-page']; // lot 5g : dev (journal des versions) retiré
 // Lot 4e (décision D) : en mode complet, le projet mobile ne joue plus que les garde-fous et les tests P (liste « garde-fous » de
 // tests/selection.json : fichiers entiers, ou tests G et P d'autres fichiers par leur motif) ; les tests de règles ne tournent qu'en bureau.

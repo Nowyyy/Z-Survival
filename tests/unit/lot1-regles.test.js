@@ -86,7 +86,6 @@ describe('mêmes règles qu\'au lot 1', () => {
     allowed.push('js/core/collisions-dessin.js'); // lot 9h (retours) : collisions de l'intérieur recalées sur le dessin (escaliers, meubles), utilisé par npm run carte (nouveau fichier, pur)
     allowed.push('js/core/armes/achat.js'); // lot 9k : achat d'armes sur la carte (caisses, achat, rachat, refus ; nouveau fichier pur)
     allowed.push('js/core/mobilier-epoque.js', 'js/core/mobilier-epoque-atlas.js'); // lot 9j : mobilier de 1942 (modèles, rectangles cibles, choix ; atlas généré ; nouveaux fichiers purs, aucun module existant modifié)
-    allowed.push('js/core/cinematique/timeline.js', 'js/core/cinematique/avion.js'); // lot 14a : cinématiques (catalogue, timeline, évaluation t → état ; P-51 intact à partir de modeleAvion, sans le modifier ; nouveaux fichiers purs)
     allowed.push('js/core/interieur-epoque.js', 'js/core/lampe-coudee.js'); // lot 9i : décor intérieur d'époque (modèles, atlas, placement, chemins) et lampe coudée du joueur (nouveaux fichiers, purs)
     expect(changed.filter((f) => !allowed.includes(f))).toEqual([]);
   });
