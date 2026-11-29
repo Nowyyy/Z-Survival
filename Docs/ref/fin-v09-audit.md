@@ -170,6 +170,7 @@ Branche mise à jour au GO : `origin/dev` avait avancé (lot 14a fusionné, seed
 - **Fiche archivée en plus** : `retour-menu-demontage.md` (décision 17), dans `Docs/ref/archives/audits-v0.8-v0.9.md` (15 fiches en tout).
 
 ## Branches : commandes pour le propriétaire (partie D)
+**Fait par le propriétaire le 29/11/2026** : les 26 branches sont supprimées ; restent `main`, `dev`, `archive` et `lot-9l` (`lot-14a` a été supprimée entre-temps).
 Liste validée au GO (26 branches — le « 27 » de l'audit était une erreur d'addition, la liste est la même —, toutes fusionnées dans `dev`, aucun commit absent) ; **`lot-14a` gardée** (lot 14, fusionnée dans `dev` depuis l'audit) ; jamais `main`, `dev`, `archive` ni `lot-9l` (à supprimer après la publication de la V0.9, au nettoyage suivant). L'agent ne les supprime pas (le serveur des sessions refuse les suppressions). Depuis ton dépôt local, une commande par ligne ; ou sur GitHub : onglet « Code » → « Branches » → corbeille de chaque branche.
 ```
 git fetch origin --prune
