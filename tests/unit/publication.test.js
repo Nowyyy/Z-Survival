@@ -28,10 +28,14 @@ afterAll(() => rmSync(ROOT, { recursive: true, force: true }));
 // Lot 8m : V0.8 publiée (actuelle), V0.7 archivée. « real » et « avantV07 » retirent aussi V0.8 ; « avantV08 » = versions.json tel qu'il était à la
 // publication de V0.7 (sans V0.8, V0.7 actuelle et latest ; ref de V0.7 : celui de l'archive), pour les scénarios des lots 5p et 5q ; le fichier réel
 // (« actuel », V0.8 Recette) est vérifié par « site-info.json de la publication de V0.8 ».
+// Lot 9m : V0.9 publiée (actuelle), V0.8 archivée. « real », « avantV07 » et « avantV08 » retirent aussi V0.9 ; « avantV09 » = versions.json tel qu'il
+// était à la publication de V0.8 (sans V0.9, V0.8 actuelle et latest ; ref de V0.8 : celui de l'archive), pour les scénarios des lots 8m et 9a ; le
+// fichier réel (« actuel », V0.9 Recette) est vérifié par « site-info.json de la publication de V0.9 ».
 const actuel = JSON.parse(readFileSync('versions.json', 'utf8'));
-const real = { ...actuel, latest: 'v0.5', versions: actuel.versions.filter((v) => !['v0.6', 'v0.7', 'v0.8'].includes(v.id)).map((v) => (v.id === 'v0.5' ? { ...v, status: 'actuelle' } : v)) };
-const avantV07 = { ...actuel, latest: 'v0.6', versions: actuel.versions.filter((v) => !['v0.7', 'v0.8'].includes(v.id)).map((v) => (v.id === 'v0.6' ? { ...v, status: 'actuelle' } : v)) };
-const avantV08 = { ...actuel, latest: 'v0.7', versions: actuel.versions.filter((v) => v.id !== 'v0.8').map((v) => (v.id === 'v0.7' ? { ...v, status: 'actuelle' } : v)) };
+const real = { ...actuel, latest: 'v0.5', versions: actuel.versions.filter((v) => !['v0.6', 'v0.7', 'v0.8', 'v0.9'].includes(v.id)).map((v) => (v.id === 'v0.5' ? { ...v, status: 'actuelle' } : v)) };
+const avantV07 = { ...actuel, latest: 'v0.6', versions: actuel.versions.filter((v) => !['v0.7', 'v0.8', 'v0.9'].includes(v.id)).map((v) => (v.id === 'v0.6' ? { ...v, status: 'actuelle' } : v)) };
+const avantV08 = { ...actuel, latest: 'v0.7', versions: actuel.versions.filter((v) => !['v0.8', 'v0.9'].includes(v.id)).map((v) => (v.id === 'v0.7' ? { ...v, status: 'actuelle' } : v)) };
+const avantV09 = { ...actuel, latest: 'v0.8', versions: actuel.versions.filter((v) => v.id !== 'v0.9').map((v) => (v.id === 'v0.8' ? { ...v, status: 'actuelle' } : v)) };
 let n = 0;
 const GENERE = '2026-11-06T12:00:00Z';
 
@@ -940,13 +944,13 @@ describe('site-info.json de la publication de V0.8 (lot 8m)', () => {
   const journal = journalSansV09(); // lot 9a : sans les lots de la V0.9 (avant : journal réel entier)
   const texte = readFileSync(NOMS_FICHIER, 'utf8');
   const ARCHIVES = ['v0.1', 'v0.2', 'v0.3', 'v0.4', 'v0.5', 'v0.6', 'v0.7'];
-  const siteDe = (changelog, extra = {}) => assemble({ versions: actuel, mainDir: build(), devDir: build({ changelog, extra }), archiveDir: archiveDir(ARCHIVES, actuel), dev: DEV });
+  const siteDe = (changelog, extra = {}) => assemble({ versions: avantV09, mainDir: build(), devDir: build({ changelog, extra }), archiveDir: archiveDir(ARCHIVES, avantV09), dev: DEV });
 
   it('recette = V0.8, versions précédentes V0.7 → V0.1 (archives), évolutions vides (les lots 5q et 8a à 8m, v0.8, disparaissent) ; site-info.json valide', () => {
-    expect(actuel.latest).toBe('v0.8');
+    expect(avantV09.latest).toBe('v0.8'); // lot 9m : versions.json d'avant V0.9 (avant : le fichier réel)
     expect(journal.lots.filter((l) => l.version === 'v0.8').map((l) => l.name)).toEqual(['lot-5q', 'lot-8a', 'lot-8b', 'lot-8c', 'lot-8d', 'lot-8e', 'lot-8f', 'lot-8g', 'lot-8i', 'lot-8h', 'lot-8j', 'lot-8k', 'lot-8l', 'lot-8m']);
     const { out: dir, siteInfo } = siteDe(journal);
-    const v08 = actuel.versions.find((v) => v.id === 'v0.8');
+    const v08 = avantV09.versions.find((v) => v.id === 'v0.8');
     expect(siteInfo.recette).toEqual({ id: 'v0.8', label: 'V0.8', title: v08.title, date: '2026-11-15', ref: v08.ref, entry: 'jeu.html' });
     expect(siteInfo.precedentes.map((p) => [p.label, p.entry, p.status])).toEqual([
       ['V0.7', '../v0.7/jeu.html', 'archive'], ['V0.6', '../v0.6/jeu.html', 'archive'], ['V0.5', '../v0.5/jeu.html', 'archive'], ['V0.4', '../v0.4/jeu.html', 'archive'], ['V0.3', '../v0.3/jeu.html', 'archive'], ['V0.2', '../v0.2/jeu.html', 'archive'], ['V0.1', '../v0.1/jeu.html', 'archive'],
@@ -956,7 +960,7 @@ describe('site-info.json de la publication de V0.8 (lot 8m)', () => {
     expect(readJson(join(dir, 'Recette/site-info.json'))).toEqual(siteInfo);
     expect(validateSiteInfo(siteInfo)).toEqual({ ok: true, errors: [] });
     expect(readJson(join(dir, 'Recette/build-info.json'))).toMatchObject({ channel: 'release', version: 'V0.8', branch: 'main' });
-    expect(readJson(join(dir, 'Recette/versions.json'))).toEqual(actuel);
+    expect(readJson(join(dir, 'Recette/versions.json'))).toEqual(avantV09);
     expect(readdirSync(dir).filter((name) => /^v0\.\d+$/.test(name)).sort()).toEqual(ARCHIVES);
   });
 
@@ -987,10 +991,10 @@ describe('site-info.json au début de la V0.9 (lot 9a)', () => {
   const journal = JSON.parse(readFileSync('data/changelog.json', 'utf8'));
   const texte = readFileSync(NOMS_FICHIER, 'utf8');
   const ARCHIVES = ['v0.1', 'v0.2', 'v0.3', 'v0.4', 'v0.5', 'v0.6', 'v0.7'];
-  const siteDe = (changelog, noms = texte) => assemble({ versions: actuel, mainDir: build(), devDir: build({ changelog, extra: { [NOMS_FICHIER]: noms } }), archiveDir: archiveDir(ARCHIVES, actuel), dev: DEV });
+  const siteDe = (changelog, noms = texte) => assemble({ versions: avantV09, mainDir: build(), devDir: build({ changelog, extra: { [NOMS_FICHIER]: noms } }), archiveDir: archiveDir(ARCHIVES, avantV09), dev: DEV });
 
   it('journal et noms réels : aucune évolution v0.8, lot-9a seul (visible) avec le nom et la description de son bloc ; Recette V0.8', () => {
-    expect(actuel.latest).toBe('v0.8');
+    expect(avantV09.latest).toBe('v0.8'); // lot 9m : versions.json d'avant V0.9 (avant : le fichier réel)
     const entree = journal.lots.find((l) => l.name === 'lot-9a');
     expect(entree).toMatchObject({ version: 'v0.9', date: '2026-11-15' });
     const bloc = parseNoms(texte).blocs.find((b) => b.id === 'lot-9a');
@@ -1029,10 +1033,58 @@ describe('site-info.json au début de la V0.9 (lot 9a)', () => {
 
   // Lot 9b : sans le fichier des noms, rien ne masque lot-9b (« afficher: non » dans le fichier réel) : il apparaît devant lot-9a. Lot 9c : de même, lot-9c en tête.
   // Lot 9d : lot-9d en tête.
-  it('sans le fichier des noms : lot-9l, lot-9k, lot-9j, lot-9i, lot-9h, lot-9g, lot-9f, lot-9e, lot-9d, lot-9c, lot-9b puis lot-9a apparaissent avec le titre et le premier point du journal ; aucun lot de v0.8', () => {
+  // Lot 9m : lot-9m en tête (journal réel, versions.json d'avant V0.9).
+  it('sans le fichier des noms : lot-9m, lot-9l, lot-9k, lot-9j, lot-9i, lot-9h, lot-9g, lot-9f, lot-9e, lot-9d, lot-9c, lot-9b puis lot-9a apparaissent avec le titre et le premier point du journal ; aucun lot de v0.8', () => {
     const { siteInfo } = siteDe(journal, '# vide\n');
-    const [entree, b9, c9, d9, e9, f9, g9, h9, i9, j9, k9, l9] = ['lot-9a', 'lot-9b', 'lot-9c', 'lot-9d', 'lot-9e', 'lot-9f', 'lot-9g', 'lot-9h', 'lot-9i', 'lot-9j', 'lot-9k', 'lot-9l'].map((n) => journal.lots.find((l) => l.name === n));
-    expect(siteInfo.evolutions).toEqual([{ id: 'lot-9l', title: l9.titre, text: l9.points[0], date: '2026-11-29', version: 'v0.9' }, { id: 'lot-9k', title: k9.titre, text: k9.points[0], date: '2026-11-23', version: 'v0.9' }, { id: 'lot-9j', title: j9.titre, text: j9.points[0], date: '2026-11-22', version: 'v0.9' }, { id: 'lot-9i', title: i9.titre, text: i9.points[0], date: '2026-11-21', version: 'v0.9' }, { id: 'lot-9h', title: h9.titre, text: h9.points[0], date: '2026-11-20', version: 'v0.9' }, { id: 'lot-9g', title: g9.titre, text: g9.points[0], date: '2026-11-20', version: 'v0.9' }, { id: 'lot-9f', title: f9.titre, text: f9.points[0], date: '2026-11-19', version: 'v0.9' }, { id: 'lot-9e', title: e9.titre, text: e9.points[0], date: '2026-11-18', version: 'v0.9' }, { id: 'lot-9d', title: d9.titre, text: d9.points[0], date: '2026-11-17', version: 'v0.9' }, { id: 'lot-9c', title: c9.titre, text: c9.points[0], date: '2026-11-17', version: 'v0.9' }, { id: 'lot-9b', title: b9.titre, text: b9.points[0], date: '2026-11-16', version: 'v0.9' }, { id: 'lot-9a', title: entree.titre, text: entree.points[0], date: '2026-11-15', version: 'v0.9' }]);
+    const [entree, b9, c9, d9, e9, f9, g9, h9, i9, j9, k9, l9, m9] = ['lot-9a', 'lot-9b', 'lot-9c', 'lot-9d', 'lot-9e', 'lot-9f', 'lot-9g', 'lot-9h', 'lot-9i', 'lot-9j', 'lot-9k', 'lot-9l', 'lot-9m'].map((n) => journal.lots.find((l) => l.name === n));
+    expect(siteInfo.evolutions).toEqual([{ id: 'lot-9m', title: m9.titre, text: m9.points[0], date: '2026-11-29', version: 'v0.9' }, { id: 'lot-9l', title: l9.titre, text: l9.points[0], date: '2026-11-29', version: 'v0.9' }, { id: 'lot-9k', title: k9.titre, text: k9.points[0], date: '2026-11-23', version: 'v0.9' }, { id: 'lot-9j', title: j9.titre, text: j9.points[0], date: '2026-11-22', version: 'v0.9' }, { id: 'lot-9i', title: i9.titre, text: i9.points[0], date: '2026-11-21', version: 'v0.9' }, { id: 'lot-9h', title: h9.titre, text: h9.points[0], date: '2026-11-20', version: 'v0.9' }, { id: 'lot-9g', title: g9.titre, text: g9.points[0], date: '2026-11-20', version: 'v0.9' }, { id: 'lot-9f', title: f9.titre, text: f9.points[0], date: '2026-11-19', version: 'v0.9' }, { id: 'lot-9e', title: e9.titre, text: e9.points[0], date: '2026-11-18', version: 'v0.9' }, { id: 'lot-9d', title: d9.titre, text: d9.points[0], date: '2026-11-17', version: 'v0.9' }, { id: 'lot-9c', title: c9.titre, text: c9.points[0], date: '2026-11-17', version: 'v0.9' }, { id: 'lot-9b', title: b9.titre, text: b9.points[0], date: '2026-11-16', version: 'v0.9' }, { id: 'lot-9a', title: entree.titre, text: entree.points[0], date: '2026-11-15', version: 'v0.9' }]);
+  });
+});
+
+// Lot 9m : publication de V0.9. Jeu de données : versions.json réel (V0.9 actuelle, V0.8 à V0.1 archivées) dans main, journal réel (lots 9a à 9m en
+// v0.9) dans le build de dev, archives fictives v0.1 à v0.8 ; sans fichier des noms (textes d'origine), puis avec le fichier des noms réel.
+describe('site-info.json de la publication de V0.9 (lot 9m)', () => {
+  const journal = JSON.parse(readFileSync('data/changelog.json', 'utf8'));
+  const texte = readFileSync(NOMS_FICHIER, 'utf8');
+  const ARCHIVES = ['v0.1', 'v0.2', 'v0.3', 'v0.4', 'v0.5', 'v0.6', 'v0.7', 'v0.8'];
+  const siteDe = (changelog, extra = {}) => assemble({ versions: actuel, mainDir: build(), devDir: build({ changelog, extra }), archiveDir: archiveDir(ARCHIVES, actuel), dev: DEV });
+
+  it('recette = V0.9, versions précédentes V0.8 → V0.1 (archives), évolutions vides (les lots 9a à 9m, v0.9, disparaissent) ; site-info.json valide', () => {
+    expect(actuel.latest).toBe('v0.9');
+    expect(journal.lots.filter((l) => l.version === 'v0.9').map((l) => l.name)).toEqual(['lot-9a', 'lot-9b', 'lot-9c', 'lot-9d', 'lot-9e', 'lot-9f', 'lot-9g', 'lot-9h', 'lot-9i', 'lot-9j', 'lot-9k', 'lot-9l', 'lot-9m']);
+    const { out: dir, siteInfo } = siteDe(journal);
+    const v09 = actuel.versions.find((v) => v.id === 'v0.9');
+    expect(siteInfo.recette).toEqual({ id: 'v0.9', label: 'V0.9', title: v09.title, date: '2026-11-29', ref: v09.ref, entry: 'jeu.html' });
+    expect(siteInfo.precedentes.map((p) => [p.label, p.entry, p.status])).toEqual([
+      ['V0.8', '../v0.8/jeu.html', 'archive'], ['V0.7', '../v0.7/jeu.html', 'archive'], ['V0.6', '../v0.6/jeu.html', 'archive'], ['V0.5', '../v0.5/jeu.html', 'archive'], ['V0.4', '../v0.4/jeu.html', 'archive'], ['V0.3', '../v0.3/jeu.html', 'archive'], ['V0.2', '../v0.2/jeu.html', 'archive'], ['V0.1', '../v0.1/jeu.html', 'archive'],
+    ]);
+    expect(siteInfo.evolutions).toEqual([]);
+    expect(readJson(join(dir, 'Recette/site-info.json'))).toEqual(siteInfo);
+    expect(validateSiteInfo(siteInfo)).toEqual({ ok: true, errors: [] });
+    expect(readJson(join(dir, 'Recette/build-info.json'))).toMatchObject({ channel: 'release', version: 'V0.9', branch: 'main' });
+    expect(readJson(join(dir, 'Recette/versions.json'))).toEqual(actuel);
+    expect(readdirSync(dir).filter((name) => /^v0\.\d+$/.test(name)).sort()).toEqual(ARCHIVES);
+  });
+
+  it('avec le fichier des noms réel : Recette « V0.9 » et sa description complète (bloc [v0.9]), V0.8 en tête des précédentes avec la sienne, évolutions vides', () => {
+    const bloc = parseNoms(texte).blocs.find((b) => b.id === 'v0.9');
+    expect(bloc).toMatchObject({ type: 'version', nom: 'V0.9' });
+    const bloc8 = parseNoms(texte).blocs.find((b) => b.id === 'v0.8');
+    const { siteInfo } = siteDe(journal, { [NOMS_FICHIER]: texte });
+    expect([siteInfo.recette.id, siteInfo.recette.label, siteInfo.recette.title]).toEqual(['v0.9', 'V0.9', cleanText(bloc.description, MAX_VERSION_TITLE)]);
+    expect(siteInfo.recette.title.endsWith('…')).toBe(false);
+    expect(siteInfo.precedentes[0]).toMatchObject({ id: 'v0.8', label: 'V0.8', title: cleanText(bloc8.description, MAX_VERSION_TITLE), entry: '../v0.8/jeu.html', status: 'archive' });
+    expect(siteInfo.evolutions).toEqual([]);
+    expect(validateSiteInfo(siteInfo)).toEqual({ ok: true, errors: [] });
+  });
+
+  it('le même jeu avec un lot ajouté de version v0.10 (non publiée) : il apparaît, seul ; la Recette reste V0.9', () => {
+    const lot = { name: 'lot-10a', version: 'v0.10', date: '2026-11-30', titre: 'Premier lot de la V0.10 (fictif)', points: ['Premier point du lot de test.', 'Second point, jamais affiché.'] };
+    const { siteInfo } = siteDe({ ...journal, lots: [...journal.lots, lot] });
+    expect(siteInfo.evolutions).toEqual([{ id: 'lot-10a', title: 'Premier lot de la V0.10 (fictif)', text: 'Premier point du lot de test.', date: '2026-11-30', version: 'v0.10' }]);
+    expect(siteInfo.recette.id).toBe('v0.9');
+    expect(siteInfo.precedentes.map((p) => p.id)).toEqual(['v0.8', 'v0.7', 'v0.6', 'v0.5', 'v0.4', 'v0.3', 'v0.2', 'v0.1']);
+    expect(validateSiteInfo(siteInfo)).toEqual({ ok: true, errors: [] });
   });
 });
 
@@ -1110,9 +1162,12 @@ describe('accueil retouché (lot 5i) : carte de la version actuelle, « Jouer - 
     const reelle = homeModel(buildSiteInfo({ versions: avantV08, dev: {}, genere: GENERE })); // lot 8m : état de la publication de V0.7 (avant : le fichier réel)
     expect([reelle.current, reelle.playLabel]).toEqual([{ label: 'V0.7', title: avantV08.versions.find((v) => v.id === 'v0.7').title }, 'V0.7']);
     expect(reelle.previous.map((v) => [v.label, v.href])).toEqual(apres.previous.map((v) => [v.label, v.href]));
-    const v08 = homeModel(buildSiteInfo({ versions: actuel, dev: {}, genere: GENERE })); // lot 8m : publication réelle de V0.8
-    expect([v08.current, v08.playLabel]).toEqual([{ label: 'V0.8', title: actuel.versions.find((v) => v.id === 'v0.8').title }, 'V0.8']);
+    const v08 = homeModel(buildSiteInfo({ versions: avantV09, dev: {}, genere: GENERE })); // lot 8m : publication réelle de V0.8 (lot 9m : versions.json d'avant V0.9)
+    expect([v08.current, v08.playLabel]).toEqual([{ label: 'V0.8', title: avantV09.versions.find((v) => v.id === 'v0.8').title }, 'V0.8']);
     expect(v08.previous.map((v) => [v.label, v.href])).toEqual([['V0.7', '../v0.7/jeu.html'], ...apres.previous.map((v) => [v.label, v.href])]);
+    const v09 = homeModel(buildSiteInfo({ versions: actuel, dev: {}, genere: GENERE })); // lot 9m : publication réelle de V0.9
+    expect([v09.current, v09.playLabel]).toEqual([{ label: 'V0.9', title: actuel.versions.find((v) => v.id === 'v0.9').title }, 'V0.9']);
+    expect(v09.previous.map((v) => [v.label, v.href])).toEqual([['V0.8', '../v0.8/jeu.html'], ...v08.previous.map((v) => [v.label, v.href])]);
   });
 
   it('site-info.json : recette.title = description complète du fichier des noms (200 caractères, avant : tronquée à 120) ; validateSiteInfo l\'accepte, refuse 201', () => {
@@ -1130,12 +1185,12 @@ describe('accueil retouché (lot 5i) : carte de la version actuelle, « Jouer - 
   });
 
   // Lot 5p : Recette V0.7 (bloc [v0.7]) ; avant : V0.6 (bloc [v0.6]) ; archives fictives v0.1 à v0.6 (avant : v0.5).
-  // Lot 8m : Recette V0.8 (bloc [v0.8]) ; archives fictives v0.1 à v0.7.
-  it('fichier des noms du dépôt : recette.title de la Recette (V0.8) = sa description complète (bloc [v0.8]), quelle que soit sa longueur (≤ 200)', () => {
+  // Lot 8m : Recette V0.8 (bloc [v0.8]) ; archives fictives v0.1 à v0.7. Lot 9m : Recette V0.9 (bloc [v0.9]) ; archives fictives v0.1 à v0.8.
+  it('fichier des noms du dépôt : recette.title de la Recette (V0.9) = sa description complète (bloc [v0.9]), quelle que soit sa longueur (≤ 200)', () => {
     const texte = readFileSync(NOMS_FICHIER, 'utf8');
     const bloc = parseNoms(texte).blocs.find((b) => b.id === actuel.latest);
-    const result = assemble({ versions: actuel, mainDir: build(), devDir: build({ extra: { [NOMS_FICHIER]: texte } }), archiveDir: archiveDir(['v0.1', 'v0.2', 'v0.3', 'v0.4', 'v0.5', 'v0.6', 'v0.7'], actuel), dev: DEV });
-    expect(actuel.latest).toBe('v0.8');
+    const result = assemble({ versions: actuel, mainDir: build(), devDir: build({ extra: { [NOMS_FICHIER]: texte } }), archiveDir: archiveDir(['v0.1', 'v0.2', 'v0.3', 'v0.4', 'v0.5', 'v0.6', 'v0.7', 'v0.8'], actuel), dev: DEV });
+    expect(actuel.latest).toBe('v0.9');
     const attendu = typeof bloc?.description === 'string' ? cleanText(bloc.description, MAX_VERSION_TITLE) : cleanText(actuel.versions.find((v) => v.id === actuel.latest).title, MAX_VERSION_TITLE);
     expect(result.siteInfo.recette.title).toBe(attendu);
     expect(result.siteInfo.recette.title.endsWith('…')).toBe(false);

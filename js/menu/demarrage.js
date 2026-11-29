@@ -35,22 +35,37 @@ function rechargerSiPerimee(info) {
   return true;
 }
 
-// Lot 9f : retour au menu (sans rechargement, lot 9d) : nouvelle lecture ; version plus récente déployée : petit bandeau « Nouvelle version
-// disponible » et « Recharger » (js/menu/bandeau-version.js, chargé seulement alors), jamais de rechargement imposé ; retiré à « JOUER ».
+// Lot 9f : retour au menu (sans rechargement, lot 9d) : nouvelle lecture de build-info.json, sans cache (lireDeploiement : cache no-store, adresse
+// unique). Lot 9m (décision du propriétaire, remplace le bandeau du lot 9f) : version plus récente déployée → message « Une nouvelle version est
+// disponible », court compte à rebours puis rechargement automatique vers la version déployée (une seule fois : rv=1), « Recharger maintenant »
+// (js/menu/bandeau-version.js, chargé seulement alors) ; jamais pendant une partie (jeuDemande) ; retiré à « JOUER ». Page déjà rechargée une fois
+// pour sa version (rv=1 noté par jeu.html) : message et bouton seulement, aucun rechargement automatique (pas de boucle). Les gains de la partie
+// sont déjà écrits (fin de partie : bank.runEnd) avant le retour au menu.
+const modeTest = new URLSearchParams(pageSearch()).get('test') === '1';
+const MINUTERIE_ARRETEE = Object.freeze({ setInterval: () => null, clearInterval: () => {} });
 let bandeau = null;
+let bandeauPret = null; // { avancer, etat, retirer } du message affiché (tests : window.__zsMaj sous ?test=1)
 function verifierAuRetour() {
   if (!versionPage) return;
   lireDeploiement().then((info) => {
     if (jeuDemande || bandeau || !versionPerimee(versionPage, info)) return;
     bandeau = import('./bandeau-version.js').then((m) => (jeuDemande ? null : m.afficherBandeauVersion({
+      auto: !dejaRecharge,
+      enPartie: () => jeuDemande,
+      // Tests (?test=1) : compte à rebours avancé seulement par window.__zsMaj.avancer (même chemin), jamais par l'horloge réelle.
+      minuterie: modeTest ? MINUTERIE_ARRETEE : globalThis,
       // Rechargement vers la version déployée ; #plein-ecran (repris au premier geste, comme le filet du lot 9d) ou #retour (sans introduction).
       recharger: () => location.replace(adresseRechargement(location, Date.now(), document.fullscreenElement ? REPERE_PLEIN_ECRAN : REPERE_RETOUR)),
-    }))).catch(() => null);
+    }))).then((x) => {
+      bandeauPret = x;
+      return x;
+    }).catch(() => null);
   });
 }
 function retirerBandeau() {
   const b = bandeau;
   bandeau = null;
+  bandeauPret = null;
   b?.then((x) => x?.retirer());
 }
 
@@ -206,6 +221,11 @@ if (new URLSearchParams(pageSearch()).get('test') === '1') {
       echecForce = oui === true;
     },
     derniereLiberation: () => derniereLiberation,
+  };
+  // Lot 9m : message de nouvelle version (lecture seule, et compte à rebours avancé sans attendre : même chemin que la minuterie).
+  globalThis.__zsMaj = {
+    etat: () => bandeauPret?.etat() ?? null,
+    avancer: (n = 1) => bandeauPret?.avancer(n),
   };
 }
 
