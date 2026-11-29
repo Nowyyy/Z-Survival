@@ -310,3 +310,9 @@ afficher: non
 [v0.9]
 nom: V0.9
 description: 8 armes. Thème Seconde Guerre Mondiale (personnages, décor, armes, menus). Monnaies renommées. Équilibrage provisoire. Retour au menu sans rechargement de la page.
+
+[lot-9m]
+version: v0.9
+nom: Nouvelle version : rechargement au retour au menu
+description: Publication de la V0.9 à l'heure annoncée ; quand une nouvelle version est en ligne, message au retour au menu principal puis rechargement automatique, jamais pendant une partie.
+afficher: non

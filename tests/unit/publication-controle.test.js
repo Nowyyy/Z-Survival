@@ -172,6 +172,20 @@ describe('contrôles --apres', () => {
     expect(r(C.pagesMain, { mainSha: 'abc', runs: { erreur: 'x' } }).resultat).toBe(C.NV);
   });
 
+  // Lot 9m : publication planifiée (publier.yml) : main comparée à l'instantané publication/v0.N ; la poussée du jeton ne relance pas Pages, la mise
+  // en ligne est faite par l'exécution « Publication » dont la durée encadre la date du commit de main.
+  it('publication planifiée : main = instantané, mise en ligne par Publication (lot 9m)', () => {
+    expect(r(C.mainEgalDev, { resume: '', reference: 'publication/v0.9' }).detail).toBe('arbres identiques (main = publication/v0.9)');
+    expect(r(C.mainEgalDev, { resume: ' 1 file changed\n', reference: 'publication/v0.9' })).toMatchObject({ resultat: C.KO, detail: expect.stringContaining('main et publication/v0.9') });
+    const pub = { name: 'Publication v0.9 adm-1', status: 'completed', conclusion: 'success', id: 9, display_title: 'Publication v0.9 adm-1', created_at: '2026-12-05T17:30:00Z', updated_at: '2026-12-05T18:01:00Z' };
+    const date = '2026-12-05T18:00:00Z';
+    expect(r(C.pagesMain, { mainSha: 'abc', runs: [], publications: [pub], mainDate: date })).toMatchObject({ resultat: C.OK, detail: expect.stringContaining('publication planifiée (9') });
+    expect(r(C.pagesMain, { mainSha: 'abc', runs: [], publications: [{ ...pub, conclusion: 'failure' }], mainDate: date }).resultat).toBe(C.KO);
+    expect(r(C.pagesMain, { mainSha: 'abc', runs: [], publications: [{ ...pub, created_at: '2026-12-05T18:10:00Z', updated_at: '2026-12-05T18:20:00Z' }], mainDate: date }).detail).toContain('aucune exécution de Pages');
+    expect(r(C.pagesMain, { mainSha: 'abc', runs: [], publications: [{ ...pub, status: 'in_progress' }], mainDate: date }).resultat).toBe(C.KO);
+    expect(r(C.pagesMain, { mainSha: 'abc', runs: [], publications: [pub], mainDate: null }).resultat).toBe(C.KO);
+  });
+
   it('adresses du site : contenu clé ; réseau refusé → NON VÉRIFIABLE, jamais OK', () => {
     const reponses = {
       '': { status: 200, body: 'Z-Survival est en construction.' },
