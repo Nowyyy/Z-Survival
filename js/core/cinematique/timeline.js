@@ -16,7 +16,8 @@ export const DUREE_PLAN_MAX = 60;
 const ID_PLAN = /^p\d{2}-[a-z0-9-]{1,40}$/;
 const ID_SIMPLE = /^[a-z0-9][a-z0-9-]{0,40}$/;
 const ID_VARIANTE = /^[a-z][A-Za-z0-9-]{0,40}$/;
-const FICHIER = /^[a-z0-9][a-z0-9-]{0,40}\.json$/;
+// Nom du fichier d'une timeline, capturé sans son extension (aucune chaîne en « .json » : le build réécrirait une telle forme avec ?v=, lot 9f).
+const FICHIER = /^([a-z0-9][a-z0-9-]{0,40})\.json$/;
 const CLE_I18N = /^[a-z][A-Za-z0-9.-]{1,120}$/;
 const DEG = Math.PI / 180;
 
@@ -56,7 +57,7 @@ export function validerCatalogue(json) {
     else if (ids.has(c.id)) erreurs.push(`${ou} : id en double (${c.id})`);
     else ids.add(c.id);
     if (typeof c.titre !== 'string' || !CLE_I18N.test(c.titre)) erreurs.push(`${ou} : titre (clé i18n) invalide`);
-    if (typeof c.fichier !== 'string' || !FICHIER.test(c.fichier) || c.fichier !== `${c.id}.json`) erreurs.push(`${ou} : fichier invalide (« <id>.json »)`);
+    if (typeof c.fichier !== 'string' || FICHIER.exec(c.fichier)?.[1] !== c.id) erreurs.push(`${ou} : fichier invalide (« <id>.json »)`);
     if (!Number.isInteger(c.ordre) || c.ordre < 1) erreurs.push(`${ou} : ordre entier ≥ 1 attendu`);
     else if (ordres.has(c.ordre)) erreurs.push(`${ou} : ordre en double (${c.ordre})`);
     else ordres.add(c.ordre);
