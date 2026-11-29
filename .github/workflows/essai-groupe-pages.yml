@@ -1,0 +1,17 @@
+name: Essai groupe pages
+# Lot 9m : preuve que le groupe de concurrence « pages » est partagé entre workflows (publier.yml et pages.yml) : ce job tient le groupe 7 min ;
+# une exécution de pages.yml lancée pendant ce temps attend sa fin. Branche d'essai seulement, rien n'est poussé ni mis en ligne.
+run-name: Essai groupe pages (lot 9m)
+on:
+  push:
+    branches: ['essai/publication-16']
+permissions: {}
+jobs:
+  tenir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - run: date -u +%FT%TZ; sleep 420; date -u +%FT%TZ
