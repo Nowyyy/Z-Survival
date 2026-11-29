@@ -49,9 +49,9 @@ Preuves : recherche de chaque nom dans `js/`, `tests/`, `scripts/`, pages `*.htm
 - **Fiches terminées à archiver** dans `Docs/ref/archives/audits-v0.8-v0.9.md` (`scripts/docs/archiver-ref.mjs`, mot pour mot) : `fin-v08-audit.md`, `publication-v0.8.md`, `nettoyage-audit.md`, `nettoyage-docs-decisions.md`, `claude-md-consolidation.md`, `claude-md-v06.md`, `claude-md-v07.md`, `tests-decisions.md`, `tests-audit-annexe.md`, `fusion-3k.md`, `passation-interface-4b.md`, `integration-interface.md`, `sons-actuels.md`, `debut-v09.md` (citées seulement par des documents et des commentaires, corrigés ; `conventions.md` exclu : ses citations seront résolues par `auditer.mjs`, décision 24). **Restent** (lues par des tests, des données ou des scripts, ou citées par le seed) : `fusion-3j`, `integration-personnages`, `interface-a-integrer`, `interface-integree`, `personnages-integres`, `passation-personnages-4b`, `sons-a-integrer`, `sons-integres`, `ecarts-modele`, `retour-menu*`, `correctifs-8j`, `affinage`, `atelier-sons`, `performance`, `retours-9a` (seed l.105). **Liens morts** (`scripts/docs/auditer.mjs`, version en cours déjà `v0.9`) : 0 lien Markdown cassé ; 278 chemins introuvables dont 218 anciens chemins de fiches **déjà archivées** (`auditer.mjs` ne lit pas les repères `<!-- fiche: … ancien: … -->` des archives) ; hors archives et bilans : 5 gabarits `v0.N.md` (faux positifs) et `nettoyage-audit.md:64` → `fusion-3g.md` (historique). 303 anciens chemins de bilans regroupés, tous résolus par la table `ALIAS`.
 - **Bilans de la V0.8** : essai à blanc `regrouper.mjs --version v0.8 --dry-run` : **14 bilans** (`lot-5q`, `lot-8a` à `lot-8m`) → `Docs/lots/versions/v0.8.md`, vérifiés octet pour octet et SHA-256 avant suppression ; `lot-5a` (V0.6) reste séparé de toute façon ; bilans de la V0.9 séparés. **Chemins qui les citent** → `Docs/lots/versions/v0.8.md#lot-8x` : `menu-principal.md:145,181,184,224,236,307,434,530,535`, `options-graphiques.md:65`, `sons-menu.md:89,169`, `tests-paliers.md:156`, `publication-v0.8.md:13,50,55` (archivée) ; `conventions.md:503` (interdit ici : au lot 9m, ou résolu par `ALIAS`) ; `publication-controle.test.js:39-43` : noms inventés, aucun fichier lu, inchangé. `bilans.mjs` lit aussi `versions/v0.N.md` : aucun test ne casse.
 - **`CLAUDE.md`** : aujourd'hui **8 366 octets, 8 188 caractères** (marges 34 et 212). **Lignes fausses ou incomplètes depuis la V0.9** : l.30 (jetons : `--arm-*` de `css/armes.css` manquent, `tokens.test:66` les permet) ; l.50 (armes : ni achat aux caisses, ni touche E, ni `js/armes/`, ni `armes.md`) ; l.52 (pages techniques : seulement deux citées, ateliers 9c, 9h à 9j absents) ; l.25 (« repères : étiquettes `v0.N` » : aucune depuis la V0.7) ; l.61 (Zollars dépensés en mémoire aux caisses) ; aucune ligne pour l'époque (9g à 9j), le retour au menu (9d), le cache (9f). Lignes proposées par les bilans 9a à 9k : seules celles de 9e et 9g sont dans `conventions.md` (« Lignes des bilans des lots 9e et 9g ») ; **9a, 9b, 9c, 9d, 9f, 9h, 9i, 9j, 9k : à recopier** (texte des sections « Lignes à ajouter » de leurs bilans). `conventions.md:527` cite encore « vue ≤ 45 000 triangles » comme texte d'avant (exact : c'est l'ancienne ligne).
-- **Projet de `CLAUDE.md` consolidé** (pour le lot 9m) : **8 234 octets, 8 064 caractères** (marges **166** et **336**) :
+- **Projet de `CLAUDE.md` consolidé** (pour le lot 9m ; revu en partie D d'après les précisions du GO : titre « # Z-Survival », fusion de chaque lot dans `dev` par l'agent, arrêts fixés par le prompt, `publier.yml` et instantané `publication/v0.N`) : **8 242 octets, 8 067 caractères** (marges **158** et **333**) :
 ```markdown
-# mobile-games
+# Z-Survival
 
 Jeu web de survie zombies en vue de dessus, hébergé sur GitHub Pages.
 Mobile d'abord, français seul, sans dépendance d'exécution (Three.js : devDependency copiée dans `vendor/three/`).
@@ -59,39 +59,39 @@ Avant de modifier une page, lis `Docs/ref/conventions.md` (arborescence, pages, 
 
 ## Commandes
 - `npm ci` : installe · `npm run lint` · `npm test` (Vitest) · `npm run test:e2e` (Playwright essentiel ; `test:e2e:full` : tout)
-- `npm run vendor:three` : copie Three.js vers `vendor/three/` · `npm run build` : pages et dossiers publiés dans `_site/`, empreinte `?v=<commit>` (`Docs/ref/cache.md`)
+- `npm run vendor:three` : copie Three.js vers `vendor/three/` · `npm run build` : `_site/`, empreinte `?v=<commit>` (`Docs/ref/cache.md`)
 - `npm run assemble` : site complet d'après `versions.json` de main ; aperçu local : `conventions.md`.
 - `npm run lighthouse` : mobile (index.html 90 / 95 / 95 ; jeu.html 45 / 95 / 95 ; CLS ≤ 0,1) ; échoue sous les seuils
-- Playwright : Chromium préinstallé (jamais `playwright install`, voir `Docs/ref/environnement.md`) ; en CI, Chrome du runner.
+- Playwright : Chromium préinstallé (jamais `playwright install` : `Docs/ref/environnement.md`) ; en CI, Chrome du runner.
 - Tests : paliers `npm run test:avant-commit | standard | publication | complet | selection` ; `tests/selection.json` ; aucun nombre minimal de tests ; `Docs/ref/tests-paliers.md`.
 
 ## Publication
 - URL : `https://nowyyy.github.io/Z-Survival/` ; `/` = « en construction » ; `/Recette/` = main ; `/dev/jeu.html` = dev ; `/v0.N/` = archives ; redirections : `Docs/ref/site-adresses.md`.
-- CI : `tests.yml` (standard : push de `dev` et `lot-*`, PR vers `main`, ≤ 10 min ; complet : `essai/complet-*`) ; `pages.yml` (`main`, `dev`) : `quick` puis `deploy` ; workflows modifiés seulement si le prompt l'autorise ; jamais de déclenchement manuel sur `main` avant une publication.
+- CI : `tests.yml` (standard : push de `dev` et `lot-*`, PR vers `main`, ≤ 10 min ; complet : `essai/complet-*`) ; `pages.yml` (`main`, `dev`) ; `publier.yml` (publication planifiée, lancée par l'admin du site ou à la main, jamais par un agent en réel) ; workflows modifiés seulement si le prompt l'autorise.
 - Droits minimaux, actions épinglées par SHA, ni `pull_request_target` ni secret. Source Pages : « GitHub Actions ». Chemins relatifs (site valable dans un sous-dossier).
 - Journal : chaque lot ajoute son entrée à data/changelog.json → lots avec version: "<cible>" (v0.N) et date.
-- Accueil (/Recette/) : site-info.json (assembleur) ; évolutions = lots de dev de version non publiée ; textContent seulement.
+- Accueil (/Recette/) : site-info.json ; évolutions = lots de dev de version non publiée ; textContent seulement.
 - Noms affichés : noms-versions-et-lots.txt l'emporte sur versions.json et changelog.json ; les agents n'y changent aucun texte du propriétaire (au plus leur bloc) ; une faute bloque le déploiement de dev.
-- Fin de version, en deux lots : allègement et nettoyage, puis publication (`Docs/ref/publication-versions.md`) ; avant la PR dev → main : `npm run publication:controle` (PRÊT À PUBLIER) ; après : `-- --apres`.
+- Fin de version, en deux lots : allègement et nettoyage, puis publication ; la PR vers main part de l'instantané `publication/v0.N` (`Docs/ref/publication-planifiee.md`) ; avant : `npm run publication:controle` (PRÊT À PUBLIER) ; après : `-- --apres`.
 
 ## Git
 - Une branche par lot : `lot-N`, supprimée par le propriétaire en fin de version, jamais par un agent. Un commit par partie : « Lot N-X — titre ». Arbre propre au départ.
-- Push de `lot-N` seulement, puis comparer `git rev-parse HEAD` et `git ls-remote origin lot-N`.
-- Jamais de force-push, jamais de fusion dans `main`, pas de Pull Request sans demande. Pas de nouvelle étiquette. Une seule partie par session, puis arrêt.
+- Push de `lot-N` seulement ; vérifier `git rev-parse HEAD` = `git ls-remote origin lot-N`.
+- Chaque lot est fusionné dans `dev` par l'agent (PR « Create a merge commit », CI verte avant et après), jamais dans `main`. Jamais de force-push ni de nouvelle étiquette. Le prompt fixe les arrêts.
 
 ## Règles durables
 - Jetons : aucune couleur en dur hors `css/tokens.css` (sauf --ouv-* de `ouvertures.css`, --arm-* de `armes.css`) ; couleurs du jeu : --game-* (palette.js), jamais en dur dans js/.
 - Données : textes dans `data/i18n/*.json`, jamais en dur ; mêmes clés dans les deux langues, sauf `dev.*` et `game.*` (français seul).
 - Accessibilité : cibles 44 px, contraste 4,5:1, focus visible, `prefers-reduced-motion`, axe sans violation.
-- Exception texte : `<noscript>` de `index.html` bilingue en dur (l'i18n exige JS).
+- Exception : `<noscript>` de `index.html` bilingue en dur (l'i18n exige JS).
 - Style « sang noir » : noir, rouge sang, os, jaune (Zollars), bleu (diamants), bronze (médailles). Texte sur rouge = zone pleine (`.zone`), jamais sur les taches (`js/splat.js`).
-- Polices (OFL, `fonts/` avec licence) : Barlow, Rubik Wet Paint (titre), Rubik Dirt (libellés, chargée après l'affichage : seuil Lighthouse).
+- Polices (OFL, licences dans `fonts/`) : Barlow, Rubik Wet Paint (titre), Rubik Dirt (libellés, chargée après l'affichage : seuil Lighthouse).
 - Honnêteté : tout contenu fictif ou provisoire est marqué comme tel.
 - `Docs/seed.md` : appartient au propriétaire, jamais modifié par Claude.
 - La logique du jeu vit dans `js/core/`, sans Three.js, DOM, réseau, stockage ni horloge.
 - Rendu : Three.js 0.186.1 (vendor/three/, jamais édité) ; importmap locale dans jeu.html ; lire le paquet avant l'API.
-- Coordonnées : logique 2D (x, y) ; Three.js (x, 0, y) ; haut de l'écran = nord ; js/core/ ne connaît pas Three.js.
-- Caméra : perspective 75° qui suit le joueur, zoom 2,5 (?tilt= ?zoom=) ; viewport.js, camera.js ; canvas plein écran.
+- Coordonnées : logique 2D (x, y) ; Three.js (x, 0, y) ; haut de l'écran = nord.
+- Caméra : perspective 75° qui suit le joueur, zoom 2,5 (?tilt= ?zoom=) ; viewport.js, camera.js ; plein écran.
 - Animations : pose-v2.js (pur ; glissement des pieds ≤ 15 %) ; géométries et matériaux partagés, jamais recréés par image.
 - Entrées : event.code (jamais event.key) ; tir automatique quand le laser touche.
 - Tir : balle dans un cône (spread.js) ; dégâts figés à la création, appliqués à l'impact ; laser (ray.js) sans dégâts ; traversées : `Docs/ref/correctifs-8j.md` ; portée 700, laser 300.
@@ -119,7 +119,7 @@ Avant de modifier une page, lis `Docs/ref/conventions.md` (arborescence, pages, 
 - Canal : zs-canal de jeu.html ; paramètres par pageSearch() (groupes G, T, test ; acces()), jamais location.search ; débogage : source, dev, release ; Docs/ref/debug.md.
 - Menu principal : Docs/ref/menu-principal.md ; retour au menu sans rechargement (liberer()) : Docs/ref/retour-menu.md.
 ```
-- **À recopier mot pour mot dans `conventions.md`** (section « consolidation du lot 9m ») : les lignes de l'actuel `CLAUDE.md` réécrites ou retirées : l.9 (`build`), l.16 (redirections), l.17 (CI : « sans `unitaires` », `tests/budget.json`), l.21 (« build de dev, sinon de main »), l.25 (branches gardées, étiquettes), l.30, l.37 (« rempli depuis le lot 0-A »), l.44 (tir), l.50, l.52, l.57 (« coupé en mouvement réduit »), l.58 (« relevé : »), l.59 (« zs.save.v1 ignorée », « jamais écrasée », onglets), l.60 (liste des paramètres), l.61 (« stockés bleu, medailles », « perdus à Quitter »), l.62 (préréglages, « v2 ; son, volumes »), l.63 (« ?lum= (off : ?test=1) »), l.65 ; puis les lignes des bilans 9a, 9b, 9c, 9d, 9f, 9h, 9i, 9j, 9k.
+- **À recopier mot pour mot dans `conventions.md`** (section « consolidation du lot 9m ») : les lignes de l'actuel `CLAUDE.md` réécrites ou retirées : l.1 (titre « # mobile-games »), l.9 (`build`), l.12 (« voir »), l.16 (redirections), l.17 (« jamais de déclenchement manuel sur `main` avant une publication »), l.20 (« (assembleur) »), l.26 (vérification du push), l.27 (« pas de Pull Request sans demande », « Une seule partie par session, puis arrêt »), l.33 (« Exception texte »), l.35 (« avec licence »), l.40 (« js/core/ ne connaît pas Three.js »), l.41 (« canvas plein écran »), l.17 (CI : « sans `unitaires` », `tests/budget.json`), l.21 (« build de dev, sinon de main »), l.25 (branches gardées, étiquettes), l.30, l.37 (« rempli depuis le lot 0-A »), l.44 (tir), l.50, l.52, l.57 (« coupé en mouvement réduit »), l.58 (« relevé : »), l.59 (« zs.save.v1 ignorée », « jamais écrasée », onglets), l.60 (liste des paramètres), l.61 (« stockés bleu, medailles », « perdus à Quitter »), l.62 (préréglages, « v2 ; son, volumes »), l.63 (« ?lum= (off : ?test=1) »), l.65 ; puis les lignes des bilans 9a, 9b, 9c, 9d, 9f, 9h, 9i, 9j, 9k.
 
 ## 4. Branches (`git ls-remote --heads origin`, 30 têtes ; aucune `claude/*` ni `essai/standard-*` ; étiquettes `v0.1` à `v0.6` inchangées)
 | Branche | Fusionnée dans `dev` (commits absents) | Version | Dernier commit | Proposition |
@@ -155,7 +155,48 @@ Avant de modifier une page, lis `Docs/ref/conventions.md` (arborescence, pages, 
 23. *Documentation* — Mettre à jour les 11 fiches du § 3 (sans `CLAUDE.md` ni `conventions.md`).
 24. `auditer.mjs` résout les anciens chemins des fiches archivées (repères `<!-- fiche: … ancien: … -->`) ; puis archiver les 14 fiches terminées du § 3 dans `Docs/ref/archives/audits-v0.8-v0.9.md` et corriger leurs citations hors `conventions.md` (défaut de sortie de `scripts/tests/resumer.mjs` compris).
 25. Regrouper les 14 bilans de la V0.8 dans `Docs/lots/versions/v0.8.md` (`regrouper.mjs`, garantie 6) et corriger les chemins du § 3.
-26. *Branches* — Commandes de suppression pour toi (partie D) : `lot-5q`, `lot-8a` à `lot-8m`, `essai/complet-13`, `lot-9a` à `lot-9k` (27 branches, toutes fusionnées) ; `lot-14a` (non fusionnée) gardée.
+26. *Branches* — Commandes de suppression pour toi (partie D) : `lot-5q`, `lot-8a` à `lot-8m`, `essai/complet-13`, `lot-9a` à `lot-9k` (26 branches, toutes fusionnées) ; `lot-14a` (non fusionnée) gardée.
 
 ## Idées (hors périmètre)
 Charger seulement les sons retenus du menu (`sons.json`, 34,6 Ko lus en entier) ; noms d'objets anachroniques pour 1942 (`data/menu/objets.json` : « Casque kevlar », « Gilet pare-balles », « Rangers »…) ; budgets de rendu de référence mesurés aussi sur la scène d'époque ; rétention des exécutions de CI plus longue (3 jours : durées de la V0.9 perdues) ; lien vers `sauvegarde.html` depuis le message « verrouillée ».
+## Décisions au GO
+Réponse du propriétaire (2026-11-29) : « GO 9l » : **décisions 1 à 26 acceptées**, aucune refusée. Précisions : (1) accord explicite pour `tests/budget-mesure.json` (remesure, référence du complet) et pour l'entrée `lot-9e` de `data/changelog.json` ; (2) échec (b) d'`interface-2k` : si c'est un défaut visible du jeu, le décrire avec une capture avant d'y toucher ; (3) projet de `CLAUDE.md` à revoir en partie D : fusion de chaque lot dans `dev` par l'agent (Pull Request « Create a merge commit », CI verte avant et après, jamais dans `main`) au lieu de « pas de Pull Request sans demande » ; « Une seule partie par session » retiré (ou « le prompt fixe les arrêts ») ; titre « # Z-Survival » ; (4) liste des branches validée (26, voir plus bas), `lot-14a` gardée ; (5) idée : noms d'objets anachroniques de `data/menu/objets.json` pour le début de la V0.10 ; (6) publication planifiée du lot 9m prévue dans le projet de `CLAUDE.md` (ligne CI : `pages.yml` et `publier.yml`, publication planifiée lancée par l'admin du site ou à la main, jamais par un agent en réel ; ligne Fin de version : Pull Request vers `main` depuis l'instantané `publication/v0.N`, `Docs/ref/publication-planifiee.md`), marge d'au moins 150 dans les deux mesures ; ni workflow ni fiche dans ce lot.
+Branche mise à jour au GO : `origin/dev` avait avancé (lot 14a fusionné, seed 0.44) : `git merge --no-edit origin/dev` sans conflit (`5b1b21e`). Références de la garantie 1 relevées sur ce commit (arbre séparé servi sur le port 4180) : trace identique à la référence du lot 9k ; Lighthouse mobile 5 passes : `index.html` 90 × 5, `jeu.html` 81, 79, 79, 79, 79 (médiane 79), CLS ≤ 0,001 ; fichiers au démarrage : menu 53, partie 206 ; 22 captures (932 × 430, 1920 × 1080 ; stables d'une passe à l'autre sauf le compte à rebours des offres de la Boutique et l'ouverture à 2,5 s, animée à l'horloge réelle) ; empreintes des sons de la partie, du menu et du pack par défaut.
+
+## Application (parties B à D)
+- **Faites comme décidées** : 1 à 3, 5 à 12, 14 à 25. **Décision 4 (H) non appliquée** : le palier standard et le complet lancent tous deux Playwright avec `E2E_FULL=1` et la même liste en CI ; sauter « deux cycles » au complet seulement exigerait de modifier `scripts/tests/palier.mjs` et `budget.mjs` (hors de la liste autorisée) : gain d'une exécution, abandonné. **Décision 13** : `LAYER_TYPES` retiré, mais cinq tests d'hygiène gèlent `js/core/synth.js` : exception commune `tests/unit/helpers/lot9l.js` (`hors9l`), vérifiée par `lot9l-gel.test.js` (seule cette ligne diffère de la V0.8), comme `lot9e.js` et `lot9k.js`.
+- **Décision 26** : la liste validée compte **26** branches (le « 27 » de l'audit était une erreur d'addition).
+- **Atelier de l'intérieur** (décisions 15 et 16) : cas « actuelle » retirés (scènes 7 → 4, vignettes 25 → 13, caisses du menu 6 → 3 : valeurs du test mises à jour, assertions gardées) ; « ? » des anciennes caisses relevés dans `tests/unit/helpers/caisses-q-lot8f.json` pour garder la comparaison de `interieur-epoque.test.js`.
+- **Fiche archivée en plus** : `retour-menu-demontage.md` (décision 17), dans `Docs/ref/archives/audits-v0.8-v0.9.md` (15 fiches en tout).
+
+## Branches : commandes pour le propriétaire (partie D)
+Liste validée au GO (26 branches — le « 27 » de l'audit était une erreur d'addition, la liste est la même —, toutes fusionnées dans `dev`, aucun commit absent) ; **`lot-14a` gardée** (lot 14, fusionnée dans `dev` depuis l'audit) ; jamais `main`, `dev`, `archive` ni `lot-9l` (à supprimer après la publication de la V0.9, au nettoyage suivant). L'agent ne les supprime pas (le serveur des sessions refuse les suppressions). Depuis ton dépôt local, une commande par ligne ; ou sur GitHub : onglet « Code » → « Branches » → corbeille de chaque branche.
+```
+git fetch origin --prune
+git push origin --delete lot-5q
+git push origin --delete lot-8a
+git push origin --delete lot-8b
+git push origin --delete lot-8c
+git push origin --delete lot-8d
+git push origin --delete lot-8e
+git push origin --delete lot-8f
+git push origin --delete lot-8g
+git push origin --delete lot-8h
+git push origin --delete lot-8i
+git push origin --delete lot-8j
+git push origin --delete lot-8k
+git push origin --delete lot-8l
+git push origin --delete lot-8m
+git push origin --delete essai/complet-13
+git push origin --delete lot-9a
+git push origin --delete lot-9b
+git push origin --delete lot-9c
+git push origin --delete lot-9d
+git push origin --delete lot-9e
+git push origin --delete lot-9f
+git push origin --delete lot-9g
+git push origin --delete lot-9h
+git push origin --delete lot-9i
+git push origin --delete lot-9j
+git push origin --delete lot-9k
+```
