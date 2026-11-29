@@ -1,4 +1,4 @@
-# Économie : Zollars, médailles, diamants, caisses à pitié (lots 8h, 8k, 9a, 9b)
+# Économie : Zollars, médailles, diamants, caisses à pitié (lots 8h, 8k, 9a, 9b, 9k)
 
 Fiche de référence. **Noms du code = noms affichés** depuis le lot 9b : `medailles` désigne les médailles (bronze), `diamants` les diamants (gemme bleue) ; la monnaie jaune (Zollars) garde ses noms internes (`money`, `balance`, `ledger`). Seuls les **champs stockés** de `zs.save.v2` et des codes `ZS2` gardent leurs noms de la V0.8, par une seule table (section 1). **Toutes les valeurs sont provisoires et se règlent sans lot** (section 7). Les noms de fichiers et de clés sont des données.
 
@@ -36,7 +36,7 @@ Relevé sur `origin/dev` `61ca935` (fichiers suivis hors `Docs/`, `vendor/`, `pa
 ## 2. Trois monnaies
 | Monnaie (écran) | Code | Se gagne | Sert à | Gardée | Icône, couleur |
 |---|---|---|---|---|---|
-| **Zollars** (jaune) | `money`, `balance`, journal `createLedger` | 10 par zombie tué par balle, 1 par planche ; 0 à chaque partie | armes sur la carte (lot 6) : rien encore | non (jamais écrite) | pièce, `--color-money` |
+| **Zollars** (jaune) | `money`, `balance`, journal `createLedger` | 10 par zombie tué par balle, 1 par planche ; 0 à chaque partie | **armes et munitions aux caisses de la carte** (lot 9k, touche E) : Winchester 1 350, Kar98k 4 050, Thompson 7 750 ; munitions pleines 35 % du prix ; dépense tenue en mémoire (`bank.depenser`) | non (jamais écrite) | pièce, `--color-money` |
 | **Médailles** | `save.medailles`, `bank.soldeMedailles`, `waveBonus*`, `reinforcedBonusMul`, `worldBonus`, `maxMedailles` | **20 par manche terminée** (30 renforcée), **500 par fin de monde** | **améliorer objets et personnages, fusion, offres du jour** | oui (plafond 9 999 999) | médaille, `--color-money-medaille` |
 | **Diamants** | `save.diamants`, `bank.soldeDiamants`, `diamant*`, `maxDiamants` | **+10 par porte**, **+10 tous les 1 000 zombies**, **+50 par palier de 5 manches** (première fois), **+300 au premier monde**, **+100 à la première partie du jour** | **les trois caisses** (100 ; ×10 : 1 000) | oui (plafond 9 999 999) | gemme, `--color-money-blue` |
 - Calcul : `js/core/economy.js` seulement (`killMoney`, `repairMoney`, `waveBonus`, `worldBonus`, `diamantPorte`, `diamantsZombies`, `paliersNouveaux`, `diamantPalier`, `diamantMonde`, `diamantJour`, `jourLocal`).
@@ -75,4 +75,5 @@ Relevé sur `origin/dev` `61ca935` (fichiers suivis hors `Docs/`, `vendor/`, `pa
 - `data/game/economy.json` : médailles `waveBonusBase` (20), `waveBonusPerWave` (0 : gain fixe ; > 0 fait grandir le gain avec la manche), `reinforcedBonusMul` (1,5), `worldBonus` (500), `maxMedailles` ; diamants `diamantPorte` (10), `diamantZombies` (10) et `diamantZombiesPas` (1 000), `diamantPalier` (50) et `diamantPalierPas` (5), `diamantMonde` (300), `diamantJour` (100), `maxDiamants` (9 999 999) ; Zollars `killWaveGrowth`, `killGrowthCap`, `repairMoney`, `maxMoney`.
 - `data/menu/caisses.json` (en diamants) : par caisse `nom`, `prix`, `prix10`, `chances` (somme 100), `modele`, `teinte` ; `pitie.haute` (`rarete`, `garanti`), `pitie.top` (`rarete`, `douce`, `pas`, `garanti`) ; `offres` (offres du jour, en médailles).
 - `data/menu/personnages.json` : `rarete` de chaque personnage ; `data/menu/raretes.json` (`prixFusion`), `objets.json` (`prixAmelioration`), `personnages.json` (`prixAmelioration`) : en médailles.
+- `data/game/armes-partie.json` (lot 9k) : `prix` et `rachat` des armes des caisses (Zollars) ; règle des retours 2 du lot 9k : prix ≈ 95 % des Zollars en poche à l'ouverture de la pièce si tout est tué (1 460 à la manche 11, 4 280 à la 21, 8 180 à la 31, l'arme précédente achetée) ; détail : `Docs/ref/armes-en-main.md`.
 - Format v2 : `Docs/ref/sauvegarde-v2.md` (sections 12 à 14).
