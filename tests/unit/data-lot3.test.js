@@ -135,9 +135,10 @@ describe('textes, jetons, pureté et hygiène du lot 3', () => {
     for (const w of world.windows) expect(WINDOW_NAMES[w.id], w.id).toBeTruthy();
   });
 
-  it('les variables --game-down-* et --game-repair-* sont des jetons de tokens.css', () => {
+  // Lot 9l (décision 18 de Docs/ref/fin-v09-audit.md) : les quatre --game-repair-* (jamais lus par le jeu) sont retirés de tokens.css.
+  it('les variables --game-down-* sont des jetons de tokens.css ; --game-repair-* retirées (jamais lues)', () => {
     for (const n of ['veil', 'veil-alpha', 'panel', 'text', 'sub']) expect(tokens, n).toMatch(new RegExp(`--game-down-${n}:`));
-    for (const n of ['panel', 'ring', 'track', 'text']) expect(tokens, n).toMatch(new RegExp(`--game-repair-${n}:`));
+    for (const n of ['panel', 'ring', 'track', 'text']) expect(tokens, n).not.toMatch(new RegExp(`--game-repair-${n}:`));
     expect(tokens).toMatch(/--game-down-veil:\s*#[0-9a-fA-F]{6};/);
   });
 

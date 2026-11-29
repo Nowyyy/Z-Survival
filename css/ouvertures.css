@@ -28,36 +28,17 @@
   --ouv-rouleau: #55524c;
   /* Caisses (dessin de leur genre, comme la Boutique du lot 8e) ; « ? » neutres */
   --ouv-q: var(--menu-texte);
-  --ouv-clou: var(--menu-clou);
   --ouv-bois: var(--menu-bois);
   --ouv-bois-clair: var(--menu-bois-clair);
   --ouv-bois-sombre: var(--menu-bois-sombre);
-  --ouv-militaire: var(--menu-perso-survivant);
-  --ouv-militaire-couvercle: var(--menu-perso-poche);
-  --ouv-militaire-arete: var(--menu-perso-jambes);
-  --ouv-veterans: var(--menu-e9-violet);
-  --ouv-veterans-couvercle: var(--menu-e9-violet-inactif);
-  --ouv-tenues: var(--menu-scene-planche);
-  --ouv-sangle: var(--menu-bois-sombre);
-  /* Fusil et mains */
-  --ouv-arme: #4a4a45;
-  --ouv-arme-clair: #5a5a54;
-  --ouv-polymere: #2c2c29;
+  /* Mains (gants, manches) ; lot 9l : jetons du fusil d'assaut et des caisses d'avant 1942 retirés avec eux */
   --ouv-gant: #6e5a40;
   --ouv-gant-sombre: #2b2319;
   --ouv-manche: #454a35;
-  --ouv-lentille: #132030;
-  /* Retour du propriétaire (« des textures sur l'arme, la lunette ») : arêtes usées, coutures, trame, reflet du verre */
-  --ouv-arme-sombre: #2a2a27;
-  --ouv-arme-use: #9a998f;
-  --ouv-polymere-clair: #45443e;
+  /* Retour du propriétaire (« des textures sur l'arme… ») : coutures des gants, trame des manches */
   --ouv-gant-clair: #a08458;
-  --ouv-couture: #c9b48a;
   --ouv-manche-sombre: #2d3122;
   --ouv-manche-clair: #5f664a;
-  --ouv-lentille-bord: #3d6f8f;
-  --ouv-reflet: #e8f4ff;
-  --ouv-point: #ff3b2a;
   --ouv-flamme: var(--game-muzzle);
   --ouv-trainee: var(--game-bullet);
   --ouv-etincelle: var(--menu-scene-flamme-coeur);

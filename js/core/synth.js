@@ -14,7 +14,6 @@ import { isNum } from './vec.js';
 
 export const MAX_DURATION = 10;
 export const DEFAULT_RATE = 44100;
-export const LAYER_TYPES = Object.freeze(['osc', 'noise', 'ring', 'voice']);
 const CONTROL = 32; // les coefficients de filtre sont mis à jour tous les 32 échantillons (indice absolu : indépendant des blocs)
 const TAU = Math.PI * 2;
 const FADE_IN = 0.0003;

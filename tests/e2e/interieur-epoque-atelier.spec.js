@@ -60,19 +60,19 @@ test('atelier de l\'intérieur : variantes sous budget, plan des deux étages sa
   expect(lampe.apres.calls).toBeLessThanOrEqual(4);
   expect(lampe.apres.triangles).toBeLessThanOrEqual(2600);
   expect(lampe.apres.triangles).toBeGreaterThan(lampe.sans.triangles);
-  // Ouvertures : 7 scènes dessinées, sous les limites (150 appels, 60 000 triangles), toutes libérées (0 géométrie, 0 texture).
+  // Ouvertures : 4 scènes dessinées (lot 9l : 7 avant, les trois scènes « actuelles » retirées avec le fusil et les caisses du lot 8f), sous les limites (150 appels, 60 000 triangles), toutes libérées (0 géométrie, 0 texture).
   await page.waitForFunction(() => window.__zsInterieur.ouvertures().pretes, null, { timeout: 150000 });
   const ouv = (await page.evaluate(() => window.__zsInterieur.ouvertures())).mesures;
-  expect(ouv.length).toBe(7);
+  expect(ouv.length).toBe(4);
   for (const m of ouv) {
     expect(m.erreur).toBeUndefined();
     expect(m.pic.appels).toBeLessThanOrEqual(150);
     expect(m.pic.triangles).toBeLessThanOrEqual(60000);
     expect(m.apres).toEqual({ geometries: 0, textures: 0 });
   }
-  await expect(page.locator('#ouv-planche canvas')).toHaveCount(25); // 6 cas × 4 instants (dont la douille) + le ×10
-  // Caisses du menu (actuelle / époque) et scènes.
-  await expect(page.locator('#caisses-planche .i9-caisse-hote svg')).toHaveCount(6);
+  await expect(page.locator('#ouv-planche canvas')).toHaveCount(13); // 3 cas × 4 instants (dont la douille) + le ×10 (lot 9l : 6 cas avant)
+  // Caisses du menu (lot 9l : époque seulement ; avant : actuelle et époque) et scènes.
+  await expect(page.locator('#caisses-planche .i9-caisse-hote svg')).toHaveCount(3);
   await expect(page.locator('#caisses-planche svg[data-epoque] .e3-q')).toHaveCount(12); // halo, grand « ? », deux petits
   // Scènes intégrées au menu (lot 9i-E : onglet Histoire B, chargement C).
   await expect(page.locator('#scenes-planche .i9-scene-hote svg')).toHaveCount(2);

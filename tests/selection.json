@@ -216,6 +216,7 @@
     { "fichier": "tests/unit/zones-hygiene.test.js", "categorie": "G", "raison": "Hygiène des zones." },
     { "fichier": "tests/unit/lot9e-gel.test.js", "categorie": "G", "raison": "Lot 9e : règles changées seulement par ajout (équivalent des hygiènes)." },
     { "fichier": "tests/unit/lot9k-gel.test.js", "categorie": "G", "raison": "Lot 9k : seule la vie des zombies change dans waves.json, l'ancienne est gardée (équivalent des hygiènes)." },
+    { "fichier": "tests/unit/lot9l-gel.test.js", "categorie": "G", "raison": "Lot 9l : seul l'export mort LAYER_TYPES est retiré de js/core/synth.js (équivalent des hygiènes)." },
     { "fichier": "tests/e2e/armes-jeu.spec.js", "categorie": "P", "motif": "téléphone", "raison": "Lot 9e : boutons des armes sur téléphone (44 px, visuel 2D, au doigt, axe) : joué aussi par le projet mobile." },
     { "fichier": "tests/unit/zones-mobilier.test.js", "categorie": "P", "raison": "Mobilier de complément." },
     { "fichier": "tests/unit/zones-porte-chemin.test.js", "categorie": "G", "raison": "Chemins par la porte (connexité)." },
@@ -251,7 +252,8 @@
     "tests/unit/workflow.test.js",
     "tests/unit/zones-hygiene.test.js",
     "tests/unit/lot9e-gel.test.js",
-    "tests/unit/lot9k-gel.test.js"
+    "tests/unit/lot9k-gel.test.js",
+    "tests/unit/lot9l-gel.test.js"
   ],
   "rejeu-total": [
     "package.json",
@@ -1019,7 +1021,6 @@
         "js/armes/atelier.js",
         "js/armes/atelier-caisses.js",
         "data/game/armes-partie.proposition.json",
-        "data/game/waves.proposition.json",
         "js/armes/tenue.js",
         "js/armes/poses-calcul.js",
         "data/i18n/atelier-armes.json",
@@ -1059,8 +1060,6 @@
         "js/core/scenes-sons.js",
         "js/core/sound-cache.js",
         "js/core/wave-svg.js",
-        "js/core/arena.js",
-        "js/core/crowd.js",
         "scripts/modele/**",
         "tests/e2e/visite-chemins.js",
         "scripts/interface/**"

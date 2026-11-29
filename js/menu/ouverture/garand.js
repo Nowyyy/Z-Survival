@@ -2,7 +2,7 @@
 // variante retenue dans data/armes/armes-choix.json), sans l'épaississement de lisibilité du jeu (vue à la première personne), converties au repère
 // du fusil de l'ouverture (js/menu/ouverture/modeles.js : centimètres, canon vers −z, x à droite) : détente sous la main droite (z +8), garde-main
 // arrière sous la main gauche. Un atlas des armes (js/core/armes/atlas.js) aux couleurs --ouv-arm-* (css/ouvertures.css), une matière, un appel.
-// Mains gantées et manches : celles du fusil actuel (fusilGeo), inchangées. Chargé à la demande (import dynamique) : jamais au démarrage du menu.
+// Mains gantées et manches : celles du fusil du lot 8f (gantsGeo de modeles.js depuis le retrait de ce fusil au lot 9l), inchangées. Chargé à la demande (import dynamique) : jamais au démarrage du menu.
 import * as THREE from 'three';
 import { JETONS, genererAtlas } from '../../core/armes/atlas.js';
 import { armeParId, lireArmes, lireChoix, maillageArme, varianteDe } from '../../core/armes/armes.js';

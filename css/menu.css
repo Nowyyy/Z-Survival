@@ -3902,66 +3902,12 @@
   background: var(--e3-rarete);
 }
 
-/* Dessins des caisses (retour du propriétaire) : militaire (métal olive), élite (coffre sombre cerclé de la teinte), recrues (malle violette, plaques),
-   tenues (valise de cuir à sangles). Jetons existants seulement. */
-.e3-poignee,
-.e3-chaine {
-  fill: none;
-  stroke: var(--menu-clou);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-
-.e3-chaine {
-  stroke-width: 1.4;
-  stroke-dasharray: 2 1.5;
-}
-
-.e3-metal,
-.e3-metal-couvercle {
-  stroke: var(--menu-perso-jambes);
-  stroke-width: 3;
-}
-
-.e3-metal {
-  fill: var(--menu-perso-survivant);
-}
-
-.e3-metal-couvercle {
-  fill: var(--menu-perso-poche);
-}
-
-.e3-metal-arete {
-  fill: none;
-  stroke: var(--menu-perso-poche);
-  stroke-width: 3;
-}
-
-.e3-loquet,
-.e3-plaque {
+/* Dessins des caisses : pièces communes aux caisses de 1942 (loquets, valise, anse, sangles, boucles). Lot 9l : règles des dessins d'avant 1942
+   (métal, malle, plaques, poignées, chaîne, coins de valise) retirées avec eux (décision 16 de Docs/ref/fin-v09-audit.md). Jetons existants seulement. */
+.e3-loquet {
   fill: var(--menu-clou);
   stroke: var(--menu-bois-sombre);
   stroke-width: 1.5;
-}
-
-.e3-malle,
-.e3-malle-couvercle {
-  stroke: var(--menu-e9-violet-bord);
-  stroke-width: 3;
-}
-
-.e3-malle {
-  fill: var(--menu-e9-violet);
-}
-
-.e3-malle-couvercle {
-  fill: var(--menu-e9-violet-inactif);
-}
-
-.e3-malle-bande {
-  fill: none;
-  stroke: var(--menu-e9-violet-bord);
-  stroke-width: 4;
 }
 
 .e3-valise {
@@ -3985,12 +3931,6 @@
   fill: none;
   stroke: var(--menu-clou);
   stroke-width: 2;
-}
-
-.e3-coin-valise {
-  fill: none;
-  stroke: var(--menu-clou);
-  stroke-width: 3;
 }
 
 /* Lot 9i : caisses de 1942 (choix du propriétaire), sans texte. */

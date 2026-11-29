@@ -1,7 +1,8 @@
-// Lot 8f : textures de l'ouverture en 3D, dessinées sur canevas au chargement (aucune image) : béton, bois, métal peint, porte roulante, bande
+// Lot 8f : textures de l'ouverture en 3D, dessinées sur canevas au chargement (aucune image) : béton, bois, porte roulante, bande
 // jaune et noire, tapis, « ? », rayon, lueur, étoile, sang, cartes des objets et marques des zombies. Couleurs : jetons --ouv-* de css/ouvertures.css
 // (couleur(nom) → « #rrggbb », lue par un témoin) ; bruit déterministe (js/core/rng.js, jamais le hasard du navigateur). Chaque texture est créée une fois
-// par ouverture et libérée avec elle (liberer()).
+// par ouverture et libérée avec elle (liberer()). Lot 9l : métal peint des anciennes caisses et textures du fusil d'assaut (métal usé,
+// polymère, verre de la lunette) retirés avec eux (décisions 15 et 16 de Docs/ref/fin-v09-audit.md).
 import * as THREE from 'three';
 import { createRng, nextFloat } from '../../core/rng.js';
 
@@ -125,97 +126,6 @@ export function creerTextures({ couleur, anisotropie = 1 }) {
     return tex(c, { repeter: true });
   }
 
-  // Métal peint (rayures, usure claire sur les bords, rivets).
-  function metal(base, graine = 7) {
-    const [c, ctx] = toile(128, 128);
-    const f = hasard(graine);
-    ctx.fillStyle = couleur(base);
-    ctx.fillRect(0, 0, 128, 128);
-    grain(ctx, 128, 128, f, couleur('--ouv-arme-clair'), couleur('--ouv-polymere'), 700, 2);
-    ctx.strokeStyle = couleur('--ouv-arme-clair');
-    for (let i = 0; i < 14; i += 1) {
-      ctx.globalAlpha = 0.12 + f() * 0.18;
-      ctx.lineWidth = 0.6;
-      const x = f() * 128;
-      const y = f() * 128;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + (f() - 0.5) * 30, y + (f() - 0.5) * 8);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-    return tex(c, { repeter: true });
-  }
-
-  // Retour du propriétaire (« pourrait-on ajouter des textures sur l'arme ? La lunette… ») : chaque face d'une pièce du fusil reçoit l'image
-  // entière (coordonnées des boîtes), donc le bord de l'image = les arêtes de la pièce : arêtes usées plus claires, rayures, grain.
-  function bordUse(ctx, n, f, clair, largeur, alpha) {
-    ctx.strokeStyle = clair;
-    for (let i = 0; i < 90; i += 1) {
-      const cote = Math.floor(f() * 4);
-      const t = f() * n;
-      const l = 6 + f() * 22;
-      ctx.globalAlpha = alpha * (0.5 + f() * 0.5);
-      ctx.lineWidth = 1 + f() * largeur;
-      const e = f() * largeur;
-      ctx.beginPath();
-      if (cote === 0) { ctx.moveTo(t, e); ctx.lineTo(t + l, e); }
-      else if (cote === 1) { ctx.moveTo(t, n - e); ctx.lineTo(t + l, n - e); }
-      else if (cote === 2) { ctx.moveTo(e, t); ctx.lineTo(e, t + l); }
-      else { ctx.moveTo(n - e, t); ctx.lineTo(n - e, t + l); }
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-  // Métal bruni du fusil : base sombre, brossé, rayures, arêtes usées.
-  function armeUsee() {
-    const [c, ctx] = toile(128, 128);
-    const f = hasard(71);
-    ctx.fillStyle = couleur('--ouv-arme');
-    ctx.fillRect(0, 0, 128, 128);
-    const g = ctx.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, couleur('--ouv-arme-clair'));
-    g.addColorStop(1, couleur('--ouv-arme-sombre'));
-    ctx.globalAlpha = 0.5;
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-    ctx.globalAlpha = 1;
-    // Brossé (traits horizontaux fins).
-    for (let y = 0; y < 128; y += 2) {
-      ctx.globalAlpha = 0.05 + f() * 0.08;
-      ctx.fillStyle = couleur(f() < 0.5 ? '--ouv-arme-clair' : '--ouv-arme-sombre');
-      ctx.fillRect(0, y, 128, 1);
-    }
-    grain(ctx, 128, 128, f, couleur('--ouv-arme-use'), couleur('--ouv-arme-sombre'), 500, 1.5);
-    ctx.strokeStyle = couleur('--ouv-arme-use');
-    for (let i = 0; i < 18; i += 1) {
-      ctx.globalAlpha = 0.15 + f() * 0.25;
-      ctx.lineWidth = 0.5 + f() * 0.6;
-      const x = f() * 128;
-      const y = f() * 128;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + (f() - 0.5) * 34, y + (f() - 0.5) * 10);
-      ctx.stroke();
-    }
-    bordUse(ctx, 128, f, couleur('--ouv-arme-use'), 3, 0.55);
-    ctx.globalAlpha = 1;
-    return tex(c);
-  }
-  // Polymère (garde-main, chargeur, poignée, crosse) : grain moucheté, arêtes un peu plus claires.
-  function polymere() {
-    const [c, ctx] = toile(128, 128);
-    const f = hasard(73);
-    ctx.fillStyle = couleur('--ouv-polymere');
-    ctx.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 1600; i += 1) {
-      ctx.globalAlpha = 0.12 + f() * 0.2;
-      ctx.fillStyle = couleur(f() < 0.5 ? '--ouv-polymere-clair' : '--ouv-arme-sombre');
-      ctx.fillRect(f() * 128, f() * 128, 1.5, 1.5);
-    }
-    bordUse(ctx, 128, f, couleur('--ouv-polymere-clair'), 3, 0.6);
-    return tex(c);
-  }
   // Cuir des gants : marbrures douces, plis légers, reflets usés ; aucun trait sur les bords (retour du propriétaire : « la main fait très cubique » :
   // les coutures et l'usure des bords dessinaient les faces des pièces).
   function gantCuir() {
@@ -271,30 +181,6 @@ export function creerTextures({ couleur, anisotropie = 1 }) {
     }
     ctx.globalAlpha = 1;
     return tex(c, { repeter: true });
-  }
-  // Verre de la lunette : bleu profond, bord plus clair, reflet en arc et petit éclat.
-  function lentilleVerre() {
-    const [c, ctx] = toile(64, 64);
-    const g = ctx.createRadialGradient(28, 26, 2, 32, 32, 32);
-    g.addColorStop(0, couleur('--ouv-lentille-bord'));
-    g.addColorStop(0.55, couleur('--ouv-lentille'));
-    g.addColorStop(0.9, couleur('--ouv-lentille'));
-    g.addColorStop(1, couleur('--ouv-lentille-bord'));
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-    ctx.strokeStyle = couleur('--ouv-reflet');
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(32, 32, 22, Math.PI * 1.05, Math.PI * 1.45);
-    ctx.stroke();
-    ctx.globalAlpha = 0.8;
-    ctx.fillStyle = couleur('--ouv-reflet');
-    ctx.beginPath();
-    ctx.arc(41, 21, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    return tex(c);
   }
 
   // Porte roulante : lames horizontales.
@@ -732,7 +618,7 @@ export function creerTextures({ couleur, anisotropie = 1 }) {
   }
 
   return {
-    beton, bois, metal, armeUsee, polymere, gantCuir, tissu, lentilleVerre, porte, bande, tapis, question, degrade, lueur, etoile, tache, vidange, filet, hautsFilets, goutte, bouffee, eclaboussure, carte, toileCarte, marque,
+    beton, bois, gantCuir, tissu, porte, bande, tapis, question, degrade, lueur, etoile, tache, vidange, filet, hautsFilets, goutte, bouffee, eclaboussure, carte, toileCarte, marque,
     nombre: () => toutes.size,
     toutes: () => [...toutes],
     liberer() {

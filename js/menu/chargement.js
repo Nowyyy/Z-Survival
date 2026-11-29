@@ -9,7 +9,7 @@
 // prefers-reduced-motion : Z posé, sans chute ni secousse. Animations « e7-* » (css/menu.css).
 // Lot 8g : logo du studio en petit en bas à gauche (copie fixe, assets/studio/) dans les deux phases. Après l'introduction du studio, demarrage.js crée
 // cet écran à la fin du logo (retour du propriétaire) : chargement complet, chute du Z comprise.
-import { avancer, choisirAstuce, creerProgression, MODULES_ATTENDUS, pourcentage, RETOUR_SANS_RECHARGEMENT, texteVersion } from '../core/menu-etat.js';
+import { avancer, choisirAstuce, creerProgression, MODULES_ATTENDUS, pourcentage, texteVersion } from '../core/menu-etat.js';
 import { fmt, loadDict } from '../game/texts.js';
 import { CANAUX_DEBUG } from '../core/graphics.js';
 import { pageCanal } from './adresse.js';
@@ -302,7 +302,6 @@ export function creerChargement({ phase = 'menu', jouer = () => {}, son = null, 
   return {
     progres,
     chute, // promesse : la chute du Z est finie (main.js attend avant de créer la partie, phase « jeu »)
-    sansRechargement: RETOUR_SANS_RECHARGEMENT, // lot 9d : option à l'essai (js/core/menu-etat.js)
     revenirSons, // lot 9d : sons du menu repris dans le geste du retour (avant la libération de la partie)
     etat: () => ({ phase, pourcentage: pourcentage(etat), pret: etat.pret, chuteFinie, journal: [...journal], visible: box.isConnected, menu: menu?.element.isConnected ? menu.etat() : null }),
   };

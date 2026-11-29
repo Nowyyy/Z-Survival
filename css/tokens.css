@@ -85,11 +85,8 @@
   --game-bullet: #ffe8a3;           /* balle et traînée */
   --game-muzzle: #ffb347;           /* flash de bouche */
   --game-skin: #e8c9a8;             /* peau du joueur (le haut du joueur est --game-player) */
-  --game-trousers: #262b34;         /* pantalon et cheveux du joueur */
   --game-boot: #101012;             /* chaussures du joueur */
   --game-gun: #8a8a86;              /* pistolet, barreaux des fenêtres */
-  --game-zombie-clothes: #6a6650;   /* haillons des zombies (la peau est --game-zombie) */
-  --game-zombie-trousers: #4a483c;  /* pantalon, chaussures et cheveux des zombies */
   --game-fog: #3c4655;              /* brume de nuit : fond de caméra et couleur du brouillard (lot 3b) */
   --game-void: #2b323d;             /* dalle sombre sous l'étage (lot 3e) : remplace le rez-de-chaussée caché, teinte proche de --game-fog mais plus sombre */
   --game-stairs-mark: #c9b34c;      /* zone de déclenchement d'un escalier utilisable, marquée au sol (lot 3e) : jaune terne, au moins 1,5:1 sur le sol */
@@ -97,7 +94,6 @@
   --game-ambient: #8e95a2;          /* lumière ambiante */
   --game-road: #2c2c31;             /* route (le trottoir et le sentier en sont des variantes) */
   --game-grass: #20282a;            /* herbe sombre du décor extérieur */
-  --game-car: #6b2b2b;              /* voitures abandonnées (rouge sale, provisoire) */
   --game-tree: #34433e;             /* feuillage des arbres et des buissons */
   --game-furniture: #7a6448;        /* meubles (leurs variantes par type sont calculées dans le rendu) */
   --game-fire: #ffd27a;             /* lot 3g (retour du propriétaire) : cœur des flammes du feu de caisses (provisoire) */
@@ -168,10 +164,6 @@
   --game-down-panel: #050505;       /* fond du texte « À terre » (zone pleine : le texte n'est jamais posé sur le jeu) */
   --game-down-text: #f4f1ec;        /* « À terre » : os */
   --game-down-sub: #d9d5ce;         /* « Tu te relèves dans N s » et « Protégé N s » : os atténué (4,5:1) */
-  --game-repair-panel: #050505;     /* fond du libellé de réparation */
-  --game-repair-ring: #f4f1ec;      /* anneau de progression de la planche en cours */
-  --game-repair-track: #8a857d;     /* piste de l'anneau (3:1 sur le fond du jeu) */
-  --game-repair-text: #f4f1ec;      /* « Réparation » et « Fenêtre occupée » */
 
   /* Jeu, lot 3a : planches, cadre, trou et pastilles des fenêtres (texture « planche »). Provisoires, à valider (contrastes contrôlés par tests/unit/data-planches.test.js). */
   --game-plank: #e6d3a6;            /* planches : bois brut clair (3:1 sur le sol, 2,5:1 sur le mur, 1,8:1 sur les meubles) */
@@ -222,7 +214,7 @@
   --perso-joueur-vif: #8fdbe0;      /* joueur C : couleur dominante turquoise, contrastée avec tous les sols */
   --perso-anonyme: #8f8f8f;         /* avatar par défaut du Profil (lot 8g) : buste gris */
   --perso-anonyme-tete: #b3b3b3;    /* avatar par défaut : tête grise, plus claire */
-  --perso-lampe: #fff1b8;           /* lampe frontale du joueur B (teinte émissive faible) */
+  --perso-lampe: #fff1b8;           /* lentille de la lampe coudée (teinte émissive faible) */
   --perso-yeux: #d8e070;            /* lueur des yeux (proposition de priorité 2, jamais seule porteuse d'information) */
   --sang-frais: #7a0a0a;            /* sang frais : rouge profond du site */
   --sang-sec: #4a1010;              /* sang séché (taches qui vieillissent) */

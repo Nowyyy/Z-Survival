@@ -151,7 +151,6 @@ export function feuilleMenu(doc = globalThis.document) {
 // Chargement du jeu : Three.js préchargé (avant le lot 8a : balises modulepreload de jeu.html ; lot 9d : une seule fois par page), puis le graphe
 // de main.js, puis la partie (lot 9d : demarrerPartie(), rappelable dans la même page ; avant, l'import seul lançait la partie).
 let partieEnCours = null;
-export const partieActive = () => partieEnCours;
 async function lancerJeu() {
   jeuDemande = true; // lot 9f : plus de rechargement de version ni de bandeau pendant la partie
   for (const href of ['vendor/three/three.module.js', 'vendor/three/three.core.js']) {
@@ -173,11 +172,9 @@ async function lancerJeu() {
 // (#plein-ecran ou #retour). Partie directe (aucun menu dans la page, adresse à changer) : rechargement.
 let derniereLiberation = null;
 let echecForce = false; // tests (?test=1) : libération forcée en échec
-let rechargementForce = null; // tests (?test=1) : null = réglage de js/core/menu-etat.js (RETOUR_SANS_RECHARGEMENT), sinon vrai ou faux
 export function menuQuitter(quittee = partieEnCours) {
-  // Option démontée (RETOUR_SANS_RECHARGEMENT = false) : rechargement comme avant le lot 9d, sans message (ce n'est pas un échec).
-  const sansRechargement = rechargementForce === null ? chargementMenu?.sansRechargement === true : !rechargementForce;
-  if (!modeMenu || !quittee || !chargementMenu || !sansRechargement) return menuRetour();
+  // Partie directe (aucun menu dans la page) : rechargement. Lot 9l : option à l'essai du lot 9d retirée (décision 17).
+  if (!modeMenu || !quittee || !chargementMenu) return menuRetour();
   chargementMenu.revenirSons(); // dans le geste (« Quitter », « Revenir au menu principal ») : contexte audio du menu repris ou recréé
   try {
     if (echecForce) throw new Error('libération forcée en échec (test)');
@@ -209,10 +206,6 @@ if (new URLSearchParams(pageSearch()).get('test') === '1') {
       echecForce = oui === true;
     },
     derniereLiberation: () => derniereLiberation,
-    // Retour par rechargement (comme avant le lot 9d) pour cette page, quel que soit le réglage : vrai, faux, ou null (réglage).
-    rechargement: (oui = true) => {
-      rechargementForce = oui === null ? null : oui === true;
-    },
   };
 }
 

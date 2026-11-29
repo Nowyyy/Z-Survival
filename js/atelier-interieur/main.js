@@ -14,7 +14,7 @@ import { slotsWithEpoch } from '../core/persos-variants.js';
 import { avecLampeCoudee, PIECES_TL122 } from '../core/lampe-coudee.js';
 import { chronologie, lireOuvertures } from '../core/ouverture.js';
 import { CATALOGUE, HAUTEUR_ARME, MATIERES, TEXTES, TYPES, atlasInterieur, controlePlan, couleursEpoque, lireChoix, objet } from '../core/interieur-epoque.js';
-import { VARIANTES_CHARGEMENT, VARIANTES_HISTOIRE, caisseSvg, caisseSvgEpoque } from './menu-epoque.js';
+import { VARIANTES_CHARGEMENT, VARIANTES_HISTOIRE, caisseSvgEpoque } from './menu-epoque.js';
 import { sceneJouer } from '../menu/jouer.js';
 import { decorNuit } from '../menu/chargement.js';
 
@@ -50,7 +50,8 @@ const etat = { type: TYPES[0], variantes: { ...choix0.variantes }, gardes: { ...
 // Choix du menu (data/menu/caisses-epoque-choix.json ; invalide = défaut).
 function lireChoixMenu(j) {
   const ok = (v, liste, d) => (liste.includes(v) ? v : d);
-  return { caisses: ok(j?.caisses, ['epoque', 'actuelles'], 'epoque'), arme: ok(j?.arme, ['garand', 'fusil'], 'garand'), histoire: ok(j?.histoire, VARIANTES_HISTOIRE, 'A'), chargement: ok(j?.chargement, VARIANTES_CHARGEMENT, 'C') };
+  // Lot 9l (décisions 15 et 16) : options « actuelles » et « fusil » retirées avec leurs modèles.
+  return { caisses: ok(j?.caisses, ['epoque'], 'epoque'), arme: ok(j?.arme, ['garand'], 'garand'), histoire: ok(j?.histoire, VARIANTES_HISTOIRE, 'A'), chargement: ok(j?.chargement, VARIANTES_CHARGEMENT, 'C') };
 }
 const menu = lireChoixMenu(choixMenuJson);
 const nomType = (type) => t(`dev.interieur.objet.${type}`);
@@ -426,9 +427,10 @@ async function dessinerOuvertures() {
     return cv;
   };
   const carte = (r) => ({ objet: { id: 'exemple' }, nom: t('dev.interieur.ouv.carte'), ligne2: raretesJson.raretes.find((x) => x.id === r)?.nom ?? r, ligne3: '', jeton: `--rarete-${r}`, halo: true });
-  // Une scène par cas (créée, rendue aux instants voulus, recopiée, libérée) : actuelle / époque × trois caisses, puis un ×10 d'époque avec un légendaire.
+  // Une scène par cas (créée, rendue aux instants voulus, recopiée, libérée) : trois caisses d'époque, puis un ×10 d'époque avec un légendaire.
+  // Lot 9l : cas « actuelle » retirés avec les caisses et le fusil du lot 8f (décisions 15 et 16 de Docs/ref/fin-v09-audit.md).
   const cas = [];
-  for (const modele of ['militaire', 'veterans', 'tenues']) for (const ep of [false, true]) cas.push({ modele, ep, raretes: [modele === 'militaire' ? 'epique' : 'rare'] });
+  for (const modele of ['militaire', 'veterans', 'tenues']) cas.push({ modele, ep: true, raretes: [modele === 'militaire' ? 'epique' : 'rare'] });
   cas.push({ modele: 'militaire', ep: true, raretes: ['commun', 'rare', 'peu-commun', 'legendaire', 'commun', 'epique', 'commun', 'rare', 'peu-commun', 'commun'], dix: true });
   for (const k of cas) {
     const chrono = chronologie(reglages, k.raretes, { graine: 3 });
@@ -437,7 +439,7 @@ async function dessinerOuvertures() {
     canvas.height = 430;
     let sc;
     try {
-      sc = await creerScene({ canvas, couleur, chrono, reglages, cartes: k.raretes.map(carte), modele: k.modele, police, caseCible: () => ({ x: 0, y: 0.9, l: 0.04 }), epoque: k.ep ? { arme: menu.arme === 'garand' ? 'garand' : null, caisses: true } : null });
+      sc = await creerScene({ canvas, couleur, chrono, reglages, cartes: k.raretes.map(carte), modele: k.modele, police, caseCible: () => ({ x: 0, y: 0.9, l: 0.04 }) });
     } catch (err) {
       ouvMesures.push({ ...k, erreur: err?.message ?? String(err) });
       continue;
@@ -447,19 +449,17 @@ async function dessinerOuvertures() {
     const instants = k.dix ? [['dev.interieur.ouv.t.dix', c0.tir + 0.9]] : [['dev.interieur.ouv.t.tapis', c0.tir - 0.25], ['dev.interieur.ouv.t.tir', c0.tir + 0.03], ['dev.interieur.ouv.t.douille', c0.tir + 0.22], ['dev.interieur.ouv.t.ouverte', c0.tir + 1.2]];
     for (const [cle, tps] of instants) {
       sc.rendre(tps);
-      const cv = vignette(t('dev.interieur.ouv.vignette', { caisse: t(`dev.interieur.caisse.${k.modele}`), version: t(k.ep ? 'dev.interieur.apres' : 'dev.interieur.avant'), instant: t(cle) }));
+      const cv = vignette(t('dev.interieur.ouv.vignette', { caisse: t(`dev.interieur.caisse.${k.modele}`), version: t('dev.interieur.apres'), instant: t(cle) }));
       cv.getContext('2d').drawImage(canvas, 0, 0, cv.width, cv.height);
-      cv.dataset.cas = `${k.modele}-${k.ep ? 'epoque' : 'actuelle'}${k.dix ? '-x10' : ''}`;
+      cv.dataset.cas = `${k.modele}-epoque${k.dix ? '-x10' : ''}`;
     }
     const info = sc.info();
     const apres = sc.liberer();
     ouvMesures.push({ modele: k.modele, epoque: k.ep, dix: k.dix === true, pic: info.pic, apres });
   }
   const ep = ouvMesures.filter((m) => m.epoque && m.pic);
-  const av = ouvMesures.filter((m) => !m.epoque && m.pic);
   $('ouv-mesures').textContent = t('dev.interieur.ouv.mesures', {
     appels: Math.max(0, ...ep.map((m) => m.pic.appels)), triangles: Math.max(0, ...ep.map((m) => m.pic.triangles)),
-    appelsAvant: Math.max(0, ...av.map((m) => m.pic.appels)), trianglesAvant: Math.max(0, ...av.map((m) => m.pic.triangles)),
     libere: ouvMesures.every((m) => !m.apres || (m.apres.geometries === 0 && m.apres.textures === 0)) ? t('dev.interieur.oui') : t('dev.interieur.non'),
   });
 }
@@ -468,19 +468,18 @@ async function dessinerOuvertures() {
 function dessinerMenu() {
   const hote = $('caisses-planche');
   for (const [modele, teinte] of [['militaire', '--rarete-rare'], ['veterans', '--rarete-epique'], ['tenues', '--rarete-peu-commun']]) {
-    for (const ep of [false, true]) {
-      const fig = document.createElement('figure');
-      fig.className = 'decor-vignette';
-      const box = document.createElement('div');
-      box.className = 'i9-caisse-hote';
-      box.style.setProperty('--e3-teinte', `var(${teinte})`);
-      box.dataset.cas = `${modele}-${ep ? 'epoque' : 'actuelle'}`;
-      box.append(ep ? caisseSvgEpoque(modele) : caisseSvg(modele));
-      const cap = document.createElement('figcaption');
-      cap.textContent = t('dev.interieur.caisses.vignette', { caisse: t(`dev.interieur.caisse.${modele}`), version: t(ep ? 'dev.interieur.apres' : 'dev.interieur.avant') });
-      fig.append(box, cap);
-      hote.append(fig);
-    }
+    // Lot 9l : dessins d'avant 1942 retirés (décision 16) : une vignette d'époque par caisse.
+    const fig = document.createElement('figure');
+    fig.className = 'decor-vignette';
+    const box = document.createElement('div');
+    box.className = 'i9-caisse-hote';
+    box.style.setProperty('--e3-teinte', `var(${teinte})`);
+    box.dataset.cas = `${modele}-epoque`;
+    box.append(caisseSvgEpoque(modele));
+    const cap = document.createElement('figcaption');
+    cap.textContent = t('dev.interieur.caisses.vignette', { caisse: t(`dev.interieur.caisse.${modele}`), version: t('dev.interieur.apres') });
+    fig.append(box, cap);
+    hote.append(fig);
   }
   const scenes = $('scenes-planche');
   const etatJouer = { panneaux: [1, 10, 20, 30, 40].map((m, i) => ({ manche: m, atteint: i < 2 })), repere: 1.4 };
@@ -543,8 +542,8 @@ remplirSelect($('ctl-objet'), TYPES.map((ty) => [ty, nomType(ty)]), etat.type);
 remplirSelect($('ctl-lumiere'), [['lampe', t('dev.interieur.lumiere.lampe')], ['lune', t('dev.interieur.lumiere.lune')]], etat.lumiere);
 remplirSelect($('ctl-rotation'), reduit ? [['non', t('dev.interieur.rotation.reduit')]] : [['oui', t('dev.interieur.rotation.oui')], ['non', t('dev.interieur.rotation.non')]], etat.rotation ? 'oui' : 'non');
 if (reduit) $('ctl-rotation').disabled = true;
-remplirSelect($('ctl-caisses'), [['epoque', t('dev.interieur.choix.caisses.epoque')], ['actuelles', t('dev.interieur.choix.caisses.actuelles')]], menu.caisses);
-remplirSelect($('ctl-arme'), [['garand', t('dev.interieur.choix.arme.garand')], ['fusil', t('dev.interieur.choix.arme.fusil')]], menu.arme);
+remplirSelect($('ctl-caisses'), [['epoque', t('dev.interieur.choix.caisses.epoque')]], menu.caisses);
+remplirSelect($('ctl-arme'), [['garand', t('dev.interieur.choix.arme.garand')]], menu.arme);
 remplirSelect($('ctl-histoire'), VARIANTES_HISTOIRE.map((v) => [v, t(`dev.interieur.scenes.histoire.${v}`)]), menu.histoire);
 remplirSelect($('ctl-chargement'), VARIANTES_CHARGEMENT.map((v) => [v, t(`dev.interieur.scenes.chargement.${v}`)]), menu.chargement);
 for (const [id, cle] of [['ctl-caisses', 'caisses'], ['ctl-arme', 'arme'], ['ctl-histoire', 'histoire'], ['ctl-chargement', 'chargement']]) {

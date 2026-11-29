@@ -50,41 +50,9 @@ export const RUBRIQUES = Object.freeze(['offres', 'equipement', 'personnage', 'c
 const RUBRIQUE_TEXTES = { offres: 'game.menu.boutique.rubrique.offres', equipement: 'game.menu.boutique.rubrique.equipement', personnage: 'game.menu.boutique.rubrique.personnage', cosmetique: 'game.menu.boutique.rubrique.cosmetique' };
 
 // Caisse mystère (maquette : 150 × 96, rayons au-dessus jusqu'à −10) ; décorative. Couleurs en jetons (css/menu.css), teinte : --e3-teinte.
-// Retour du propriétaire : un dessin par genre de caisse (modele de data/menu/caisses.json) : militaire (caisse à munitions en métal : nervures,
-// loquets, poignées), veterans (malle et plaques d'identité), tenues (valise à sangles et coins protégés) ; grand « ? » lumineux au milieu de la
-// face (remonté, puis réduit : retours du propriétaire), deux petits. Lot 8l : dessins bois et elite (et variantes recrues, legendes, mode, couture)
-// retirés, plus utilisés par aucune caisse depuis le lot 8k.
-const DESSINS = {
-  militaire: () => [
-    forme('path', { d: 'M12 54 h-6 v16 h6 M138 54 h6 v16 h-6' }, 'e3-poignee'),
-    forme('rect', { x: 12, y: 36, width: 126, height: 56, rx: 3 }, 'e3-metal'),
-    forme('path', { d: 'M28 40 V88 M122 40 V88' }, 'e3-metal-arete'),
-    forme('rect', { x: 12, y: 82, width: 126, height: 5 }, 'e3-bande'),
-    forme('path', { d: 'M58 26 V19 H92 V26' }, 'e3-poignee'),
-    forme('rect', { x: 8, y: 25, width: 134, height: 13, rx: 2 }, 'e3-metal-couvercle'),
-    forme('rect', { x: 20, y: 33, width: 11, height: 11, rx: 1 }, 'e3-loquet'),
-    forme('rect', { x: 119, y: 33, width: 11, height: 11, rx: 1 }, 'e3-loquet'),
-  ],
-  malle: () => [
-    forme('rect', { x: 12, y: 36, width: 126, height: 56, rx: 2 }, 'e3-malle'),
-    forme('path', { d: 'M12 50 H138 M12 82 H138' }, 'e3-malle-bande'),
-    forme('rect', { x: 8, y: 26, width: 134, height: 12, rx: 2 }, 'e3-malle-couvercle'),
-    forme('rect', { x: 10, y: 37, width: 130, height: 3 }, 'e3-bande'),
-    forme('path', { d: 'M121 30 Q127 44 120 54 M125 30 Q133 46 129 58' }, 'e3-chaine'),
-    forme('rect', { x: 114, y: 52, width: 11, height: 16, rx: 4, transform: 'rotate(-12 119 60)' }, 'e3-plaque'),
-    forme('rect', { x: 124, y: 56, width: 11, height: 16, rx: 4, transform: 'rotate(10 129 64)' }, 'e3-plaque'),
-  ],
-  valise: () => [
-    forme('path', { d: 'M58 34 V25 Q75 18 92 25 V34' }, 'e3-anse'),
-    forme('rect', { x: 12, y: 34, width: 126, height: 58, rx: 9 }, 'e3-valise'),
-    forme('rect', { x: 12, y: 62, width: 126, height: 4 }, 'e3-bande'),
-    forme('rect', { x: 38, y: 34, width: 9, height: 58 }, 'e3-sangle'),
-    forme('rect', { x: 103, y: 34, width: 9, height: 58 }, 'e3-sangle'),
-    forme('rect', { x: 36, y: 70, width: 13, height: 9, rx: 1 }, 'e3-boucle'),
-    forme('rect', { x: 101, y: 70, width: 13, height: 9, rx: 1 }, 'e3-boucle'),
-    forme('path', { d: 'M12 46 V43 Q12 34 21 34 H24 M138 46 V43 Q138 34 129 34 H126 M12 80 V83 Q12 92 21 92 H24 M138 80 V83 Q138 92 129 92 H126' }, 'e3-coin-valise'),
-  ],
-};
+// Un dessin par genre de caisse (modele de data/menu/caisses.json), grand « ? » lumineux au milieu de la face, deux petits. Lot 9l (décision 16 de
+// Docs/ref/fin-v09-audit.md) : les dessins d'avant 1942 (DESSINS : caisse à munitions en métal, malle, valise à sangles ; POINTS), atteints seulement
+// par l'option « actuelles », sont retirés : seuls les dessins de 1942 restent.
 // Lot 9i (choix du propriétaire, data/menu/caisses-epoque-choix.json) : caisses de 1942, sans texte : caisse de munitions américaine en bois (Équipement :
 // planches, tasseaux, poignées de corde), cantine de soldat à ferrures (Personnages), valise de cuir des années 40 (Cosmétiques : coins, sangles, boucles).
 // Même cadre, mêmes rayons, mêmes « ? » lumineux et mêmes animations que les dessins d'avant ; couleurs : classes e3-ep-* (jetons --menu-*).
@@ -128,21 +96,20 @@ const DESSINS_EPOQUE = {
   ],
 };
 // Places des « ? » par dessin : grand (y de la ligne de base), petits (x, x, y).
-const POINTS = { militaire: [70, 44, 106, 64], malle: [70, 36, 98, 64], valise: [72, 25, 125, 58] };
 const POINTS_EPOQUE = { militaire: [70, 44, 106, 64], malle: [70, 36, 112, 66], valise: [72, 25, 125, 58] };
 // Forme de chaque dessin (lot 8l : les seuls encore acceptés par js/core/caisses.js).
 const FORMES = { militaire: 'militaire', veterans: 'malle', tenues: 'valise' };
-// Lot 9i : epoque (choix du propriétaire) : dessins de 1942 (DESSINS_EPOQUE, mêmes formes de cadre) ; sinon les dessins d'avant.
+// Lot 9i : dessins de 1942 (DESSINS_EPOQUE, mêmes formes de cadre) ; lot 9l : seuls dessins (l'option epoque des appelants n'est plus lue).
 const NOMS_EPOQUE = Object.freeze({ militaire: 'munitions', malle: 'cantine', valise: 'valise' });
-export function caisseSvg(modele = 'militaire', { epoque = false } = {}) {
+export function caisseSvg(modele = 'militaire') {
   const m = FORMES[modele] ? modele : 'militaire';
   const f = FORMES[m];
-  const [y, x1, x2, y2] = (epoque ? POINTS_EPOQUE : POINTS)[f];
-  const svg = forme('svg', { viewBox: '0 -10 150 106', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'xMidYMax meet', 'data-modele': m, ...(epoque ? { 'data-epoque': NOMS_EPOQUE[f] } : {}) }, `e3-caisse e3-caisse-${m}`);
+  const [y, x1, x2, y2] = POINTS_EPOQUE[f];
+  const svg = forme('svg', { viewBox: '0 -10 150 106', 'aria-hidden': 'true', focusable: 'false', preserveAspectRatio: 'xMidYMax meet', 'data-modele': m, 'data-epoque': NOMS_EPOQUE[f] }, `e3-caisse e3-caisse-${m}`);
   svg.append(
     groupe('e3-rayons', forme('path', { d: 'M40 30 L20 -6 L55 -6 Z M75 30 L66 -10 L84 -10 Z M110 30 L95 -6 L130 -6 Z' })),
     groupe('e3-tremble', groupe('e3-flotte',
-      ...(epoque ? DESSINS_EPOQUE[NOMS_EPOQUE[f]] : DESSINS[f])(),
+      ...DESSINS_EPOQUE[NOMS_EPOQUE[f]](),
       // Grand « ? » lumineux : un halo de la teinte (trait large et transparent, sans filtre) sous le « ? » clair ; il pulse (e3-lueur).
       groupe('e3-lueur', point(75, y, 'e3-q e3-q-halo', '?'), point(75, y, 'e3-q', '?')),
       point(x1, y2, 'e3-q e3-q-petit', '?'),
@@ -195,8 +162,8 @@ let chargement = null;
 export const precharger = () => (chargement ??= Promise.all([chargerEquipement(), json('data/menu/caisses.json'), json('data/menu/cosmetiques.json'), json('data/menu/caisses-epoque-choix.json')])); // lot 9i : choix d'époque
 
 export async function ecranBoutique({ t, bandeau, root, rootDialogue, surVue = () => {}, maintenant = () => new Date() }) {
-  const [eq, donnees, cosm, choixEpoque] = await precharger();
-  const caissesEpoque = choixEpoque?.caisses !== 'actuelles'; // lot 9i : caisses de 1942 (choix du propriétaire ; fichier illisible : époque)
+  // Lot 9l : le choix d'époque (quatrième donnée, toujours demandé : mêmes fichiers qu'avant) n'est plus lu : caisses de 1942 seulement.
+  const [eq, donnees, cosm] = await precharger();
   const cat = { ...eq.cat, cosmetiques: lireCosmetiques(cosm, eq.cat.raretes) };
   const { caisses } = lireCaisses(donnees, cat);
   const { regles } = lireOffres(donnees, cat);
@@ -380,7 +347,7 @@ export async function ecranBoutique({ t, bandeau, root, rootDialogue, surVue = (
     lien.append(pc, Object.assign(el('span', ['e3-lien-nom']), { textContent: t('game.menu.boutique.chances') }));
     lien.addEventListener('click', () => ouvrirChances(c, lien));
     const raison = el('span', ['sr-only'], { id: `menu-caisse-${c.id}-raison` });
-    li.append(el('span', ['e3-carte-bande'], { 'aria-hidden': 'true' }), caisseSvg(c.modele, { epoque: caissesEpoque }), nom, contenuCaisse(c), actions, lien, raison);
+    li.append(el('span', ['e3-carte-bande'], { 'aria-hidden': 'true' }), caisseSvg(c.modele), nom, contenuCaisse(c), actions, lien, raison);
     boutons.set(c.id, { un, dix, chances: lien, raison, caisse: c });
     return li;
   }

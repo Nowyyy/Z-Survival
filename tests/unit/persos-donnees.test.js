@@ -18,7 +18,8 @@ const git = (cmd) => {
 };
 const regions = texturesJson.textures.find((t) => t.id === 'atlas-persos').params.regions.map((r) => r.id);
 const ORDER = ['joueur', 'marcheur', 'petit', 'voute', 'grand'];
-const NEW_CORE = ['character-parts', 'pose-v2', 'persos-variants', 'texgen-persos', 'blood', 'arena', 'crowd'].map((n) => `js/core/${n}.js`);
+// Lot 9l : arena et crowd (mini-arène du lot 3j, plus importée depuis le lot 9g) retirés du dépôt (décision 12 de Docs/ref/fin-v09-audit.md).
+const NEW_CORE = ['character-parts', 'pose-v2', 'persos-variants', 'texgen-persos', 'blood'].map((n) => `js/core/${n}.js`);
 
 describe('characters-v2.json', () => {
   it('version, texte provisoire, cinq emplacements dans l\'ordre joueur, marcheur, petit, voûté, grand', () => {

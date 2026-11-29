@@ -4,11 +4,8 @@
 import { caisseSvg } from '../menu/boutique.js';
 
 
-export const FORMES_MENU = Object.freeze({ militaire: 'munitions', veterans: 'cantine', tenues: 'valise' });
-
 // Caisse d'époque : le dessin intégré au menu après le « GO 9i » (js/menu/boutique.js, caisseSvg avec epoque).
-export const caisseSvgEpoque = (modele = 'militaire') => caisseSvg(modele, { epoque: true });
-export { caisseSvg };
+export const caisseSvgEpoque = (modele = 'militaire') => caisseSvg(modele);
 
 // Scènes du menu : intégrées après le « GO 9i » (choix du propriétaire : onglet Histoire « B », chargement « C ») dans js/menu/jouer.js et
 // js/menu/chargement.js ; l'atelier les montre telles que le menu les dessine.
