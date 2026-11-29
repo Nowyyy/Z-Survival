@@ -181,9 +181,9 @@ Rayon du grand aligné sur son dessin (×1,11) ; recharge cartouche par cartouch
 | Vie du marcheur aux manches 1 / 10 / 11 / 20 / 21 / 31 / 40 | 50 / 275 / 303 / 713 / 785 / 1 500 / 1 500 | 50 / 95 / 100 / 145 / 151 / 223 / 318 |
 | Coups, nombres, vitesses, apparitions | — | inchangés |
 | Colt M1911 | 25 | **50** |
-| Winchester M1897 | 55 × 8 · prix 900 | 55 × 8 · **750 Z, rachat 260 Z** |
-| Kar98k | 320 · prix 900 | 320 · **2 400 Z, rachat 840 Z** |
-| Thompson M1928 | 90 · prix 2 500 | **150** · **5 000 Z, rachat 1 750 Z** |
+| Winchester M1897 | 55 × 8 · prix 900 | 55 × 8 · **750 Z, rachat 260 Z** (1 350 et 470 depuis les retours 2) |
+| Kar98k | 320 · prix 900 | 320 · **2 400 Z, rachat 840 Z** (4 050 et 1 420 depuis les retours 2) |
+| Thompson M1928 | 90 · prix 2 500 | **150** · **5 000 Z, rachat 1 750 Z** (7 750 et 2 710 depuis les retours 2) |
 - Pompe et Kar98k : plus de dégâts n'apporte rien, leur cadence les limite (0,74 et 0,6 tir par seconde ; un zombie arrive toutes les 1,3 s dès la 14 et toutes les 0,9 s dès la 21).
 - Prix : environ la moitié des Zollars en poche à l'ouverture si tout est tué (1 460 à la 11 ; 4 880 à la 21 ; 10 430 à la 31, achats précédents compris) ; rachat 35 %.
 ### Joueur automatique (graines 1 à 6 ; répare les fenêtres de la salle de départ, posté près de la porte 1 dès son ouverture)
@@ -199,7 +199,7 @@ Rayon du grand aligné sur son dessin (×1,11) ; recharge cartouche par cartouch
 - Cibles du prompt non tenues : aisance 0,75–0,85 (sans signification ici : 0,8 laisse mourir dans la manche), courbe 18–22 / 26–30 / 33–37, objets à +4–8 manches à chaque étape, Kar98k au-dessus du Colt.
 ### Caisses, achat (inchangé depuis la première proposition)
 - **Places** (deux par pièce, A recommandée) : aile A mur est (1455, 1240), B mur sud (1240, 2445) — toutes deux remplacent un objet du décor des murs (tous les murs libres de l'aile en portent) ; étage de gauche A mur est (1455, 1526), B mur ouest (1085, 1541) ; étage de droite A mur nord face sud (1665, 1965, remplace la carte murale), B mur est (2230, 2335).
-- **Touche B** (F = plein écran ; **E depuis les retours 1**, voir plus bas) ; message à deux cases « Acheter Winchester M1897 — 750 Z », « Munitions — 260 Z », grisé « … · Il manque 300 Z » ; bouton tactile « Acheter / 750 Z » ; son `arme-achat`.
+- **Touche B** (F = plein écran ; **E depuis les retours 1**, voir plus bas) ; message à deux cases « Acheter Winchester M1897 — 750 Z », « Munitions — 260 Z » (prix des retours 2 : 1 350 et 470), grisé « … · Il manque 300 Z » ; bouton tactile « Acheter / 750 Z » ; son `arme-achat`.
 - Défaut des chemins relevé (existant) : un joueur resté dans une autre pièce, avec deux fenêtres ouvertes, fait boucler des zombies entre deux fenêtres.
 
 ## Résultats — partie C (caisses d'armes sur la carte, après « GO 9k » : « go comme ça, on testera »)
@@ -210,7 +210,7 @@ Rayon du grand aligné sur son dessin (×1,11) ; recharge cartouche par cartouch
 - `carte-jeu.spec` (palier complet), budget de la vue de F1 : échouait déjà sur `origin/dev` (21 465 triangles pour 20 051 permis) ; la caisse de l'aile ajoute 3 appels (borne adaptée) et 552 triangles.
 
 ## Résultats — partie D (équilibrage appliqué)
-- **Valeurs** (`armes-partie.json`) : Colt 25 → 50 ; Thompson 90 → 150 ; prix 750 / 2 400 / 5 000 Z, `rachat` 260 / 840 / 1 750 Z ; chargeurs, réserves, cadences, rechargements inchangés. **Zombies** (`waves.json` → `hp`) : +10 % par manche jusqu'à la 20, puis ×1,04 ; coups, nombres, vitesses inchangés. Anciennes valeurs : `data/game/equilibrage-avant-9k.json`.
+- **Valeurs** (`armes-partie.json`) : Colt 25 → 50 ; Thompson 90 → 150 ; prix 750 / 2 400 / 5 000 Z, `rachat` 260 / 840 / 1 750 Z (retours 2 : 1 350 / 4 050 / 7 750 et 470 / 1 420 / 2 710) ; chargeurs, réserves, cadences, rechargements inchangés. **Zombies** (`waves.json` → `hp`) : +10 % par manche jusqu'à la 20, puis ×1,04 ; coups, nombres, vitesses inchangés. Anciennes valeurs : `data/game/equilibrage-avant-9k.json`.
 - **Joueur automatique** (graines 1 à 6, répare la salle de départ, achète à la caisse dans le jeu : `__zs.acheter`) : Colt seul 7–10 (médiane 10) sans équipement, 10–12 avec l'équipement de référence ; en achetant, équipé : deux graines achètent le pompe et tiennent jusqu'à 15 et 18 ; Thompson donnée à la 31 : 31 sans équipement, 33–37 (35) équipé. Le joueur sans équipement n'atteint jamais la 11.
 - **Gains** : à manche égale, identiques (nombres de zombies, primes et règles inchangés) ; par partie (Colt seul, médianes) : 1 299 Zollars, 190 médailles, 50 diamants (aujourd'hui, mort en 5 : 335 Zollars, 80 médailles, 0 diamant).
 - **Trace** : premier écart au pas 1 dans les six scénarios, cause : la vie des zombies (`waves.hpMul`, scénarios 1 à 4 et 6) et les dégâts du Colt (scénario 5) ; `?test=1&equilibrage=avant` : identique à chaque pas à la référence du lot 9j.
@@ -223,4 +223,11 @@ Rayon du grand aligné sur son dessin (×1,11) ; recharge cartouche par cartouch
 - **Contour** : la craie des caisses de la carte prend le jaune `--game-stairs-mark` (celui des zones d'escalier utilisables) ; un maillage par caisse (géométrie du kit partagée), dessiné seulement si la caisse est active et à l'étage du joueur (`creerCaissesArmes(...).actives(ids)`) ; les caisses fermées n'ont plus de contour.
 - **Panneau** : au-dessus de chaque caisse active à l'écran (hauteur 40), nom de l'arme puis prix (jaune des Zollars si l'achat est possible, grisé sinon) ou « Munitions — N Z » si l'arme est portée ; masqué pour la caisse proche (le message à deux cases le remplace) et après la mort ; HTML décoratif (`aria-hidden`), placé à chaque image comme les étiquettes des fenêtres (`.achat-panneau`, `achat-ui.js` → `panneaux()`) ; `getState().caisses.panneaux` et `dessin.craies`.
 - Rendu : aucun appel de plus avec une seule caisse active (craie : 1 appel comme avant) ; +1 à l'étage quand le Kar98k et la Thompson sont actifs tous les deux.
+
+## Retours 2 du lot 9k : prix des armes (29/11/2026)
+- Propriétaire : « il faut que le joueur ait à peine assez d'argent pour acheter quand il arrive dans la pièce à la vague 11, 21, 31 ; peut-être faut-il rééquilibrer les niveaux d'argent ».
+- Zollars en poche à l'ouverture si tout est tué (10 par zombie ; les planches ajoutent 1 chacune) : 1 460 à la 11 ; 4 280 à la 21 (pompe achetée) ; 8 180 à la 31 (Kar98k acheté) ; gains des manches 11 à 20 : 4 170, 21 à 30 : 7 950.
+- **Prix = 95 % de la poche, arrondis à 50 en dessous** : Winchester 1 350 (750), Kar98k 4 050 (2 400), Thompson 7 750 (5 000) ; reste 110, 230 et 430 Z, plus les planches. Rachat 35 % : 470, 1 420, 2 710.
+- Gains inchangés (règle durable : 10 par zombie, 1 par planche) : seuls les rapports prix / poche comptent ; changer les gains reviendrait au même.
+- Conséquence : un joueur qui rachète des munitions n'a plus assez pour l'arme suivante à l'ouverture ; il lui faut quelques manches de plus (une manche rapporte environ 260 Z à la 11, 570 à la 21, 980 à la 31).
 

@@ -22,10 +22,11 @@ describe('prix et rachat', () => {
   const poche11 = tues(1, 10);
   const poche21 = poche11 - A.winchester1897.prix + tues(11, 20);
   const poche31 = poche21 - A.kar98k.prix + tues(21, 30);
-  it('chaque prix vaut 40 à 60 % des Zollars en poche à l\'ouverture de sa pièce ; prix croissants', () => {
+  // Retours 2 du lot 9k (propriétaire : « à peine assez d'argent pour acheter quand il arrive dans la pièce à la vague 11, 21, 31 ») ; avant : 40 à 60 %.
+  it('chaque prix vaut 90 à 100 % des Zollars en poche à l\'ouverture de sa pièce (à peine assez, sans rachat) ; prix croissants', () => {
     for (const [id, poche] of [['winchester1897', poche11], ['kar98k', poche21], ['thompson', poche31]]) {
-      expect(A[id].prix / poche, id).toBeGreaterThanOrEqual(0.4);
-      expect(A[id].prix / poche, id).toBeLessThanOrEqual(0.6);
+      expect(A[id].prix / poche, id).toBeGreaterThanOrEqual(0.9);
+      expect(A[id].prix, id).toBeLessThanOrEqual(poche);
     }
     expect(A.winchester1897.prix).toBeLessThan(A.kar98k.prix);
     expect(A.kar98k.prix).toBeLessThan(A.thompson.prix);
