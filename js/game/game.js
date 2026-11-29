@@ -767,9 +767,12 @@ export function createGame(ctx) {
       sim.stairWatch = watch.watch;
       if (watch.trigger) {
         const def = stairsWorld.find((q) => q.id === watch.trigger.stair);
-        if (reduced || !def?.walk) beginFloorChange(watch.trigger.stair);
-        else if (wantsStairs(dir, entryDirection(def.walk.path, pf()))) startPhysical(watch.trigger.stair);
-        else sim.stairWatch = { cooldown: watch.watch.cooldown, lock: null }; // passe à côté : l'escalier n'est pris qu'en marchant vers lui
+        // Lot 9l, retours 2 (bug signalé par le propriétaire : « téléporté en haut sans passer par l'escalier ») : en mouvement réduit aussi,
+        // l'escalier n'est pris qu'en marchant vers lui (avant : toucher la zone par le côté suffisait à changer d'étage) ; échange immédiat inchangé.
+        const versLui = !def?.walk || wantsStairs(dir, entryDirection(def.walk.path, pf()));
+        if (!versLui) sim.stairWatch = { cooldown: watch.watch.cooldown, lock: null }; // passe à côté : l'escalier n'est pris qu'en marchant vers lui
+        else if (reduced || !def?.walk) beginFloorChange(watch.trigger.stair);
+        else startPhysical(watch.trigger.stair);
       }
     } else if (sim.sw !== null) sim.stairWatch = { cooldown: 0, lock: sim.sw.stair };
     else sim.stairWatch = stepStairWatch(sim.stairWatch, dt, { x: NaN, y: NaN }, []).watch;

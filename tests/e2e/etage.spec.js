@@ -305,6 +305,48 @@ test.describe('escalier physique', () => {
     await context.close();
   });
 
+  // Lot 9l, retours 2 (bug signalé par le propriétaire, capture à la manche 31 : « téléporté en haut sans passer par l'escalier ») : en mouvement
+  // réduit, longer le pied de l'escalier courbe vers l'ouest traversait sa zone de déclenchement et changeait d'étage ; l'escalier n'est désormais
+  // pris qu'en marchant vers lui (comme sans mouvement réduit), toujours par un échange immédiat.
+  test('prefers-reduced-motion : longer le pied de l\'escalier ne change pas d\'étage ; marcher vers lui, si (échange immédiat)', async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce', viewport: SIZE });
+    const page = await context.newPage();
+    await open(page, '&wave=31&nospawn=1');
+    const t = STAIR('escalier-depart').floors.rdc.trigger;
+    const entree = entryDirection(STAIR('escalier-depart').walk.path, 'rdc');
+    expect(entree.y).toBeLessThan(-0.9); // entrée vers le nord : la marche plein ouest est perpendiculaire
+    const r = await page.evaluate(([zone]) => {
+      const zs = window.__zs;
+      const marcher = (x, y, mx, my, n) => {
+        zs.setFloor(0);
+        zs.step(1);
+        zs.setPlayer(x, y);
+        zs.step(0.05);
+        const vus = [];
+        for (let i = 0; i < n; i += 1) {
+          zs.setInput({ move: { x: mx, y: my }, aim: { angle: Math.PI } });
+          zs.step(0.05);
+          const g = zs.getState();
+          vus.push({ x: g.player.x, y: g.player.y, etage: g.floor.current, walk: g.floor.walk });
+        }
+        zs.setInput({});
+        return vus;
+      };
+      const y = zone.y + zone.h / 2;
+      const ouest = marcher(zone.x + zone.w + 70, y, -1, 0, 40);
+      const nord = marcher(zone.x + zone.w / 2, zone.y + zone.h + 40, 0, -1, 20);
+      return { ouest, nord };
+    }, [t]);
+    // Plein ouest : le joueur traverse toute la zone et reste au rez-de-chaussée (avant : étage dès son entrée dans la zone).
+    expect(r.ouest.some((q) => q.x > t.x && q.x < t.x + t.w && q.y > t.y && q.y < t.y + t.h)).toBe(true);
+    expect(r.ouest.at(-1).x).toBeLessThan(t.x);
+    expect(r.ouest.every((q) => q.etage === 'rdc' && q.walk === null)).toBe(true);
+    // Face à l'escalier : échange immédiat, sans marche dans l'escalier.
+    expect(r.nord.at(-1).etage).toBe('etage');
+    expect(r.nord.every((q) => q.walk === null)).toBe(true);
+    await context.close();
+  });
+
   test('pause : la montée est figée', async ({ page }) => {
     await open(page, '&wave=21&nospawn=1', SIZE, { freeze: false });
     await page.evaluate(() => { window.__zs.useStair('escalier-aile'); window.__zs.step(0.3); });
