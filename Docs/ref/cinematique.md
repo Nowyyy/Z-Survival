@@ -453,3 +453,25 @@ Toutes ces valeurs sont loin des plafonds (400 appels et 60 000 triangles). Les 
 - Au plan 5, l'épave du jeu est déjà sur la carte : le cadrage regarde l'avion arriver et laisse l'épave hors champ, puis le noir couvre l'impact.
 - Fin : version « premier lancement » seulement (la caméra monte jusqu'à la vue du jeu). VHS, « REC », manche 1 et retour au menu : lot 14d.
 - Ces points sont listés plan par plan dans la page.
+
+## 10. Retours 1 du propriétaire (après la fusion dans `dev`)
+| Retour | Suite |
+|---|---|
+| Visages absents (comme les avatars du menu, `js/menu/avatar.js`) | **Lot 14b** : modèles nouveaux. |
+| Plus d'animations (bras, corps) | **Lot 14b** : animations nouvelles, interdites en 14a. |
+| Personnages qui dépassent de l'avion | Fait : racine plus basse (tête à 1,8 m, seules la tête et le haut des épaules dépassent du rebord), verrière moins transparente (0,45). Vraie pose assise : lot 14b. |
+| On voit l'avion de la carte au crash ; celui de la cinématique rentre dedans | Fait : piste `epave` de la timeline (plan 5 : cachée jusqu'à l'impact, à 1,55 s, dans le noir). |
+| Le pilote « vole » pour sortir de l'avion | Fait : il sort par le côté de l'épave (côté de l'aile arrachée, au sud), au sol, à terre, cadré serré. |
+| Le camarade traverse l'avion | Fait : il sort par le même côté, au sol, se relève (`relevage`), avance puis saute sur le pilote. |
+| Il manque l'animation du saut par la fenêtre | Fait : ellipse au montage (coupe de l'élan dehors à la réception dedans). Animation pour enjamber : lot 14b. |
+| Construction des fenêtres trop longue | Fait : plan 11 de 9 à 5,5 s ; seules les deux dernières planches sont montrées, puis les mains. **Durée totale : 76,5 s** (au lieu de 80 s ; P8 révisé par ce retour). |
+| « Trop simpliste, manque de construction » | En partie : montage (coupes, cadrages serrés, ellipses). Le fond (gestes, visages, poses) relève du lot 14b. |
+
+**Épave cachée avant l'impact.**
+- L'épave du jeu est fusionnée avec tout le décor de 1942 (maillage `decor-epoque`) et avec le sol (cratère, traînée). On ne peut donc pas la masquer seule.
+- `carte.js` recalcule ses triangles exacts avec les fonctions pures qui les ont produits : `objetsDeSection` et `specCratere` de `decor-epoque.js`, `craterTriangles` et `trailTriangles` de `epaves.js`. Ils sont reconnus par leur centre, au demi-unité près.
+- Chaque maillage qui en contient reçoit une copie sans eux, échangée selon la piste `epave`. Mesure : 2 maillages, 576 triangles retirés (avion 260, cratère 196, traînée 120). La fumée `feu-fumee-avion` est cachée en même temps.
+- Mêmes matières, donc aucun appel de dessin en plus. Rien n'est modifié dans le jeu.
+- L'état est exposé par `__zsCine.getState().epave` et vérifié par le test e2e.
+
+**Site construit.** Correctif fusionné dans `dev` par Nowyyy/Z-Survival#202. La validation du catalogue comparait le fichier à la forme `${c.id}.json`, que l'empreinte `?v=` réécrivait. La comparaison passe maintenant par une expression régulière, et un test passe `js/core/cinematique/` dans la réécriture du build.

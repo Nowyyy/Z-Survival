@@ -19,7 +19,7 @@ const DISQUE = Object.freeze({ cotes: 16, rayon: 1.7, avance: 0.06 });
 // pose assise en 14a) : sa racine est enfoncée pour que sa tête soit sous la verrière (voir RACINE_ASSIS).
 const SIEGES = Object.freeze({ pilote: 0.25, arriere: -1.05 });
 const ASSISE = 0.85;
-const RACINE_ASSIS = -0.65; // m sous l'assise : racine d'un personnage debout (tête à 1,95 m, sous le haut de la verrière : 2,0 m), visage au-dessus du rebord
+const RACINE_ASSIS = -0.8; // m sous l'assise : racine d'un personnage debout (tête à 1,8 m, sous le haut de la verrière : 2,0 m) ; seules la tête et le haut des épaules dépassent du rebord (retours du propriétaire)
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

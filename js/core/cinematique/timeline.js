@@ -201,7 +201,7 @@ export function validerTimeline(json) {
     const provisoire = Array.isArray(p.provisoire) ? p.provisoire : [];
     if (!provisoire.every((k) => typeof k === 'string' && CLE_I18N.test(k))) erreurs.push(`${ou}.provisoire : clés i18n`);
     const brume = estObjet(p.brume) && fini(p.brume.pres) && fini(p.brume.loin) ? { pres: p.brume.pres, loin: p.brume.loin, nappes: p.brume.nappes !== false } : brumeDefaut;
-    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), fenetre, provisoire: [...provisoire], brume, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
+    const plan = { index: i, id: p.id, nom: p.nom, duree: d, debut, decor: p.decor, cameras, acteurs, sons, noir: courbe(p.noir, 'noir'), feu: courbe(p.feu, 'feu'), epave: courbe(p.epave, 'epave'), fenetre, provisoire: [...provisoire], brume, grain: fini(p.grain) ? borne(p.grain, 0, 1) : fini(json.grain) ? borne(json.grain, 0, 1) : 0, defilement: fini(p.defilement) ? p.defilement : 0 };
     debut += d;
     return plan;
   }).filter(Boolean);
@@ -353,6 +353,8 @@ export function etatA(tl, t, { reduit = false, maxFigurants = null } = {}) {
     noir: borne(courbeA(plan.noir, tl0, 0), 0, 1),
     grain: plan.grain,
     feu: borne(courbeA(plan.feu, tl0, 0), 0, 1),
+    // Épave du jeu (carte) affichée : cachée avant l'impact du plan 5 (l'avion de la cinématique arrive à sa place) ; montrée par défaut.
+    epave: courbeA(plan.epave, tl0, 1) >= 0.5,
     fenetre: { id: tl.fenetreDefaut.id, planches: borne(fen.k0.planches, 0, 4), reparation: borne(lerp(rep0, rep1, fen.mode === 'coupe' ? 0 : fen.u), 0, 1) },
   };
 }

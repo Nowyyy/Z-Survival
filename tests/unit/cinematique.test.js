@@ -65,11 +65,11 @@ describe('catalogue des cinématiques (data/cinematique/index.json)', () => {
 });
 
 describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
-  it('valide ; les 12 plans du découpage dans l\'ordre, durées en données (80 s), débuts cumulés', () => {
+  it('valide ; les 12 plans du découpage dans l\'ordre, durées en données (76,5 s depuis les retours 1 : planches raccourcies), débuts cumulés', () => {
     expect(lu.ok, lu.erreurs.join(' ; ')).toBe(true);
     expect(tl.plans.map((p) => p.id)).toEqual(['p01-ciel', 'p02-cockpit', 'p03-camarade', 'p04-lutte', 'p05-crash', 'p06-sortie', 'p07-camarade-zombie', 'p08-colt', 'p09-silhouettes', 'p10-fenetre', 'p11-planches', 'p12-fin']);
-    expect(tl.plans.map((p) => p.duree)).toEqual([6, 6, 5, 7, 4, 7, 7, 6, 7, 6, 9, 10]);
-    expect(dureeTotale(tl)).toBe(80);
+    expect(tl.plans.map((p) => p.duree)).toEqual([6, 6, 5, 7, 4, 7, 7, 6, 7, 6, 5.5, 10]);
+    expect(dureeTotale(tl)).toBe(76.5);
     let debut = 0;
     for (const p of tl.plans) {
       expect(p.debut, p.id).toBe(debut);
@@ -98,16 +98,17 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     expect(choix['personnage-2']).not.toBe('epoque-C'); // pas le personnage 2
   });
 
-  it('fenêtre F4 (P5) : ouverte au plan 10, quatre planches posées une à une au plan 11, fenêtre à planches au plan 12', () => {
+  it('fenêtre F4 (P5) : ouverte au plan 10 ; au plan 11 (retours 1), seules les deux dernières planches sont posées ; fenêtre à planches au plan 12', () => {
     const fenetres = lire('data/game/maps/rez-de-chaussee/world.json').windows.map((w) => w.id);
     expect(fenetres).toContain(tl.fenetreDefaut.id);
     expect(tl.fenetreDefaut.id).toBe('F4');
     const p10 = tl.plans[9];
     const p11 = tl.plans[10];
     expect(etatA(tl, p10.debut + 3).fenetre.planches).toBe(0);
-    const planches = [0, 2, 4, 6, 8.9].map((x) => etatA(tl, p11.debut + x).fenetre.planches);
-    expect(planches).toEqual([0, 1, 2, 3, 4]);
-    expect(etatA(tl, 79).fenetre.planches).toBe(4);
+    const planches = [0, 2, 4, 5.4].map((x) => etatA(tl, p11.debut + x).fenetre.planches);
+    expect(planches).toEqual([2, 3, 4, 4]);
+    expect(etatA(tl, p11.debut + 1).fenetre.reparation).toBeGreaterThan(0.4);
+    expect(etatA(tl, 76).fenetre.planches).toBe(4);
   });
 
   it('feu de l\'épave (P4) : flammes pendant les plans 5 (après l\'impact) à 9, éteintes à la fin du plan 12 (fumée seule du jeu)', () => {
@@ -115,6 +116,21 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     expect(etatA(tl, tl.plans[4].debut + 3).feu).toBe(1);
     expect(etatA(tl, tl.plans[4].debut + 0.5).feu).toBe(0);
     expect(etatA(tl, 80).feu).toBe(0);
+  });
+
+  it('épave du jeu (retours 1) : cachée au plan 5 jusqu\'à l\'impact (l\'avion de la cinématique arrive à sa place), montrée partout ailleurs', () => {
+    const p5 = tl.plans[4];
+    expect(etatA(tl, p5.debut + 0.5).epave).toBe(false);
+    expect(etatA(tl, p5.debut + 1.4).epave).toBe(false);
+    expect(etatA(tl, p5.debut + 2).epave).toBe(true);
+    for (const p of tl.plans.filter((q) => q.id !== 'p05-crash')) expect(etatA(tl, p.debut + p.duree / 2).epave, p.id).toBe(true);
+  });
+
+  it('sorties de l\'épave (retours 1) : pilote et camarade restent au sol (aucun vol) aux plans 6 et 7', () => {
+    for (const i of [5, 6]) {
+      const p = tl.plans[i];
+      for (let x = 0; x <= p.duree; x += 0.1) for (const a of etatA(tl, p.debut + x).acteurs) if (a.modele === 'perso') expect(a.position[2], `${p.id} ${a.id} ${x}`).toBe(0);
+    }
   });
 
   it('figurants (P12) : au plus 8 silhouettes en Élevé, 10 en Moyen et Faible au plan 9', () => {
@@ -157,14 +173,15 @@ describe('évaluation pure t → état', () => {
     expect(planIndexA(tl, -5)).toBe(0);
     expect(planIndexA(tl, 6)).toBe(1);
     expect(planIndexA(tl, 80)).toBe(11);
+    expect(planIndexA(tl, 76.5)).toBe(11);
     expect(planIndexA(tl, Number.NaN)).toBe(0);
     expect(planSuivant(tl, 0)).toBe(6);
-    expect(planSuivant(tl, 75)).toBe(80);
+    expect(planSuivant(tl, 75)).toBe(76.5);
     expect(planPrecedent(tl, 14)).toBe(12);
     expect(planPrecedent(tl, 12.2)).toBe(6);
     expect(planPrecedent(tl, 0.1)).toBe(0);
     expect(debutPlan(tl, 4)).toBe(24);
-    expect(debutPlan(tl, 99)).toBe(70);
+    expect(debutPlan(tl, 99)).toBe(66.5);
   });
 
   it('acteurs : seuls ceux du plan ; personnages attachés à l\'avion au plateau de vol ; Colt ramassé au plan 8 (le pilote armé le remplace)', () => {
