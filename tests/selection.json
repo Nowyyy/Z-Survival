@@ -878,7 +878,7 @@
         "js/menu/progression-etat.js",
         "js/menu/debogage.js", "js/menu/personnage.js", "js/menu/inventaire.js", "js/menu/fusion.js", "js/menu/personnages.js", "js/menu/boutique.js", "js/menu/chances.js", "js/menu/resultat.js", "js/menu/roue.js", "js/menu/intro.js", "js/menu/credits.js", "js/menu/credits-donnees.js", "js/menu/compte.js", "js/menu/profil-etat.js", "js/menu/avatar.js", "js/menu/ouverture/**", "js/menu/sons/**", "js/core/sons-menu.js", "js/core/musique-menu.js", "scripts/menu/**", "js/core/menu-etat.js", "js/core/equipement.js", "js/core/caisses.js", "js/core/ouverture.js", "css/menu.css", "css/ouvertures.css", "data/menu/**", "assets/studio/**", "scripts/studio/**"],
       "dependances": ["armes", "economie", "graphismes", "interface", "noyau", "personnages", "publication", "rendu", "sons", "textes"],
-      "vitest": ["tests/unit/cache-adresses.test.js", "tests/unit/menu-etat.test.js", "tests/unit/infini-9a.test.js", "tests/unit/menu-mondes.test.js", "tests/unit/equipement.test.js", "tests/unit/caisses.test.js", "tests/unit/caisses-pitie.test.js",
+      "vitest": ["tests/unit/cache-adresses.test.js", "tests/unit/nouvelle-version.test.js", "tests/unit/menu-etat.test.js", "tests/unit/infini-9a.test.js", "tests/unit/menu-mondes.test.js", "tests/unit/equipement.test.js", "tests/unit/caisses.test.js", "tests/unit/caisses-pitie.test.js",
         "tests/unit/menu-garde.test.js", "tests/unit/profil-garde.test.js", "tests/unit/ouverture.test.js", "tests/unit/studio.test.js", "tests/unit/sons-menu.test.js", "tests/unit/musique-menu.test.js", "tests/unit/sons-volumes.test.js"],
       "e2e": ["tests/e2e/menu.spec.js", "tests/e2e/menu-onglets.spec.js", "tests/e2e/options-menu.spec.js", "tests/e2e/personnage.spec.js", "tests/e2e/boutique.spec.js", "tests/e2e/caisses-pitie.spec.js", "tests/e2e/ouverture.spec.js", "tests/e2e/studio.spec.js", "tests/e2e/sons-menu-musique.spec.js", "tests/e2e/sons-menu.spec.js", "tests/e2e/sons-volumes.spec.js"],
       "complet": []
@@ -897,6 +897,7 @@
         "tests/unit/liberation.test.js",
         "tests/unit/lot1-regles.test.js",
         "tests/unit/lots.test.js",
+        "tests/unit/nouvelle-version.test.js",
         "tests/unit/persos-integres-finitions.test.js",
         "tests/unit/persos-jeu.test.js",
         "tests/unit/persos-sang.test.js",
