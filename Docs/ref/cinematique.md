@@ -467,7 +467,9 @@ Toutes ces valeurs sont loin des plafonds (400 appels et 60 000 triangles). Les 
 | Construction des fenêtres trop longue | Fait : plan 11 de 9 à 5,5 s ; seules les deux dernières planches sont montrées, puis les mains. **Durée totale : 76,5 s** (au lieu de 80 s ; P8 révisé par ce retour). |
 | « Trop simpliste, manque de construction » | En partie : montage (coupes, cadrages serrés, ellipses). Le fond (gestes, visages, poses) relève du lot 14b. |
 
-**Épave cachée avant l'impact.**
+**Retours 2 (29/11).** Planches : au plan 11, la fenêtre repart de zéro et chaque geste de réparation pose **deux planches** (0 → 2 → 4). C'est propre à la cinématique ; dans le jeu, une réparation pose toujours une planche.
+
+**Épave cachée avant l'impact (retours 1).**
 - L'épave du jeu est fusionnée avec tout le décor de 1942 (maillage `decor-epoque`) et avec le sol (cratère, traînée). On ne peut donc pas la masquer seule.
 - `carte.js` recalcule ses triangles exacts avec les fonctions pures qui les ont produits : `objetsDeSection` et `specCratere` de `decor-epoque.js`, `craterTriangles` et `trailTriangles` de `epaves.js`. Ils sont reconnus par leur centre, au demi-unité près.
 - Chaque maillage qui en contient reçoit une copie sans eux, échangée selon la piste `epave`. Mesure : 2 maillages, 576 triangles retirés (avion 260, cratère 196, traînée 120). La fumée `feu-fumee-avion` est cachée en même temps.
@@ -475,3 +477,13 @@ Toutes ces valeurs sont loin des plafonds (400 appels et 60 000 triangles). Les 
 - L'état est exposé par `__zsCine.getState().epave` et vérifié par le test e2e.
 
 **Site construit.** Correctif fusionné dans `dev` par Nowyyy/Z-Survival#202. La validation du catalogue comparait le fichier à la forme `${c.id}.json`, que l'empreinte `?v=` réécrivait. La comparaison passe maintenant par une expression régulière, et un test passe `js/core/cinematique/` dans la réécriture du build.
+
+## 11. Mesure sur les téléphones du propriétaire et décision (partie C)
+| Préréglage | Images par seconde (panneau de mesure, lecture) |
+|---|---|
+| Moyen | 60 stables, du début à la fin |
+| Élevé | 60, puis environ 35 pendant la montée finale de la caméra (plan 12 : vue large de la carte, ombres 1 024, lumières dynamiques des lampes) |
+
+**Décision : la cinématique se joue en temps réel dans le jeu.** Le seuil proposé (30 i/s stables au préréglage Moyen) est dépassé partout. La version vidéo n'est pas nécessaire en jeu ; le mode capture du lot 14e reste prévu pour le teaser YouTube.
+
+À suivre au lot 14d : en Élevé, la vue large du plan 12 descend à environ 35 i/s. Elle reste au-dessus du seuil ; si besoin, alléger ce seul plan (lumières des lampes ou ombres pendant la montée).

@@ -1034,5 +1034,5 @@
   "dev.cinematique.provisoire.fin": "Fin selon le contexte (VHS, « REC », manche 1, retour au menu) : lot 14d (provisoire)",
   "dev.cinematique.bloc.bandage": "Bandage (provisoire)",
   "game.cinematique.niveau-1": "Niveau 1 : le crash",
-  "dev.cinematique.provisoire.barricader": "Barricader : seules les deux dernières planches sont montrées (ellipse)"
+  "dev.cinematique.provisoire.barricader": "Barricader : deux planches par geste de réparation (propre à la cinématique ; le jeu en pose une)"
 }

@@ -98,7 +98,7 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     expect(choix['personnage-2']).not.toBe('epoque-C'); // pas le personnage 2
   });
 
-  it('fenêtre F4 (P5) : ouverte au plan 10 ; au plan 11 (retours 1), seules les deux dernières planches sont posées ; fenêtre à planches au plan 12', () => {
+  it('fenêtre F4 (P5) : ouverte au plan 10 ; au plan 11 (retours 2), deux planches par geste de réparation, propre à la cinématique ; fenêtre à planches au plan 12', () => {
     const fenetres = lire('data/game/maps/rez-de-chaussee/world.json').windows.map((w) => w.id);
     expect(fenetres).toContain(tl.fenetreDefaut.id);
     expect(tl.fenetreDefaut.id).toBe('F4');
@@ -106,7 +106,7 @@ describe('timeline du niveau 1 (data/cinematique/niveau-1.json)', () => {
     const p11 = tl.plans[10];
     expect(etatA(tl, p10.debut + 3).fenetre.planches).toBe(0);
     const planches = [0, 2, 4, 5.4].map((x) => etatA(tl, p11.debut + x).fenetre.planches);
-    expect(planches).toEqual([2, 3, 4, 4]);
+    expect(planches).toEqual([0, 2, 4, 4]);
     expect(etatA(tl, p11.debut + 1).fenetre.reparation).toBeGreaterThan(0.4);
     expect(etatA(tl, 76).fenetre.planches).toBe(4);
   });

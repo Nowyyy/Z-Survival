@@ -2320,22 +2320,22 @@
       "fenetre": [
         {
           "t": 0,
-          "planches": 2,
+          "planches": 0,
           "reparation": 0
         },
         {
           "t": 1.79,
-          "planches": 2,
+          "planches": 0,
           "reparation": 1
         },
         {
           "t": 1.8,
-          "planches": 3,
+          "planches": 2,
           "reparation": 0
         },
         {
           "t": 3.59,
-          "planches": 3,
+          "planches": 2,
           "reparation": 1
         },
         {
