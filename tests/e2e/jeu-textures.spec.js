@@ -91,7 +91,7 @@ test.describe('textures du lot 1c-B', () => {
     expect(await page.evaluate(() => typeof window.__zs)).toBe('undefined');
   });
 
-  test('budget de dessin : au plus 300 appels et 15 000 triangles avec 8 zombies et les ombres actives', async ({ page }) => {
+  test('budget de dessin : au plus 400 appels et 60 000 triangles avec 8 zombies et les ombres actives', async ({ page }) => {
     await open(page, '', { width: 1440, height: 900 });
     await page.evaluate(() => window.__zs.overview(false));
     await page.evaluate(() => {

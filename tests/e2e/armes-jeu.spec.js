@@ -34,7 +34,7 @@ const espion = () => {
 };
 
 test.describe('armes en main', () => {
-  test('les huit armes : chacune tire, tue un zombie, ralentit le joueur selon sa valeur ; le fusil à pompe tire 8 plombs ; même nombre d\'appels pour chaque arme', async ({ page }) => {
+  test('les huit armes : chacune tire, tue un zombie, ralentit le joueur selon sa valeur ; le fusil à pompe tire 8 plombs ; même nombre d\'appels pour chaque arme ; balles du bout du canon dessiné (deux directions)', async ({ page }) => {
     test.setTimeout(120_000);
     const w = watch(page);
     await page.addInitScript(espion);
@@ -87,6 +87,30 @@ test.describe('armes en main', () => {
     // Une arme en main = un appel : le même nombre d'appels pour chaque arme (même scène, même pose) ; partie L : le Kar98k en a un de plus,
     // son verrou animé (maillage enfant de l'arme).
     expect(new Set(r.map((x) => x.calls - (x.id === 'kar98k' ? 1 : 0))).size, JSON.stringify(r.map((x) => [x.id, x.calls]))).toBe(1);
+    // Lot 9l (fusion I, avant : test « balles du bout du canon dessiné », même adresse) : balles du bout du canon dessiné (les huit armes, deux directions).
+    const canon = await page.evaluate((ids) => {
+      const zs = window.__zs;
+      const out = [];
+      for (const id of ids) {
+        zs.donnerArme(id); // après la boucle ci-dessus, le Colt aussi est redonné (avant : arme de départ, jamais redonnée)
+        for (const angle of [0.7, -2.2]) {
+          zs.setInput({ aim: { angle } });
+          for (let i = 0; i < 30; i += 1) zs.step(0.05);
+          const c = zs.getState().armes.canon;
+          const n = zs.getState().bullets.length;
+          zs.fire(angle);
+          const b = zs.getState().bullets[n];
+          out.push({ id, ecart: Math.hypot(c.logique.x - c.rendu.x, c.logique.y - c.rendu.y), balle: Math.hypot(b.x - c.logique.x, b.y - c.logique.y) });
+          zs.killAll();
+          for (let i = 0; i < 20; i += 1) zs.step(0.05);
+        }
+      }
+      return out;
+    }, UTILES);
+    for (const x of canon) {
+      expect(x.ecart, x.id).toBeLessThan(1);
+      expect(x.balle, x.id).toBeLessThan(0.01);
+    }
     expect(await page.evaluate(() => window.__ecritures.length)).toBe(0);
     expect(w.problems).toEqual([]);
     expect(w.external).toEqual([]);
@@ -226,10 +250,50 @@ test.describe('chargeurs et rechargement (partie D)', () => {
 });
 
 test.describe('emplacements et changement d\'arme (partie E)', () => {
-  test('Colt permanent + un emplacement acheté ; molette, touche E, 1 et 2 ; ranger au rythme de l\'arme rangée, sortir au rythme de la nouvelle ; rechargement interrompu repris à la sortie suivante', async ({ page }) => {
+  // Lot 9l (fusion I) : ce test reprend « ordinateur : emplacements centrés en bas… » (partie Q, S ; même adresse), joué d'abord sur la partie neuve.
+  test('Colt permanent + un emplacement acheté ; molette, touches 1 et 2, clic sur l\'autre emplacement (partie Q) ; bloc des munitions de taille constante (partie S) ; ranger au rythme de l\'arme rangée, sortir au rythme de la nouvelle ; rechargement interrompu repris à la sortie suivante', async ({ page }) => {
     await page.addInitScript(espion);
     await page.goto('/jeu.html?test=1&seed=2&nospawn=1&map=salle&lum=off&vhs=0');
     await waitReady(page);
+    // Partie S : le bloc des munitions garde la même taille d'une arme à l'autre et pendant un rechargement (« Recharge » au-dessus, hors du bloc).
+    const taille = () => page.evaluate(async () => {
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const r = document.querySelector('#hud-ammo').getBoundingClientRect();
+      return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10];
+    });
+    const colt = await taille();
+    await page.evaluate(() => {
+      window.__zs.donnerArme('mg42');
+      for (let i = 0; i < 30; i += 1) window.__zs.step(0.05);
+    });
+    expect(await taille()).toEqual(colt);
+    await page.evaluate(() => {
+      const zs = window.__zs;
+      zs.setWaveParams({ hp: { hpLinearPerRound: 1000, hpExpStartRound: 1000, hpExpFactor: 1, hpCap: 1e9 }, damage: { factor: 1, cap: 0.0001 } });
+      const p = zs.getState().player;
+      zs.spawnEnemy(p.x + 150, p.y, { type: 'marcheur', gait: 'lent', wave: 3 });
+      for (let i = 0; i < 6; i += 1) {
+        zs.setInput({ aim: { angle: 0 } });
+        zs.step(0.05);
+      }
+      zs.killAll();
+      zs.recharger();
+      zs.step(0.05);
+    });
+    await expect(page.locator('#hud-ammo-state')).toHaveText('Recharge');
+    expect(await taille()).toEqual(colt);
+    await page.evaluate(() => {
+      window.__zs.donnerArme('garand');
+      for (let i = 0; i < 20; i += 1) window.__zs.step(0.05);
+    });
+    await expect(page.locator('#arme-slot-1 .arme-slot-touche')).toHaveText('1');
+    await expect(page.locator('#arme-slot-2 .arme-slot-touche')).toBeVisible();
+    await page.locator('#arme-slot-1').click();
+    await page.evaluate(() => window.__zs.step(0.05));
+    expect((await S(page)).armes.actif).toBe('m1911');
+    await page.locator('#arme-slot-2').click();
+    await page.evaluate(() => window.__zs.step(0.05));
+    expect((await S(page)).armes.actif).toBe('garand');
     await page.evaluate(() => {
       window.__zs.donnerArme('bar');
       for (let i = 0; i < 30; i += 1) window.__zs.step(0.05);
@@ -399,82 +463,10 @@ test.describe('emplacements d\'armes et rechargement sur téléphone (parties E,
   });
 });
 
-test('ordinateur : emplacements centrés en bas avec les touches 1 et 2 ; un clic sur l\'autre emplacement change d\'arme (partie Q) ; bloc des munitions de taille constante (partie S)', async ({ page }) => {
-  await page.goto('/jeu.html?test=1&seed=2&nospawn=1&map=salle&lum=off&vhs=0');
-  await waitReady(page);
-  // Partie S : le bloc des munitions garde la même taille d'une arme à l'autre et pendant un rechargement (« Recharge » au-dessus, hors du bloc).
-  const taille = () => page.evaluate(async () => {
-    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-    const r = document.querySelector('#hud-ammo').getBoundingClientRect();
-    return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10];
-  });
-  const colt = await taille();
-  await page.evaluate(() => {
-    window.__zs.donnerArme('mg42');
-    for (let i = 0; i < 30; i += 1) window.__zs.step(0.05);
-  });
-  expect(await taille()).toEqual(colt);
-  await page.evaluate(() => {
-    const zs = window.__zs;
-    zs.setWaveParams({ hp: { hpLinearPerRound: 1000, hpExpStartRound: 1000, hpExpFactor: 1, hpCap: 1e9 }, damage: { factor: 1, cap: 0.0001 } });
-    const p = zs.getState().player;
-    zs.spawnEnemy(p.x + 150, p.y, { type: 'marcheur', gait: 'lent', wave: 3 });
-    for (let i = 0; i < 6; i += 1) {
-      zs.setInput({ aim: { angle: 0 } });
-      zs.step(0.05);
-    }
-    zs.killAll();
-    zs.recharger();
-    zs.step(0.05);
-  });
-  await expect(page.locator('#hud-ammo-state')).toHaveText('Recharge');
-  expect(await taille()).toEqual(colt);
-  await page.evaluate(() => {
-    window.__zs.donnerArme('garand');
-    for (let i = 0; i < 20; i += 1) window.__zs.step(0.05);
-  });
-  await expect(page.locator('#arme-slot-1 .arme-slot-touche')).toHaveText('1');
-  await expect(page.locator('#arme-slot-2 .arme-slot-touche')).toBeVisible();
-  await page.locator('#arme-slot-1').click();
-  await page.evaluate(() => window.__zs.step(0.05));
-  expect((await S(page)).armes.actif).toBe('m1911');
-  await page.locator('#arme-slot-2').click();
-  await page.evaluate(() => window.__zs.step(0.05));
-  expect((await S(page)).armes.actif).toBe('garand');
-});
-
 // Retours du propriétaire après le lot 9e : les balles partent du bout du canon ; chaque étape du rechargement a son son, la pièce lâchée tombe
 // au sol puis disparaît ; fusil à pompe et Kar98k se rechargent balle par balle (« ching » du Kar98k) ; verrou et pompe manœuvrés après le
 // tir ; clip du Garand éjecté au dernier tir (« ping »).
 test.describe('retours du propriétaire après le lot 9e', () => {
-  test('balles du bout du canon dessiné (les huit armes, deux directions)', async ({ page }) => {
-    await page.goto('/jeu.html?test=1&seed=2&nospawn=1&map=salle&lum=off&vhs=0');
-    await waitReady(page);
-    const r = await page.evaluate((ids) => {
-      const zs = window.__zs;
-      const out = [];
-      for (const id of ids) {
-        if (id !== 'm1911') zs.donnerArme(id);
-        for (const angle of [0.7, -2.2]) {
-          zs.setInput({ aim: { angle } });
-          for (let i = 0; i < 30; i += 1) zs.step(0.05);
-          const c = zs.getState().armes.canon;
-          const n = zs.getState().bullets.length;
-          zs.fire(angle);
-          const b = zs.getState().bullets[n];
-          out.push({ id, ecart: Math.hypot(c.logique.x - c.rendu.x, c.logique.y - c.rendu.y), balle: Math.hypot(b.x - c.logique.x, b.y - c.logique.y) });
-          zs.killAll();
-          for (let i = 0; i < 20; i += 1) zs.step(0.05);
-        }
-      }
-      return out;
-    }, UTILES);
-    for (const x of r) {
-      expect(x.ecart, x.id).toBeLessThan(1);
-      expect(x.balle, x.id).toBeLessThan(0.01);
-    }
-  });
-
   test('rechargement par étapes : sons, chargeur qui tombe et disparaît ; douilles éjectées ; Kar98k balle par balle, verrou après le tir ; Garand : ping au dernier tir', async ({ page }) => {
     test.setTimeout(90_000);
     const w = watch(page);

@@ -15,6 +15,14 @@ const LOCAL = '/jeu.html?test=1&store=local&seed=1';
 const state = (page) => page.evaluate(() => window.__zs.getState());
 const step = (page, seconds) => page.evaluate((s) => window.__zs.step(s), seconds);
 const storedJson = async (page) => nomsDuCode(JSON.parse(await page.evaluate((k) => localStorage.getItem(k), KEY) ?? 'null')); // lot 9b : noms du code
+// Lot 9l (fusion C, reprise de monnaies-9a.spec.js) : couleurs des monnaies lues dans tokens.css.
+const NNBSP = String.fromCharCode(0x202f);
+const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NNBSP);
+const TOKENS = readFileSync('css/tokens.css', 'utf8');
+const rgb = (nom) => { const h = TOKENS.match(new RegExp(`${nom}:\\s*(#[0-9a-f]{6})`, 'i'))[1]; return `rgb(${parseInt(h.slice(1, 3), 16)}, ${parseInt(h.slice(3, 5), 16)}, ${parseInt(h.slice(5, 7), 16)})`; };
+const BRONZE = rgb('--color-money-medaille');
+const GEMME = rgb('--color-money-blue');
+const couleur = (loc) => loc.evaluate((n) => getComputedStyle(n).color);
 const externes = (page, baseURL) => {
   const liste = [];
   page.on('request', (r) => {
@@ -92,10 +100,19 @@ test.describe('diamants en partie (lot 8k)', () => {
     expect(ext).toEqual([]);
   });
 
-  test('pause : solde des médailles puis des diamants (icône puis montant, « Diamants : » pour les lecteurs d\'écran) ; E2-7 : diamants gagnés, solde ; axe', async ({ page }) => {
+  // Lot 9l (fusion C) : ce test reprend « porte ouverte … écran de fin » de monnaies-9a.spec.js (même partie jusqu'à la porte puis la mort) : bloc des
+  // diamants sous la vague, soldes et gains de la fin en médailles (bronze) et diamants (gemme), bonus du jour, seconde partie sans bonus.
+  test('pause : solde des médailles puis des diamants (icône puis montant, « Diamants : » pour les lecteurs d\'écran) ; porte ouverte : gemme bleue et « (+gain) » des diamants ; E2-7 : « Solde médailles » (médaille) puis « Solde diamants » (gemme), gains, bonus du jour, absent à la seconde partie du jour ; axe', async ({ page }) => {
     test.setTimeout(150_000);
     await open(page);
-    await jusquAPorte(page);
+    const porte = await jusquAPorte(page);
+    expect(porte.zones.doors.filter((d) => d.open).length).toBe(1);
+    const bloc = page.locator('#hud-diamants-manche');
+    await expect(bloc).toBeVisible();
+    await expect(bloc.locator('svg.hud-gem')).toHaveCount(1);
+    await expect(bloc.locator('svg.hud-medaille')).toHaveCount(0);
+    expect(await couleur(bloc)).toBe(GEMME);
+    await expect(bloc).toContainText(`(+${porte.save.diamants.run.total})`);
     await page.locator('#btn-pause').click();
     const pause = page.locator('#pause-balance');
     await expect(pause).toBeVisible();
@@ -111,6 +128,17 @@ test.describe('diamants en partie (lot 8k)', () => {
     await expect(page.locator('#end-diamants-text')).toHaveText(`+${total + params.economy.diamantJour}`);
     await expect(page.locator('#end-diamants-solde-text')).toHaveText(`Solde diamants : ${total + params.economy.diamantJour}`); // lot 9a (avant : « Solde médailles »)
     await expect(page.locator('#end-diamants-sources')).toHaveCount(0);
+    const fin = await state(page);
+    await expect(page.locator('#end-balance-text')).toHaveText(`Solde médailles : ${fmt(fin.save.medailles.solde)}`);
+    await expect(page.locator('#end-balance svg.hud-medaille')).toHaveCount(1);
+    await expect(page.locator('#end-medailles-text')).toHaveText(`+${fmt(fin.save.medailles.run)}`);
+    await expect(page.locator('#end-diamants-solde svg.hud-gem')).toHaveCount(1);
+    expect([await couleur(page.locator('#end-balance')), await couleur(page.locator('#end-diamants-solde'))]).toEqual([BRONZE, GEMME]);
+    // Retour du propriétaire après le lot 9a : dans la place libre sous les diamants, le bonus de la première partie du jour (compris dans le gain).
+    await expect(page.locator('#end-jour')).toBeVisible();
+    await expect(page.locator('#end-jour-text')).toHaveText(`Bonus du jour obtenu : +${params.economy.diamantJour}`);
+    await expect(page.locator('#end-jour svg.hud-gem')).toHaveCount(1);
+    expect(await couleur(page.locator('#end-jour'))).toBe(GEMME);
     expect((await state(page)).save.diamants.run).toMatchObject({ portes: 10, paliers: 100, jour: params.economy.diamantJour });
     expect(soldeDiamants(await storedJson(page))).toBe(total + params.economy.diamantJour);
     const axe = await new AxeBuilder({ page }).include('#end-panel').analyze();
@@ -119,6 +147,15 @@ test.describe('diamants en partie (lot 8k)', () => {
     const boites = await page.locator('#end-panel .facts-col:first-child > p:not([hidden])').evaluateAll((ns) => ns.map((n) => n.getBoundingClientRect().toJSON()));
     for (let i = 1; i < boites.length; i += 1) expect(boites[i].top).toBeGreaterThanOrEqual(boites[i - 1].bottom - 0.5);
     for (const b of boites) expect(b.bottom).toBeLessThanOrEqual(SIZE.height);
+      // Seconde partie du même jour : plus de bonus, plus de ligne.
+    await page.locator('#btn-replay').click();
+    await expect(page.locator('#end-panel')).toBeHidden();
+    await step(page, 3.2);
+    await page.evaluate(() => window.__zs.skipWave());
+    await step(page, 0.3);
+    await page.evaluate(() => { const zs = window.__zs; zs.setChutes(0); zs.downPlayer(); zs.step(0.3); });
+    await expect(page.locator('#end-panel')).toBeVisible();
+    await expect(page.locator('#end-jour')).toBeHidden();
   });
 
   test('mode essai (?wave=11) : la porte affiche ses diamants, rien n\'est écrit', async ({ page }) => {

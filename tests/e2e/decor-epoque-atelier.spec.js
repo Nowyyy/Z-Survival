@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { waitReady } from './helpers.js';
 
 // Lot 9h : atelier du décor extérieur d'époque (atelier-decor.html, page technique, avant le « GO 9h »). Le journal window.__zsDecor (?test=1) donne
 // l'état, toutes les variantes (triangles, budgets), les mesures des vues et le plan de placement. Bureau ; projet mobile joué en local.
@@ -88,17 +87,3 @@ test('atelier du décor : sans mouvement réduit, le gros plan tourne', async ({
   await expect.poll(() => page.evaluate(() => window.__zsDecor.yaw()), { timeout: 5000 }).not.toBe(a0);
 });
 
-test('menu de débogage de la pause : lien « Atelier du décor extérieur » vers atelier-decor.html', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 667, height: 375 });
-  await page.goto('/jeu.html?test=1&seed=1&nospawn=1');
-  await waitReady(page);
-  await page.locator('#btn-pause').click();
-  await page.getByRole('button', { name: 'Débogage', exact: true }).click();
-  const lien = page.locator('#debug-atelier-decor');
-  await expect(lien).toHaveAttribute('href', 'atelier-decor.html');
-  await expect(lien).toHaveText('Ouvrir l\'atelier');
-  await expect(page.locator('#debug-panel')).toContainText('Atelier du décor extérieur');
-  const r = await lien.boundingBox();
-  expect(Math.round(r.height)).toBeGreaterThanOrEqual(44);
-});

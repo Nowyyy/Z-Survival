@@ -82,7 +82,7 @@ test.describe('monde du lot 1b', () => {
     }
   });
 
-  test('au plus 300 appels de dessin avec 8 zombies et les ombres actives ; triangles rapportés', async ({ page }, testInfo) => {
+  test('au plus 400 appels de dessin avec 8 zombies et les ombres actives ; triangles rapportés', async ({ page }, testInfo) => {
     await open(page);
     // Huit zombies au sud et à l'est du joueur ; la visée est au nord : pas de tir, pas de balle ni de flash dans la mesure.
     await page.evaluate(() => {

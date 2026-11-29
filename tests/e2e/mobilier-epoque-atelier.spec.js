@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { waitReady } from './helpers.js';
 
 // Lot 9j : atelier du mobilier de 1942 (atelier-mobilier.html, page technique, avant le « GO 9j »). Le journal window.__zsMobilier (?test=1) donne
 // l'état, les pièces (rectangles, aspects), les mesures des vues, le budget et la proposition du fichier de choix. Bureau ; projet mobile joué en local.
@@ -92,17 +91,3 @@ test('atelier du mobilier : chaque aspect (actuel et variantes) en vue du jeu, d
   expect(suivi.problemes).toEqual([]);
 });
 
-test('menu de débogage de la pause : lien « Atelier du mobilier de 1942 » vers atelier-mobilier.html', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 667, height: 375 });
-  await page.goto('/jeu.html?test=1&seed=1&nospawn=1');
-  await waitReady(page);
-  await page.locator('#btn-pause').click();
-  await page.getByRole('button', { name: 'Débogage', exact: true }).click();
-  const lien = page.locator('#debug-atelier-mobilier');
-  await expect(lien).toHaveAttribute('href', 'atelier-mobilier.html');
-  await expect(lien).toHaveText('Ouvrir l\'atelier');
-  await expect(page.locator('#debug-panel')).toContainText('Atelier du mobilier de 1942');
-  const r = await lien.boundingBox();
-  expect(Math.round(r.height)).toBeGreaterThanOrEqual(44);
-});

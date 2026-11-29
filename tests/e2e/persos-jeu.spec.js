@@ -25,36 +25,11 @@ const spawnTen = (page, wave = 10, floor = 'rdc', aim = 0) => page.evaluate(([w,
   zs.setInput({ aim: { angle: a } });
   for (let i = 0; i < 10; i += 1) zs.spawnEnemy(p.x + 70 + (i % 5) * 45, p.y - 90 + Math.floor(i / 5) * 90 + (i % 2) * 15, { type: types[i % 4], gait: gaits[(i + Math.floor(i / 4)) % 4], wave: w, floor: f });
 }, [wave, floor, aim, T, G]);
-const measure = (page) => page.evaluate(() => {
-  window.__zs.step(0.05);
-  window.__zs.sampleScreen(0, 0, 8, 8);
-  return window.__zs.getState().render;
-});
-// Résumé logique d'une partie : positions, vies, tués, vague, argent (aucun champ visuel).
-const logic = (page) => page.evaluate(() => {
-  const s = window.__zs.getState();
-  return { player: [s.player.x, s.player.y, s.player.health], enemies: s.enemies.map((e) => [e.id, e.type, e.gait, e.x, e.y, e.health, e.mode]), kills: s.kills, wave: s.waves.wave, phase: s.waves.phase, money: s.economy?.balance ?? null, time: s.time };
-});
-// Jeu figé : la page se croit cachée dès le chargement, la boucle d'images ne démarre jamais ; seul step() fait avancer la partie (aucune
-// image réelle ne glisse entre deux appels du test : comparaison exacte).
-async function openFrozen(page, query) {
-  await page.setViewportSize(SIZE);
-  await page.addInitScript(() => Object.defineProperty(Document.prototype, 'hidden', { get: () => true, configurable: true }));
-  await page.goto(`/jeu.html?test=1${query}`);
-  await page.waitForFunction(() => window.__zs || document.getElementById('game-error')?.hidden === false, null, { timeout: 90_000 });
-  if (await page.locator('#game-error').isVisible()) test.skip(true, 'WebGL indisponible dans cet environnement : test désactivé');
-}
-const sixHundredSteps = (page) => page.evaluate(() => {
-  const zs = window.__zs;
-  zs.setInput({ aim: { angle: 0.4 }, move: { x: 0.3, y: -0.2 } });
-  for (let i = 0; i < 600; i += 1) zs.step(0.05);
-  zs.setInput({});
-});
 
 test.describe('essai en jeu des personnages v2 et du sang', () => {
   test.skip(({ isMobile }) => isMobile, 'bureau (la fenêtre est réglée par chaque test)');
 
-  test.describe('par défaut (choix du propriétaire : variantes « riche », sang complet)', () => {
+  test.describe('par défaut (variantes d\'époque depuis le lot 9g, sang complet)', () => {
     test('sans ?test=1, aucun crochet n\'est exposé, même avec ?perso=B&sang=1', async ({ page }) => {
       await page.setViewportSize(SIZE);
       await page.goto('/jeu.html?perso=B&sang=1');
@@ -63,80 +38,22 @@ test.describe('essai en jeu des personnages v2 et du sang', () => {
     });
   });
 
-  // Lot 5e : référence &perso=A&sang=0 (l'ancien modèle, référence d'avant, est retiré) ; « &perso=actuel&sang=… » remplacés par « &perso=riche&sang=… ».
-  for (const q of ['', '&perso=A', '&perso=B', '&perso=C', '&perso=riche&sang=0', '&perso=riche&sang=reduit', '&perso=riche&sang=1', '&perso=B&sang=reduit']) {
-    test(`invariance : « ${q || 'par défaut'} » donne le même état logique que la variante A sans sang (?perso=A&sang=0, graine 5, 600 pas)`, async ({ page }) => {
-      await openFrozen(page, '&seed=5&wave=3&perso=A&sang=0');
-      await sixHundredSteps(page);
-      const base = await logic(page);
-      await openFrozen(page, `&seed=5&wave=3${q}`);
-      await sixHundredSteps(page);
-      expect(await logic(page)).toEqual(base);
-      expect(base.enemies.length + base.kills).toBeGreaterThan(0);
-    });
-  }
+  // Lot 9l (fusions D, E, F) : l'invariance (8 cas) est jouée par persos-integres.spec.js (« invariance », cas ajoutés), les budgets R1, R2, U1, U4
+  // par défaut par son premier passage (« budget … défaut ; ?perso=riche&sang=1 », mêmes mesures et plafonds), la fuite de géométrie par son test
+  // « aucune fuite … » (défaut ; la variante B n'est plus dessinée en partie depuis le lot 9g).
 
-  for (const [id, query, player, floor, wave, aim] of [['R1', '', [2575, 2250], 'rdc', 10, 0], ['R2', '&map=salle', [1800, 900], 'rdc', 10, Math.PI], ['U1', '&wave=21&floor=1', [1195, 1700], 'etage', 21, 0], ['U4', '&wave=31&floor=1', [1990, 2245], 'etage', 31, 0]]) {
-    test(`budget ${id} par défaut (« riche », sang complet), ombres et cône : au plus 60 000 triangles et 400 appels`, async ({ page }, testInfo) => {
-      await open(page, `&nospawn=1&shadows=1${query}`);
-      await page.evaluate(([x, y]) => window.__zs.setPlayer(x, y), player);
-      await spawnTen(page, wave, floor, aim);
-      const r = await measure(page);
-      testInfo.annotations.push({ type: 'rendu', description: `${id} : ${r.calls} appels, ${r.triangles} triangles` });
-      console.log(`BUDGET 3j ${id} défaut (riche, sang complet) : ${r.calls} appels, ${r.triangles} triangles`);
-      expect(r.calls).toBeLessThanOrEqual(400);
-      expect(r.triangles).toBeLessThanOrEqual(60_000); // retours du lot 9j : plafond relevé à 60 000 par le propriétaire (avant : 45 000)
-    });
-  }
-
-  test('aucune fuite de géométrie ni de texture après 10 allers-retours d\'étage et 3 « Rejouer »', async ({ page }) => {
-    await open(page, '&perso=B&sang=1&nospawn=1&wave=21');
-    const round = () => page.evaluate(() => {
-      const zs = window.__zs;
-      const p = zs.getState().player;
-      zs.setLevels({ degats: 10 });
-      zs.setInput({ aim: { angle: 0 } });
-      for (let i = 0; i < 6; i += 1) zs.spawnEnemy(p.x + 100 + i * 30, p.y - 50 + i * 10, { type: ['marcheur', 'petit', 'voute', 'grand'][i % 4], gait: 'marche', wave: 1 });
-      zs.step(3);
-      for (let k = 0; k < 10; k += 1) {
-        zs.setFloor(1);
-        zs.step(0.1);
-        zs.setFloor(0);
-        zs.step(0.1);
-      }
-      zs.killAll();
-      zs.step(9);
-      zs.sampleScreen(0, 0, 4, 4);
-      const s = zs.getState().render;
-      return [s.geometries, s.textures];
-    });
-    const first = await round();
-    let last = first;
-    for (let k = 0; k < 3; k += 1) {
-      await page.locator('#btn-pause').click();
-      await page.locator('#btn-restart').click();
-      last = await round();
-    }
-    expect(last[0]).toBeLessThanOrEqual(first[0] + 4);
-    expect(last[1]).toBeLessThanOrEqual(first[1] + 2);
-  });
-
-  test('console propre (hors messages du pilote GL) avec ?perso=B&sang=1', async ({ page }) => {
+  // Lot 9l (fusion G) : console et axe sur le même chargement (avant : deux tests de même adresse).
+  test('console propre (hors messages du pilote GL) et axe sans violation avec ?perso=B&sang=1', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => (m.type() === 'error' || (m.type() === 'warning' && !/GL Driver|GPU stall|ReadPixels/.test(m.text()))) && errors.push(m.text()));
     await open(page, '&perso=B&sang=1&nospawn=1');
     await spawnTen(page);
-    await page.evaluate(() => window.__zs.step(5));
-    expect(errors).toEqual([]);
-  });
-
-  test('axe : aucune violation avec ?perso=B&sang=1', async ({ page }) => {
-    await open(page, '&perso=B&sang=1&nospawn=1');
-    await spawnTen(page);
     await page.evaluate(() => window.__zs.step(1));
     const r = await new AxeBuilder({ page }).analyze();
     expect(r.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
+    await page.evaluate(() => window.__zs.step(4));
+    expect(errors).toEqual([]);
   });
 });
 

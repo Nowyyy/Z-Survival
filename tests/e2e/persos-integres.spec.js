@@ -275,7 +275,9 @@ test.describe('personnages intégrés (choix par défaut)', () => {
     expect(seen).toEqual(['marche:escalier', 'rampe:rampe']);
   });
 
-  for (const q of ['&perso=A', '&perso=B', '&perso=C', '&perso=riche', '&sang=0', '&sang=reduit', '&sang=1']) { // lot 5e : « &perso=actuel » retiré (ancien modèle)
+  // Lot 9l (fusion D) : cas de l'ancienne invariance de persos-jeu.spec.js ajoutés (référence d'avant : ?perso=A&sang=0, ici le défaut ; même
+  // logic(), qui compte aussi l'étage) : aucun cas perdu, un chargement de référence de moins par cas.
+  for (const q of ['&perso=A', '&perso=B', '&perso=C', '&perso=riche', '&sang=0', '&sang=reduit', '&sang=1', '&perso=A&sang=0', '&perso=riche&sang=0', '&perso=riche&sang=reduit', '&perso=riche&sang=1', '&perso=B&sang=reduit']) { // lot 5e : « &perso=actuel » retiré (ancien modèle)
     test(`invariance : « ${q} » donne le même état logique que le défaut (graine 5, 600 pas)`, async ({ page }) => {
       await openFrozen(page, '&seed=5&wave=3');
       await sixHundredSteps(page);

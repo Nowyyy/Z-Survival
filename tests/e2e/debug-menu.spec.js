@@ -94,6 +94,16 @@ test.describe('667×375 (canal source)', () => {
     expect(await sizes(page)).toEqual({ small: [], tiny: [] });
     const axe = await new AxeBuilder({ page }).include('#debug-panel').analyze();
     expect(axe.violations.map((v) => v.id)).toEqual([]);
+    // Lot 9l (fusion A) : liens vers les ateliers des lots 9c, 9h, 9i et 9j (avant : un test et un chargement de la partie chacun dans
+    // armes-atelier, decor-epoque-atelier, interieur-epoque-atelier et mobilier-epoque-atelier ; mêmes vérifications : adresse, texte, titre, 44 px).
+    for (const [id, page2, titre] of [['armes', 'atelier-armes.html', 'Atelier des armes'], ['decor', 'atelier-decor.html', 'Atelier du décor extérieur'],
+      ['interieur', 'atelier-interieur.html', 'Atelier de l\'intérieur et du menu de 1942'], ['mobilier', 'atelier-mobilier.html', 'Atelier du mobilier de 1942']]) {
+      const lien = page.locator(`#debug-atelier-${id}`);
+      await expect(lien, id).toHaveAttribute('href', page2);
+      await expect(lien, id).toHaveText('Ouvrir l\'atelier');
+      await expect(page.locator('#debug-panel'), id).toContainText(titre);
+      expect(Math.round((await lien.boundingBox()).height), id).toBeGreaterThanOrEqual(44);
+    }
     // Clavier : focus piégé (Maj+Tab depuis la croix va au dernier contrôle), Échap ferme et rend le focus à l'icône.
     await scroll.evaluate((n) => { n.scrollTop = 0; });
     await page.locator('#debug-close').focus();

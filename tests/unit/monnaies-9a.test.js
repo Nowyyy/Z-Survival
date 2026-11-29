@@ -10,7 +10,7 @@ import { simulateDiamants } from './helpers/onglets-diamants-simulateur.js';
 import { lireCaisses, lireCosmetiques, lirePitie } from '../../js/core/caisses.js';
 import { lireCatalogue } from '../../js/core/equipement.js';
 
-// Lot 9a (Docs/ref/economie.md, Docs/ref/debut-v09.md) : médailles et diamants intervertis À L'ÉCRAN, champs de la sauvegarde gardés (lot 9b : noms
+// Lot 9a (Docs/ref/economie.md, Docs/ref/archives/audits-v0.8-v0.9.md#debut-v09) : médailles et diamants intervertis À L'ÉCRAN, champs de la sauvegarde gardés (lot 9b : noms
 // du code = noms affichés, champs stockés traduits par CHAMPS_STOCKES) : les médailles (manches, fin du monde) paient améliorations, fusion, offres du
 // jour ; les diamants (portes, milliers de zombies, paliers, premier monde, partie du jour) paient les caisses. Monnaie jaune : « Zollars ».
 // « Quitter » et « Recommencer » ne créditent rien de plus ; la partie du jour se compte à la mort ou à la fin du monde.

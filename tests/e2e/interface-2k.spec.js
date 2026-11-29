@@ -67,8 +67,14 @@ async function avantApres(page, sansRappel = false) {
   await stabiliser(page);
   const avant = await page.screenshot();
   await style.evaluate((n) => n.remove());
+  // Lot 9l (décision 11 de Docs/ref/fin-v09-audit.md) : seconde capture avec les règles du lot, après le retrait des règles d'avant. En mobile
+  // (densité 2,75) à 1366 × 768, l'icône du bouton tactile « Recharger » (lot 9e) différait de 12 pixels d'écran sur la première capture seulement
+  // (premier tramage) : la seconde est identique à celle des règles d'avant. Les règles sont identiques si « avant » égale l'une des deux ; une vraie
+  // différence de règle rend « avant » différente des deux.
+  await stabiliser(page);
+  const apres2 = await page.screenshot();
   await cache?.evaluate((n) => n.remove());
-  return { apres, avant };
+  return { apres, avant, egal: apres.equals(avant) || apres2.equals(avant) };
 }
 const boites = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length > 0).map((e) => {
   const r = e.getBoundingClientRect();
@@ -106,14 +112,14 @@ test.describe('interface de la partie à l\'échelle de l\'écran (lot 8j)', () 
       await taille(page, s);
       expect(await facteur(page), `${s}`).toBe(1);
       const hud = await avantApres(page);
-      expect(hud.apres.equals(hud.avant), `HUD ${s}`).toBe(true);
+      expect(hud.egal, `HUD ${s}`).toBe(true);
       await ouvrirPause(page);
       const pause = await avantApres(page, true);
-      expect(pause.apres.equals(pause.avant), `pause ${s}`).toBe(true);
+      expect(pause.egal, `pause ${s}`).toBe(true);
       await ouvrirOptionsPartie(page);
       if (TELEPHONES.includes(`${s}`)) {
         const options = await avantApres(page, true);
-        expect(options.apres.equals(options.avant), `Options ${s}`).toBe(true);
+        expect(options.egal, `Options ${s}`).toBe(true);
       }
       await fermerTout(page);
     }
@@ -121,7 +127,7 @@ test.describe('interface de la partie à l\'échelle de l\'écran (lot 8j)', () 
     for (const s of PETITES) {
       await taille(page, s);
       const fin = await avantApres(page, true);
-      expect(fin.apres.equals(fin.avant), `fin ${s}`).toBe(true);
+      expect(fin.egal, `fin ${s}`).toBe(true);
     }
   });
 

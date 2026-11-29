@@ -1,4 +1,4 @@
-// Lot 3l-C : retours du propriétaire appliqués dans le CSS et les données (Docs/ref/passation-interface-4b.md, § 2), priorité 2 non retenue (rien d'implémenté),
+// Lot 3l-C : retours du propriétaire appliqués dans le CSS et les données (Docs/ref/archives/audits-v0.8-v0.9.md#passation-interface-4b, § 2), priorité 2 non retenue (rien d'implémenté),
 // compatibilité avec les autres refontes de lot-4b (visite libre du lot 3g, sons du lot 3i ; lot 3j absent de lot-4b).
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';

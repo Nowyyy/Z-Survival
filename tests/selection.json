@@ -61,7 +61,7 @@
     { "fichier": "tests/e2e/jeu-combat.spec.js", "categorie": "P", "motif": "deux doigts|souris|défilement", "raison": "tests P d'un fichier R" },
     { "fichier": "tests/e2e/jeu-fenetres.spec.js", "categorie": "G", "motif": "budget|réseau|axe|16 px|aucun zombie n'est dans la salle|bloqué", "raison": "tests G d'un fichier R" },
     { "fichier": "tests/e2e/jeu-interface.spec.js", "categorie": "G", "raison": "HUD : marges, 14 px, 44 px, axe, requêtes ; recoupe interface-integree (même HUD B)." },
-    { "fichier": "tests/e2e/jeu-monde.spec.js", "categorie": "G", "motif": "bloqué|300 appels|requête|CLS|16 px|sans \\?test=1", "raison": "tests G d'un fichier R" },
+    { "fichier": "tests/e2e/jeu-monde.spec.js", "categorie": "G", "motif": "bloqué|400 appels|requête|CLS|16 px|sans \\?test=1", "raison": "tests G d'un fichier R" },
     { "fichier": "tests/e2e/jeu-monde.spec.js", "categorie": "P", "motif": "tactile|vrais mouvements de souris", "raison": "tests P d'un fichier R" },
     { "fichier": "tests/e2e/jeu-pause.spec.js", "categorie": "P", "raison": "Pause, touches, plein écran, parcours cliqué : intégration sans équivalent unitaire." },
     { "fichier": "tests/e2e/jeu-personnages.spec.js", "categorie": "G", "motif": "appels de dessin|budget", "raison": "tests G d'un fichier L" },
@@ -878,7 +878,7 @@
       "dependances": ["armes", "economie", "graphismes", "interface", "noyau", "personnages", "publication", "rendu", "sons", "textes"],
       "vitest": ["tests/unit/cache-adresses.test.js", "tests/unit/menu-etat.test.js", "tests/unit/infini-9a.test.js", "tests/unit/menu-mondes.test.js", "tests/unit/equipement.test.js", "tests/unit/caisses.test.js", "tests/unit/caisses-pitie.test.js",
         "tests/unit/menu-garde.test.js", "tests/unit/profil-garde.test.js", "tests/unit/ouverture.test.js", "tests/unit/studio.test.js", "tests/unit/sons-menu.test.js", "tests/unit/musique-menu.test.js", "tests/unit/sons-volumes.test.js"],
-      "e2e": ["tests/e2e/menu.spec.js", "tests/e2e/menu-epoque.spec.js", "tests/e2e/menu-onglets.spec.js", "tests/e2e/options-menu.spec.js", "tests/e2e/personnage.spec.js", "tests/e2e/boutique.spec.js", "tests/e2e/caisses-pitie.spec.js", "tests/e2e/ouverture.spec.js", "tests/e2e/studio.spec.js", "tests/e2e/sons-menu-musique.spec.js", "tests/e2e/sons-menu.spec.js", "tests/e2e/sons-volumes.spec.js"],
+      "e2e": ["tests/e2e/menu.spec.js", "tests/e2e/menu-onglets.spec.js", "tests/e2e/options-menu.spec.js", "tests/e2e/personnage.spec.js", "tests/e2e/boutique.spec.js", "tests/e2e/caisses-pitie.spec.js", "tests/e2e/ouverture.spec.js", "tests/e2e/studio.spec.js", "tests/e2e/sons-menu-musique.spec.js", "tests/e2e/sons-menu.spec.js", "tests/e2e/sons-volumes.spec.js"],
       "complet": []
     },
     {

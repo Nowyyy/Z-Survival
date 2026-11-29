@@ -215,6 +215,10 @@ test.describe('Boutique (E3-1)', () => {
         const [svg, bloc] = [await boite(page, `.e3-carte[data-caisse="${c.id}"] .e3-caisse`), await boite(page, `.e3-carte[data-caisse="${c.id}"]`)];
         expect([svg.h >= 39, svg.t >= bloc.t, svg.b <= bloc.b]).toEqual([true, true, true]);
       }
+      // Lot 9l (fusion J, venu de menu-epoque.spec.js, lot 9i) : trois caisses de 1942 (munitions, cantine, valise), aucun texte hors des « ? ».
+      const modeles = await page.locator('.e3-carte svg.e3-caisse').evaluateAll((ns) => ns.map((n) => n.dataset.epoque ?? null));
+      expect(new Set(modeles)).toEqual(new Set(['munitions', 'cantine', 'valise']));
+      expect((await page.locator('.e3-carte svg.e3-caisse text').allTextContents()).every((x) => x === '?')).toBe(true);
       await page.locator('#menu-boutique-defile').evaluate((n) => { n.scrollTop = 0; });
       await verifierBlocs(page, BLOCS_BOUTIQUE, { nom: 'boutique' });
       // Le bas des coulures du bandeau reste au-dessus du menu des rubriques.

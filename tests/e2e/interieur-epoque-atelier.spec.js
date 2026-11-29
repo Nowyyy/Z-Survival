@@ -1,6 +1,5 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { waitReady } from './helpers.js';
 
 // Lot 9i : atelier de l'intérieur et du menu de 1942 (atelier-interieur.html, page technique, avant le « GO 9i »). Le journal window.__zsInterieur
 // (?test=1) donne l'état, les variantes, les mesures, le plan des deux étages et les ouvertures dessinées. Bureau ; projet mobile joué en local.
@@ -105,17 +104,3 @@ test('atelier de l\'intérieur : gros plan immobile en mouvement réduit ; acces
   expect(suivi.problemes).toEqual([]);
 });
 
-test('menu de débogage de la pause : lien « Atelier de l\'intérieur et du menu de 1942 » vers atelier-interieur.html', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 667, height: 375 });
-  await page.goto('/jeu.html?test=1&seed=1&nospawn=1');
-  await waitReady(page);
-  await page.locator('#btn-pause').click();
-  await page.getByRole('button', { name: 'Débogage', exact: true }).click();
-  const lien = page.locator('#debug-atelier-interieur');
-  await expect(lien).toHaveAttribute('href', 'atelier-interieur.html');
-  await expect(lien).toHaveText('Ouvrir l\'atelier');
-  await expect(page.locator('#debug-panel')).toContainText('Atelier de l\'intérieur et du menu de 1942');
-  const r = await lien.boundingBox();
-  expect(Math.round(r.height)).toBeGreaterThanOrEqual(44);
-});
