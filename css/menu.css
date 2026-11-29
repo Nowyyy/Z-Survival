@@ -5450,8 +5450,14 @@
   line-height: 1.3;
 }
 
-.maj-bandeau-texte {
+.maj-bandeau-texte,
+.maj-bandeau-compte {
   margin: 0;
+}
+
+/* Lot 9m : compte à rebours sous le message (chiffres de largeur fixe : le texte ne bouge pas). */
+.maj-bandeau-compte {
+  font-variant-numeric: tabular-nums;
 }
 
 .maj-bandeau-bouton {
