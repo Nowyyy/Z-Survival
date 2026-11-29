@@ -1,0 +1,323 @@
+/* Lot 14a — Page technique des cinématiques (cinematique.html) : scène plein écran, voile noir et grain de film (ni filter, ni mix-blend-mode, ni
+   backdrop-filter : une couche d'image répétée, déplacée par transform), plan en cours et pièces provisoires en haut à gauche, mesure en haut à
+   droite, commandes en bas. Couleurs : jetons de tokens.css seulement. Cibles de 44 px ; paysage sur téléphone (message en portrait). */
+.cine-page {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+}
+
+.cine {
+  position: fixed;
+  inset: 0;
+}
+
+.cine-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cine-scene {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+}
+
+.cine-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cine-grain {
+  position: fixed;
+  inset: -128px;
+  pointer-events: none;
+  background-size: 128px 128px;
+  image-rendering: pixelated;
+  opacity: var(--cine-grain, 0);
+  will-change: transform;
+}
+
+.cine-noir {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--color-bg);
+  opacity: var(--cine-noir, 0);
+}
+
+.cine-haut,
+.cine-mesure,
+.cine-barre,
+.cine-statut {
+  position: fixed;
+  z-index: 2;
+}
+
+.cine-haut {
+  top: calc(16px + env(safe-area-inset-top));
+  left: calc(16px + env(safe-area-inset-left));
+  max-width: min(60vw, 36rem);
+  display: grid;
+  gap: var(--space-1);
+  pointer-events: none;
+}
+
+.cine-plan,
+.cine-avertissement,
+.cine-provisoire li,
+.cine-statut {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  border-radius: 4px;
+}
+
+.cine-plan {
+  font-weight: var(--font-weight-bold);
+}
+
+.cine-avertissement {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.cine-provisoire {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: 0.8rem;
+}
+
+.cine-provisoire li {
+  border: 1px solid var(--color-border);
+}
+
+.cine-mesure {
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
+  border-radius: 4px;
+  font-size: 0.8rem;
+}
+
+.cine-mesure-titre {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8rem;
+}
+
+.cine-mesure-liste {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.cine-mesure-liste div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cine-mesure-liste dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cine-barre {
+  left: calc(16px + env(safe-area-inset-left));
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+  border-radius: 6px;
+}
+
+.cine-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.cine-ligne-temps {
+  flex-wrap: nowrap;
+}
+
+.cine-champ {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.85rem;
+}
+
+.cine-select,
+.cine-bouton {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.cine-bouton {
+  cursor: pointer;
+}
+
+.cine-lecture {
+  min-width: 6.5rem;
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
+  font-weight: var(--font-weight-bold);
+}
+
+.cine-bouton[aria-pressed="true"]:not(.cine-lecture) {
+  border-color: var(--color-text);
+}
+
+.cine-temps {
+  font-size: 0.85rem;
+}
+
+.cine-curseur {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  accent-color: var(--color-action);
+}
+
+.cine-horloge {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.cine-statut {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(90vw, 30rem);
+  text-align: center;
+}
+
+.cine-statut:empty {
+  display: none;
+}
+
+/* Commandes masquées : seuls Lecture et Masquer restent. */
+.cine-masque .cine-haut,
+.cine-masque .cine-mesure,
+.cine-masque .cine-temps,
+.cine-masque .cine-curseur,
+.cine-masque .cine-horloge,
+.cine-masque .cine-champ,
+.cine-masque #ctl-precedent,
+.cine-masque #ctl-suivant,
+.cine-masque #ctl-plein-ecran {
+  display: none;
+}
+
+.cine-masque .cine-ligne {
+  display: contents;
+}
+
+.cine-masque .cine-barre {
+  left: auto;
+  display: flex;
+  gap: var(--space-2);
+  background: none;
+}
+
+.cine-portrait {
+  display: none;
+}
+
+/* Fenêtre basse (téléphone en paysage, 667 × 375) : textes plus petits, liste des provisoires bornée. */
+@media (max-height: 460px) {
+  .cine-haut {
+    max-width: 52vw;
+  }
+
+  .cine-avertissement {
+    display: none;
+  }
+
+  .cine-provisoire {
+    max-height: 3.4rem;
+    overflow: hidden;
+  }
+
+  .cine-plan,
+  .cine-champ,
+  .cine-select,
+  .cine-bouton,
+  .cine-horloge {
+    font-size: 0.8rem;
+  }
+
+  .cine-barre {
+    padding: 2px var(--space-1);
+    gap: 2px;
+  }
+
+  .cine-select,
+  .cine-bouton {
+    padding: 0 var(--space-1);
+  }
+
+  .cine-lecture {
+    min-width: 5rem;
+  }
+
+  .cine-mesure {
+    font-size: 0.7rem;
+  }
+
+  .cine-champ > span,
+  .cine-temps > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Téléphone tenu en portrait : la cinématique se regarde en paysage. */
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
+  .cine > :not(.cine-portrait) {
+    display: none;
+  }
+
+  .cine-portrait {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: var(--space-4);
+    text-align: center;
+    font-weight: var(--font-weight-bold);
+  }
+}
