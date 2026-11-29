@@ -26,3 +26,23 @@ Base : `origin/dev` `a30acaf` (bilan 9l, seed 0.44, bloc `[v0.9]`, `main` `e6550
 ## Plan du mécanisme et de ses essais
 - `publier.yml` : `repository_dispatch` (`publier-version`), `workflow_dispatch` (mêmes champs) et `workflow_call` (essais seulement : `cible` et `base` de test, mise en ligne simulée) ; jobs `controle` (demande déjà reçue, vérifications ; groupe `publier-<id>`), `publier` (groupe `pages` : fusion préparée, construction, envoi, attente, bascule, mise en ligne), `compte-rendu` (toujours : résumé, commentaire avec l'`id`, contrôle `--apres`).
 - Essais (jamais `main`) : lanceur `essai/publication-<n>` (lot-9m + un workflow d'appel), cible `essai/publication-<n>-cible` copiée de `dev`, Pull Request de test = celle de `lot-9m` → `dev` (ouverte pendant les essais) : bascule complète, `sha` faux, cible changée pendant l'attente, heure passée, essai, même `id` renvoyé et deux envois simultanés, annulation ; artefact comparé à une construction locale selon `pages.yml`.
+
+## Étape 1 — préparation et essais (partie B)
+- Archive V0.8 : `--dry-run --keep` (346 fichiers, 6,3 Mo, 0 lien non relatif) vérifié par `verifier.mjs --dir`, puis `archive` `5cd4337` → `bcc28cb` (seul `v0.8/` ajouté) ; `verifier.mjs` : 8 entrées propres, 404 connue de l'index `site-info.json` pour `/v0.6/` à `/v0.8/` ; `v0.8/build-info.json` : `archive`, `e6550bf`.
+- `CLAUDE.md` : 8 366 → **8 240 octets** (marge 160), 8 188 → **8 071 caractères** (marge 329) ; lignes réécrites ou retirées copiées mot pour mot dans `conventions.md` (consolidation du lot 9m), avec les lignes des bilans 9a à 9l.
+- Essais du mécanisme (lanceurs `essai/publication-<n>` = `lot-9m` `1c61961` + `publier.yml` + un workflow d'appel ; cibles `essai/publication-<n>-cible` = `e5719ee` ; Pull Request de test #209, base `dev`) :
+
+| Essai | Résultat (commentaire sur #209) |
+|---|---|
+| S1, S13 : bascule complète (H + 11 min) | commit de fusion préparé, construit, envoyé, attente, **poussé 2,6 s et 2,4 s après H** sur la cible (= `refs/publication/<id>`), mise en ligne simulée, « OK » |
+| S2, S8 : essai à blanc | « Essai réussi : prêt pour <heure> », rien poussé hors de `refs/publication/<id>` |
+| S7 : S2 renvoyé (même `id`) | « Demande déjà reçue » |
+| S11 + S12 : même `id`, poussés ensemble (même seconde) | S12 attend le contrôle de S11 (groupe `publier-<id>`), puis « Demande déjà reçue » ; S11 refusé (cible déplacée par S1 : « main a changé ») |
+| S31 : `sha` ≠ tête de la PR | « sha a changé » |
+| S4, S5 : heure passée, heure à 4 min | « heure passée », « heure trop proche » |
+| S10 : cible au `.github` différent | « .github diffère » (piège du droit « workflows ») |
+| S6 : cible poussée pendant l'attente | « main a changé pendant l'attente : rien poussé » |
+| S14 : annulation pendant l'attente | « Annulée avant la bascule », cible intacte |
+
+- **Même construction que `pages.yml`** (S13) : empreinte SHA-256 des 2 363 fichiers publiée par le mécanisme, comparée à une construction locale selon `pages.yml` (Recette = commit de fusion `459d60b`, `dev` `a30acaf`, `archive` `bcc28cb`) : 2 362 identiques, `Recette/site-info.json` identique hors de `genere`. **Écart trouvé et corrigé** (S6) : la variable `MAIN_SHA` du job était lue par l'assembleur (`--main-sha`) : `Recette/build-info.json` désignait la cible ; variables renommées `PUB_*`, contrôle ajouté (`build-info.json` = commit de fusion).
+- Non essayé en réel (jamais `main`) : `deploy-pages` dans le mécanisme (mêmes actions et environnement que `pages.yml`), son relancement, et `repository_dispatch` (le fichier n'est pas encore sur `main`) ; essai à blanc de l'admin (étape 3) avant la sortie.

@@ -73,8 +73,8 @@ Tests : `tests/unit/publication-ci-tests.test.js` (données fictives, aucun rés
 | # | Contrôle | OK si | Sinon |
 |---|---|---|---|
 | 0 | références `origin/*` à jour | comme ci-dessus | ATTENTION |
-| 1 | contenu de main = dev | `git diff origin/dev origin/main` vide (les commits de fusion diffèrent, pas les arbres) | KO avec le résumé |
-| 2 | Pages sur main | exécution de `Pages` réussie sur le hash de `origin/main`, lancée par le push (jamais à la main) | KO |
+| 1 | contenu de main = dev | `git diff origin/dev origin/main` vide (les commits de fusion diffèrent, pas les arbres) ; *lot 9m : avec l'instantané `origin/publication/<latest>` à la place de `dev` quand il existe (dev n'est plus gelée)* | KO avec le résumé |
+| 2 | Pages sur main | exécution de `Pages` réussie sur le hash de `origin/main`, lancée par le push (jamais à la main) ; *lot 9m : sinon, exécution « Publication » (`publier.yml`) réussie dont la durée encadre la date du commit de `main` (la poussée du jeton ne relance pas `pages.yml`, `Docs/ref/publication-planifiee.md`)* | KO |
 | 3 | adresses du site | racine (« en construction »), `/Recette/`, `/Recette/jeu.html` (`release`), `/Recette/site-info.json` (`recette.id` = `latest`, `evolutions` vide), `/Recette/build-info.json` (`release`), `/dev/jeu.html` (`dev`), `/v0.N/` de la version remplacée, `/recette/` (404 qui renvoie vers `Recette`) | KO ; NON VÉRIFIABLE si le réseau est refusé |
 | 4 | main ancêtre de dev | comme ci-dessus | ATTENTION : ramener `main` dans `dev` par une Pull Request `main` → `dev` |
 | 5 | `tests/dernier-complet.json` | enregistré | ATTENTION s'il vaut encore `null` |

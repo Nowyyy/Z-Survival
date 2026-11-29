@@ -372,6 +372,7 @@
     { "fichier": "tests/unit/versions-archiver.test.js", "categorie": "G", "valeur": "garde-fou", "recommandation": "garder", "raison": "Archiveur de versions." },
     { "fichier": "tests/unit/versions-schema.test.js", "categorie": "G", "valeur": "garde-fou", "recommandation": "garder", "raison": "Schéma de versions.json." },
     { "fichier": "tests/unit/workflow.test.js", "categorie": "G", "valeur": "garde-fou", "recommandation": "garder", "raison": "Workflow : déclencheurs, permissions." },
+    { "fichier": "tests/unit/publier-workflow.test.js", "categorie": "G", "valeur": "garde-fou", "recommandation": "garder", "raison": "Lot 9m : mécanisme de publication planifiée (contrat avec le site, droits, concurrence, aucune interpolation dans les scripts)." },
     { "fichier": "tests/unit/zones-directeur.test.js", "categorie": "P", "valeur": "règle de jeu", "recommandation": "garder", "raison": "Directeur des zones." },
     { "fichier": "tests/unit/zones-hygiene.test.js", "categorie": "G", "valeur": "garde-fou", "recommandation": "garder ; nettoyer les comparaisons de branche périmées", "raison": "Hygiène des zones." },
     { "fichier": "tests/unit/lot9l-gel.test.js", "categorie": "G", "valeur": "garde-fou", "recommandation": "garder", "raison": "Lot 9l : seul l'export mort LAYER_TYPES est retiré de js/core/synth.js ; équivalent des tests d'hygiène qui gèlent ce fichier (helpers/lot9l.js)." },

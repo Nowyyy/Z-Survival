@@ -177,7 +177,7 @@ describe('contrôles --apres', () => {
   it('publication planifiée : main = instantané, mise en ligne par Publication (lot 9m)', () => {
     expect(r(C.mainEgalDev, { resume: '', reference: 'publication/v0.9' }).detail).toBe('arbres identiques (main = publication/v0.9)');
     expect(r(C.mainEgalDev, { resume: ' 1 file changed\n', reference: 'publication/v0.9' })).toMatchObject({ resultat: C.KO, detail: expect.stringContaining('main et publication/v0.9') });
-    const pub = { name: 'Publication', status: 'completed', conclusion: 'success', id: 9, display_title: 'Publication v0.9 adm-1', created_at: '2026-12-05T17:30:00Z', updated_at: '2026-12-05T18:01:00Z' };
+    const pub = { name: 'Publication v0.9 adm-1', status: 'completed', conclusion: 'success', id: 9, display_title: 'Publication v0.9 adm-1', created_at: '2026-12-05T17:30:00Z', updated_at: '2026-12-05T18:01:00Z' };
     const date = '2026-12-05T18:00:00Z';
     expect(r(C.pagesMain, { mainSha: 'abc', runs: [], publications: [pub], mainDate: date })).toMatchObject({ resultat: C.OK, detail: expect.stringContaining('publication planifiée (9') });
     expect(r(C.pagesMain, { mainSha: 'abc', runs: [], publications: [{ ...pub, conclusion: 'failure' }], mainDate: date }).resultat).toBe(C.KO);

@@ -349,7 +349,7 @@ export const pagesMain = controle('apres-2', 'Pages sur main', ({ mainSha, runs,
   if (illisible(runs) || !Array.isArray(runs)) return { resultat: NV, texte: `exécutions illisibles (${raison(runs)})` };
   const pages = runs.filter((r) => isObject(r) && r.name === 'Pages');
   if (pages.length === 0 && Array.isArray(publications) && typeof mainDate === 'string') {
-    const pub = publications.filter((r) => isObject(r) && r.name === 'Publication' && r.status === 'completed' && dansLaDuree(r, mainDate));
+    const pub = publications.filter((r) => isObject(r) && String(r.name ?? '').startsWith('Publication') && r.status === 'completed' && dansLaDuree(r, mainDate));
     const ok = pub.find((r) => r.conclusion === 'success');
     if (ok) return { resultat: OK, texte: `mis en ligne par la publication planifiée (${ok.id}, ${nettoyer(ok.display_title ?? '', 60)}) sur ${court(mainSha)}` };
     if (pub.length) return { resultat: KO, texte: `Publication : ${pub[0].conclusion} (${pub[0].id})` };
