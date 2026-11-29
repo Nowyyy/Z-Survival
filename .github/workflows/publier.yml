@@ -1,0 +1,428 @@
+name: Publication
+
+# Lot 9m — publication planifiée (Docs/ref/publication-planifiee.md). Lancée par l'admin du site vitrine (repository_dispatch « publier-version »)
+# ou à la main (workflow_dispatch, mêmes champs) ; jamais par un agent en réel. workflow_call : essais seulement (cible et base de test, mise en
+# ligne simulée). Déroulé : (1) contrôle (demande déjà reçue, Pull Request, vérifications, version, heure, main inchangée, .github identique) ;
+# (2) commit de fusion préparé une fois, poussé sur refs/publication/<id>, site construit comme pages.yml après la fusion, envoyé ; (3) attente
+# de l'heure ; (4) bascule : main revérifiée, ce même commit poussé sur main (la Pull Request passe « fusionnée »), construction prête mise en
+# ligne ; (5) vérifications en ligne ; (6) compte rendu (résumé, commentaire sur la Pull Request avec l'id). Une poussée faite avec le jeton de
+# l'automatisme ne relance pas pages.yml : ce workflow met en ligne lui-même, dans le groupe « pages » partagé avec pages.yml.
+run-name: Publication ${{ github.event.client_payload.version || inputs.version }} ${{ github.event.client_payload.id || inputs.id }}
+
+on:
+  repository_dispatch:
+    types: [publier-version]
+  workflow_dispatch:
+    inputs:
+      version: { description: 'Version (v0.N, celle de versions.json de l''instantané)', required: true, type: string }
+      pr: { description: 'Numéro de la Pull Request publication/v0.N → main', required: true, type: string }
+      sha: { description: 'Hash complet (40 caractères) validé de publication/v0.N', required: true, type: string }
+      heure: { description: 'Heure de sortie, ISO 8601 avec fuseau (2026-12-05T19:00:00+01:00)', required: true, type: string }
+      essai: { description: 'Essai à blanc : tout vérifier et construire, sans rien fusionner ni mettre en ligne', required: true, type: boolean, default: true }
+      id: { description: 'Identifiant de la demande (lettres, chiffres, . _ -)', required: true, type: string }
+  workflow_call:
+    inputs:
+      version: { required: true, type: string }
+      pr: { required: true, type: string }
+      sha: { required: true, type: string }
+      heure: { required: true, type: string }
+      essai: { required: true, type: boolean }
+      id: { required: true, type: string }
+      cible: { description: 'Essais : branche essai/publication-<n>-cible poussée à la place de main', required: true, type: string }
+      base: { description: 'Essais : base attendue de la Pull Request de test', required: true, type: string }
+
+permissions: {}
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Deux demandes simultanées avec le même id : l'une attend que l'autre ait fini ce contrôle, puis la trouve et s'arrête.
+    concurrency:
+      group: publier-${{ github.event.client_payload.id || inputs.id }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      etat: ${{ steps.verdict.outputs.etat }}
+      message: ${{ steps.verdict.outputs.message }}
+      version: ${{ steps.lire.outputs.version }}
+      pr: ${{ steps.lire.outputs.pr }}
+      sha: ${{ steps.lire.outputs.sha }}
+      heure: ${{ steps.lire.outputs.heure }}
+      essai: ${{ steps.lire.outputs.essai }}
+      id: ${{ steps.lire.outputs.id }}
+      cible: ${{ steps.lire.outputs.cible }}
+      base: ${{ steps.lire.outputs.base }}
+      essai_publication: ${{ steps.lire.outputs.essai_publication }}
+      main_sha: ${{ steps.verifier.outputs.main_sha }}
+      tete: ${{ steps.verifier.outputs.tete }}
+      titre: ${{ steps.verifier.outputs.titre }}
+      precedente: ${{ steps.verifier.outputs.precedente }}
+      avis_heure: ${{ steps.verifier.outputs.avis_heure }}
+    steps:
+      - id: lire
+        name: Lecture des champs
+        env:
+          CHAMPS: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload) || toJSON(inputs) }}
+          CIBLE: ${{ inputs.cible }}
+          BASE: ${{ inputs.base }}
+        run: |
+          set -euo pipefail
+          champ() { jq -r --arg k "$1" 'if has($k) and .[$k] != null then .[$k] | tostring else empty end' <<<"$CHAMPS"; }
+          ko() { echo "raison=$1" >> "$GITHUB_OUTPUT"; echo "::error::$1"; exit 1; }
+          version="$(champ version)"; pr="$(champ pr)"; sha="$(champ sha)"; heure="$(champ heure)"; essai="$(champ essai)"; id="$(champ id)"
+          [[ "$id" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || ko "id invalide (lettres, chiffres, . _ -, 64 au plus)"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          [[ "$pr" =~ ^[0-9]{1,7}$ ]] || ko "pr invalide (numéro attendu)"
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          [[ "$version" =~ ^v[0-9]{1,3}\.[0-9]{1,3}$ ]] || ko "version invalide (v0.N attendu)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || ko "sha invalide (40 caractères hexadécimaux attendus)"
+          [[ "$heure" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2})?(Z|[+-][0-9]{2}:[0-9]{2})$ ]] || ko "heure invalide (ISO 8601 avec fuseau attendu, par exemple 2026-12-05T19:00:00+01:00)"
+          date -d "$heure" +%s > /dev/null 2>&1 || ko "heure illisible"
+          case "$essai" in true) essai=true ;; false) essai=false ;; *) ko "essai invalide (true ou false attendu)" ;; esac
+          # Essais du lot 9m (workflow_call seulement : ces deux champs n'existent ni dans client_payload ni dans workflow_dispatch).
+          if [ -n "$CIBLE" ]; then
+            [[ "$CIBLE" =~ ^essai/publication-[0-9]+-cible$ ]] || ko "cible d'essai invalide"
+            [[ "$BASE" =~ ^(dev|essai/publication-[0-9]+-cible)$ ]] || ko "base d'essai invalide"
+            cible="$CIBLE"; base="$BASE"; essai_publication=oui
+          else
+            cible=main; base=main; essai_publication=non
+          fi
+          { echo "version=$version"; echo "sha=$sha"; echo "heure=$heure"; echo "essai=$essai"; echo "cible=$cible"; echo "base=$base"; echo "essai_publication=$essai_publication"; } >> "$GITHUB_OUTPUT"
+
+      - id: double
+        name: Demande déjà reçue ?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ID: ${{ steps.lire.outputs.id }}
+          SOI: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          # Exécutions du dépôt (toutes, en cours ou terminées) dont le titre est « Publication <version> <id> » ; la plus ancienne l'emporte.
+          anciennes=0
+          for page in 1 2 3 4 5; do
+            json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?per_page=100&page=${page}")"
+            n="$(jq --arg id "$ID" --argjson soi "$SOI" '[.workflow_runs[] | select(.id < $soi) | select((.display_title // "" | split(" ")) as $p | ($p | length) == 3 and $p[0] == "Publication" and $p[2] == $id)] | length' <<<"$json")"
+            anciennes=$((anciennes + n))
+            [ "$(jq '.workflow_runs | length' <<<"$json")" -lt 100 ] && break
+          done
+          echo "anciennes=$anciennes" >> "$GITHUB_OUTPUT"
+          echo "Exécutions plus anciennes avec l'id $ID : $anciennes"
+
+      - if: steps.double.outputs.anciennes == '0'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: verifier
+        name: Vérifications
+        if: steps.double.outputs.anciennes == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.lire.outputs.version }}
+          PR: ${{ steps.lire.outputs.pr }}
+          SHA: ${{ steps.lire.outputs.sha }}
+          HEURE: ${{ steps.lire.outputs.heure }}
+          ESSAI: ${{ steps.lire.outputs.essai }}
+          CIBLE: ${{ steps.lire.outputs.cible }}
+          BASE: ${{ steps.lire.outputs.base }}
+        run: |
+          set -euo pipefail
+          ko() { echo "raison=$1" >> "$GITHUB_OUTPUT"; echo "::error::$1"; exit 1; }
+          # Pull Request : ouverte, vers la base attendue (main), du même dépôt, tête = sha.
+          prj="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}")" || ko "Pull Request #${PR} introuvable"
+          [ "$(jq -r .state <<<"$prj")" = open ] || ko "Pull Request #${PR} non ouverte ($(jq -r .state <<<"$prj"))"
+          [ "$(jq -r .base.ref <<<"$prj")" = "$BASE" ] || ko "Pull Request #${PR} vers $(jq -r .base.ref <<<"$prj"), pas vers $BASE"
+          [ "$(jq -r .head.repo.full_name <<<"$prj")" = "$GITHUB_REPOSITORY" ] || ko "Pull Request #${PR} venue d'un autre dépôt"
+          tete="$(jq -r .head.sha <<<"$prj")"
+          [ "$tete" = "$SHA" ] || ko "sha a changé : tête de la Pull Request #${PR} = ${tete:0:7}, demandé ${SHA:0:7}"
+          { echo "tete=$(jq -r .head.ref <<<"$prj")"; echo "titre=$(jq -r .title <<<"$prj" | tr -d '\r\n')"; } >> "$GITHUB_OUTPUT"
+          # Vérifications du hash : aucune exécution en échec ni en cours (hors Publication), au moins un « Tests » réussi.
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${SHA}&per_page=100")"
+          autres="$(jq '[.workflow_runs[] | select((.path // "") | test("publier\\.yml$") | not)]' <<<"$runs")"
+          en_cours="$(jq '[.[] | select(.status != "completed")] | length' <<<"$autres")"
+          echecs="$(jq -r '[.[] | select(.status == "completed" and (.conclusion | IN("success", "skipped", "cancelled", "neutral") | not)) | "\(.name) \(.conclusion) (\(.id))"] | join(", ")' <<<"$autres")"
+          tests="$(jq '[.[] | select(.name == "Tests" and .conclusion == "success")] | length' <<<"$autres")"
+          [ "$en_cours" = 0 ] || ko "vérifications en cours sur ${SHA:0:7} : relancer à la fin"
+          [ -z "$echecs" ] || ko "vérifications en échec sur ${SHA:0:7} : $echecs"
+          [ "$tests" -ge 1 ] || ko "aucune exécution Tests réussie sur ${SHA:0:7}"
+          # Version de l'instantané.
+          latest="$(git show "${SHA}:versions.json" | jq -r .latest)" || ko "versions.json illisible sur ${SHA:0:7}"
+          [ "$latest" = "$VERSION" ] || ko "version $VERSION ≠ latest de versions.json ($latest)"
+          # main (ou la cible d'essai) inchangée depuis la création de l'instantané : ancêtre du sha, .github identique (le jeton de
+          # l'automatisme n'a pas le droit « workflows » : une poussée qui change .github serait refusée à l'heure).
+          main_sha="$(git rev-parse "origin/${CIBLE}")"
+          git merge-base --is-ancestor "$main_sha" "$SHA" || ko "main a changé : ${CIBLE} (${main_sha:0:7}) n'est pas un ancêtre de ${SHA:0:7}"
+          git diff --quiet "$main_sha" "$SHA" -- .github || ko ".github diffère entre ${CIBLE} et ${SHA:0:7} : fusionner d'abord ces fichiers dans main (jeton sans droit « workflows »)"
+          echo "main_sha=$main_sha" >> "$GITHUB_OUTPUT"
+          echo "precedente=$(git show "${main_sha}:versions.json" | jq -r .latest)" >> "$GITHUB_OUTPUT"
+          # Heure : entre 10 minutes et 5 heures dans le futur (essai : format, fuseau, futur ; avis sur le déclenchement réel).
+          h="$(date -d "$HEURE" +%s)"; maintenant="$(date +%s)"; ecart=$((h - maintenant))
+          if [ "$ESSAI" = true ]; then
+            [ "$ecart" -gt 0 ] || ko "heure passée ($HEURE)"
+            if [ "$ecart" -ge 600 ] && [ "$ecart" -le 18000 ]; then avis="acceptée si le déclenchement réel avait lieu maintenant"
+            else avis="refusée si le déclenchement réel avait lieu maintenant (il doit partir entre H − 5 h et H − 10 min ; l'admin le lance à H − 30 min)"; fi
+          else
+            [ "$ecart" -gt 0 ] || ko "heure passée ($HEURE)"
+            [ "$ecart" -ge 600 ] || ko "heure trop proche ($((ecart / 60)) min ; 10 min au moins)"
+            [ "$ecart" -le 18000 ] || ko "heure trop lointaine ($((ecart / 60)) min ; 5 h au plus)"
+            avis="acceptée"
+          fi
+          echo "avis_heure=$avis" >> "$GITHUB_OUTPUT"
+
+      # Déclenchement réel : attendre qu'aucune exécution de pages.yml ne soit en cours ou en attente, pour que le job publier entre aussitôt
+      # dans le groupe « pages » (un job en attente dans un groupe est annulé par le suivant qui arrive).
+      - name: Groupe « pages » libre ?
+        if: steps.verifier.outcome == 'success' && steps.lire.outputs.essai == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 32); do
+            n="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/pages.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.status != "completed")] | length' || echo 0)"
+            [ "$n" = 0 ] && { echo "Aucune exécution de pages.yml en cours"; exit 0; }
+            echo "pages.yml : $n exécution(s) en cours ou en attente ; nouvelle lecture dans 15 s"; sleep 15
+          done
+          echo "::warning::pages.yml toujours occupé après 8 min : le job publier attendra son tour dans le groupe « pages »"
+
+      - id: verdict
+        name: Verdict
+        if: always()
+        env:
+          ANCIENNES: ${{ steps.double.outputs.anciennes }}
+          RAISON: ${{ steps.lire.outputs.raison || steps.verifier.outputs.raison }}
+          VERIFIER: ${{ steps.verifier.outcome }}
+        run: |
+          if [ "$ANCIENNES" != "" ] && [ "$ANCIENNES" != 0 ]; then { echo "etat=deja-recue"; echo "message=Demande déjà reçue"; } >> "$GITHUB_OUTPUT"
+          elif [ "$VERIFIER" = success ]; then { echo "etat=ok"; echo "message=vérifications réussies"; } >> "$GITHUB_OUTPUT"
+          else { echo "etat=ko"; echo "message=${RAISON:-contrôle interrompu}"; } >> "$GITHUB_OUTPUT"; fi
+
+  publier:
+    needs: controle
+    if: needs.controle.outputs.etat == 'ok'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    # Groupe partagé avec pages.yml : aucune mise en ligne de dev entre la construction et la bascule, ni sur l'ancienne Recette après
+    # (une exécution de pages.yml en attente reprend main à sa tête, la fusion). Essai : groupe propre (rien n'est mis en ligne).
+    concurrency:
+      group: ${{ needs.controle.outputs.essai == 'true' && format('publier-essai-{0}', needs.controle.outputs.id) || 'pages' }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+      pull-requests: read
+      actions: read
+    environment: ${{ needs.controle.outputs.essai == 'false' && needs.controle.outputs.essai_publication == 'non' && 'github-pages' || '' }}
+    outputs:
+      raison: ${{ steps.attente.outputs.raison || steps.bascule.outputs.raison || steps.fusion.outputs.raison || steps.construire.outputs.raison || steps.envoi.outputs.raison || steps.reprise.outputs.raison }}
+      fusion: ${{ steps.fusion.outputs.fusion }}
+      pousse: ${{ steps.bascule.outputs.pousse }}
+      heure_poussee: ${{ steps.bascule.outputs.heure }}
+      en_ligne: ${{ steps.mise.outputs.en_ligne }}
+      heure_en_ligne: ${{ steps.mise.outputs.heure }}
+      url: ${{ steps.d1.outputs.page_url || steps.d2.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.controle.outputs.version }}
+      PR: ${{ needs.controle.outputs.pr }}
+      SHA: ${{ needs.controle.outputs.sha }}
+      HEURE: ${{ needs.controle.outputs.heure }}
+      ESSAI: ${{ needs.controle.outputs.essai }}
+      ID: ${{ needs.controle.outputs.id }}
+      CIBLE: ${{ needs.controle.outputs.cible }}
+      MAIN_SHA: ${{ needs.controle.outputs.main_sha }}
+      TETE: ${{ needs.controle.outputs.tete }}
+      TITRE: ${{ needs.controle.outputs.titre }}
+      REELLE: ${{ needs.controle.outputs.essai == 'false' && needs.controle.outputs.essai_publication == 'non' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          path: depot
+
+      - id: fusion
+        name: Commit de fusion (« Create a merge commit »), préparé une fois
+        working-directory: depot
+        run: |
+          set -euo pipefail
+          ko() { echo "raison=$1" >> "$GITHUB_OUTPUT"; echo "::error::$1"; exit 1; }
+          git fetch origin --prune
+          [ "$(git rev-parse "origin/${CIBLE}")" = "$MAIN_SHA" ] || ko "main a changé depuis le contrôle"
+          git -c advice.detachedHead=false checkout --detach "$MAIN_SHA"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            merge --no-ff --no-edit -m "Merge pull request #${PR} from ${GITHUB_REPOSITORY_OWNER}/${TETE}" -m "$TITRE" "$SHA" || ko "fusion impossible (conflit)"
+          git diff --quiet "$SHA" HEAD || ko "l'arbre fusionné diffère de l'instantané"
+          fusion="$(git rev-parse HEAD)"
+          git push origin "${fusion}:refs/publication/${ID}" || ko "poussée de la référence de travail refusée"
+          echo "fusion=$fusion" >> "$GITHUB_OUTPUT"
+          echo "Commit de fusion ${fusion} (parents ${MAIN_SHA:0:7} et ${SHA:0:7}) poussé sur refs/publication/${ID}"
+
+      # Construction à l'avance, comme pages.yml la ferait après la fusion : Recette = ce commit (extraction de travail du dépôt),
+      # dev/ = tête de dev, v0.N/ = archive ; mêmes commandes que le job deploy de pages.yml.
+      - name: Extraction du commit de fusion
+        env:
+          FUSION: ${{ steps.fusion.outputs.fusion }}
+        run: git -C depot worktree add --detach ../main "$FUSION"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: dev
+          path: dev
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: archive
+          path: archive
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - id: construire
+        name: Construction (main, dev) et assemblage
+        run: |
+          set -euo pipefail
+          ko() { echo "raison=$1" >> "$GITHUB_OUTPUT"; echo "::error::$1"; exit 1; }
+          (cd main && npm ci && npm run build) || ko "construction de main en échec"
+          (cd dev && npm ci && npm run build) || ko "construction de dev en échec"
+          node main/scripts/assemble.mjs --main main/_site --versions main/versions.json --out _site --dev dev/_site --archive archive || ko "assemblage en échec"
+          jq -e --arg v "$VERSION" '.recette.id == $v and (.evolutions | length) == 0' _site/Recette/site-info.json > /dev/null || ko "site construit : Recette différente de $VERSION ou évolutions non vides"
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - id: envoi
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        continue-on-error: true
+        with:
+          path: _site
+      # Avant l'heure : l'artefact doit être lisible (ce que deploy-pages lira, « Fetching artifact metadata ») ; sinon, envoi relancé.
+      - id: lisible
+        name: Artefact lisible ?
+        continue-on-error: true
+        run: |
+          for i in 1 2 3 4 5 6; do
+            n="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' || echo 0)"
+            [ "$n" = 1 ] && { echo "Artefact github-pages lisible"; exit 0; }
+            sleep 10
+          done
+          exit 1
+      - id: reprise
+        name: Envoi relancé
+        if: steps.envoi.outcome == 'failure' || steps.lisible.outcome == 'failure'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: _site
+
+      - id: attente
+        name: Attente de l'heure de sortie
+        if: env.ESSAI == 'false'
+        run: |
+          set -euo pipefail
+          h="$(date -d "$HEURE" +%s)"
+          echo "Attente jusqu'à $(date -u -d "@$h" +%FT%TZ) ($(( (h - $(date +%s)) / 60 )) min)"
+          while [ "$(date +%s)" -lt "$h" ]; do r=$((h - $(date +%s))); sleep $(( r > 20 ? 20 : (r > 0 ? r : 0) )); done
+          echo "Heure atteinte : $(date -u +%FT%T.%3NZ)"
+
+      - id: bascule
+        name: Bascule (poussée du commit de fusion préparé)
+        if: env.ESSAI == 'false'
+        working-directory: depot
+        env:
+          FUSION: ${{ steps.fusion.outputs.fusion }}
+        run: |
+          set -euo pipefail
+          ko() { echo "raison=$1" >> "$GITHUB_OUTPUT"; echo "::error::$1"; exit 1; }
+          actuel="$(git ls-remote origin "refs/heads/${CIBLE}" | cut -f1)"
+          [ "$actuel" = "$MAIN_SHA" ] || ko "main a changé pendant l'attente (${actuel:0:7} au lieu de ${MAIN_SHA:0:7}) : rien poussé"
+          prj="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}")"
+          [ "$(jq -r .state <<<"$prj")" = open ] || ko "Pull Request #${PR} fermée pendant l'attente : rien poussé"
+          [ "$(jq -r .head.sha <<<"$prj")" = "$SHA" ] || ko "sha a changé pendant l'attente : rien poussé"
+          git push origin "${FUSION}:refs/heads/${CIBLE}" || ko "poussée sur ${CIBLE} refusée"
+          { echo "pousse=oui"; echo "heure=$(date -u +%FT%T.%3NZ)"; } >> "$GITHUB_OUTPUT"
+          echo "Poussé sur ${CIBLE} : ${FUSION}"
+
+      - id: d1
+        name: Mise en ligne
+        if: env.ESSAI == 'false' && env.REELLE == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - id: d2
+        name: Mise en ligne relancée
+        if: env.ESSAI == 'false' && env.REELLE == 'true' && steps.d1.outcome == 'failure'
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - id: mise
+        name: Heure de la mise en ligne
+        if: env.ESSAI == 'false'
+        run: |
+          if [ "$REELLE" = true ]; then echo "en_ligne=oui" >> "$GITHUB_OUTPUT"; else echo "en_ligne=simulée" >> "$GITHUB_OUTPUT"; echo "Essai vers ${CIBLE} : mise en ligne simulée (aucun déploiement)"; fi
+          echo "heure=$(date -u +%FT%T.%3NZ)" >> "$GITHUB_OUTPUT"
+
+  compte-rendu:
+    needs: [controle, publier]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ETAT: ${{ needs.controle.outputs.etat }}
+      MESSAGE: ${{ needs.controle.outputs.message }}
+      VERSION: ${{ needs.controle.outputs.version }}
+      PR: ${{ needs.controle.outputs.pr }}
+      SHA: ${{ needs.controle.outputs.sha }}
+      HEURE: ${{ needs.controle.outputs.heure }}
+      ESSAI: ${{ needs.controle.outputs.essai }}
+      ID: ${{ needs.controle.outputs.id }}
+      CIBLE: ${{ needs.controle.outputs.cible }}
+      PRECEDENTE: ${{ needs.controle.outputs.precedente }}
+      AVIS: ${{ needs.controle.outputs.avis_heure }}
+      REELLE: ${{ needs.controle.outputs.essai == 'false' && needs.controle.outputs.essai_publication == 'non' }}
+      RESULTAT: ${{ needs.publier.result }}
+      RAISON: ${{ needs.publier.outputs.raison }}
+      FUSION: ${{ needs.publier.outputs.fusion }}
+      POUSSE: ${{ needs.publier.outputs.pousse }}
+      H_POUSSEE: ${{ needs.publier.outputs.heure_poussee }}
+      EN_LIGNE: ${{ needs.publier.outputs.en_ligne }}
+      H_EN_LIGNE: ${{ needs.publier.outputs.heure_en_ligne }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - id: enligne
+        name: Vérifications en ligne (Recette, version remplacée, dev, accueil)
+        if: needs.controle.outputs.essai == 'false' && needs.controle.outputs.essai_publication == 'non' && needs.publier.outputs.en_ligne == 'oui'
+        run: |
+          set -uo pipefail
+          site="https://nowyyy.github.io/Z-Survival"; ok=oui; lignes=""
+          note() { lignes="${lignes}- $1"$'\n'; }
+          for essai in 1 2 3 4 5 6; do
+            info="$(curl -fsS "${site}/Recette/build-info.json?r=$(date +%s%N)" || true)"
+            [ "$(jq -r .sha <<<"$info" 2>/dev/null)" = "${FUSION:0:7}" ] && break; sleep 10
+          done
+          if [ "$(jq -r '.sha + " " + .channel' <<<"$info" 2>/dev/null)" = "${FUSION:0:7} release" ]; then note "/Recette/build-info.json : ${FUSION:0:7}, release : OK"; else ok=non; note "/Recette/build-info.json : $info : KO"; fi
+          si="$(curl -fsS "${site}/Recette/site-info.json?r=$(date +%s%N)" || true)"
+          if jq -e --arg v "$VERSION" '.recette.id == $v and (.evolutions | length) == 0' <<<"$si" > /dev/null 2>&1; then note "/Recette/site-info.json : $VERSION, évolutions vides : OK"; else ok=non; note "/Recette/site-info.json : KO"; fi
+          for chemin in "" "Recette/" "Recette/jeu.html" "${PRECEDENTE}/jeu.html" "dev/jeu.html"; do
+            code="$(curl -s -o /dev/null -w '%{http_code}' "${site}/${chemin}?r=$(date +%s%N)")"
+            if [ "$code" = 200 ]; then note "/${chemin} : 200 : OK"; else ok=non; note "/${chemin} : ${code} : KO"; fi
+          done
+          { echo "ok=$ok"; echo "lignes<<FIN"; printf '%s' "$lignes"; echo "FIN"; } >> "$GITHUB_OUTPUT"
+      - name: Résumé et commentaire sur la Pull Request
+        env:
+          EN_LIGNE_OK: ${{ steps.enligne.outputs.ok }}
+          EN_LIGNE_LIGNES: ${{ steps.enligne.outputs.lignes }}
+        run: |
+          set -uo pipefail
+          entete="Publication ${VERSION:-?} ${ID:-?}"
+          if [ "$ETAT" = deja-recue ]; then verdict="Demande déjà reçue : rien fait (id ${ID})."
+          elif [ "$ETAT" != ok ]; then verdict="Échec à l'étape « contrôle » : ${MESSAGE:-contrôle interrompu}. Rien fusionné, rien mis en ligne."
+          elif [ "$ESSAI" = true ] && [ "$RESULTAT" = success ]; then verdict="Essai réussi : prêt pour ${HEURE} (heure ${AVIS}). Commit de fusion préparé ${FUSION}, site construit et envoyé ; rien fusionné, rien mis en ligne."
+          elif [ "$RESULTAT" = success ] && [ "$REELLE" = true ] && [ "$EN_LIGNE_OK" = oui ]; then verdict="OK : ${VERSION} en ligne. Poussée sur main à ${H_POUSSEE}, mise en ligne terminée à ${H_EN_LIGNE} (heure prévue ${HEURE}). main = ${FUSION}."
+          elif [ "$RESULTAT" = success ] && [ "$REELLE" = true ]; then verdict="Échec à l'étape « vérifications en ligne » : mise en ligne terminée à ${H_EN_LIGNE}, mais le site ne montre pas encore ${VERSION} (voir le détail)."
+          elif [ "$RESULTAT" = success ]; then verdict="OK (essai de bascule vers ${CIBLE}) : poussée à ${H_POUSSEE}, mise en ligne ${EN_LIGNE} à ${H_EN_LIGNE} (heure prévue ${HEURE}). ${CIBLE} = ${FUSION}."
+          elif [ "$RESULTAT" = cancelled ]; then verdict="Annulée$([ "$POUSSE" = oui ] && echo " après la poussée sur ${CIBLE} (${H_POUSSEE}) : mise en ligne à vérifier" || echo " avant la bascule : rien fusionné, rien mis en ligne")."
+          else verdict="Échec à l'étape « publication » : ${RAISON:-voir l’exécution}. $([ "$POUSSE" = oui ] && echo "Poussée sur ${CIBLE} faite (${H_POUSSEE}) : mise en ligne à reprendre (Actions → Pages → Run workflow sur main)." || echo "Rien poussé sur ${CIBLE}, rien mis en ligne.")"; fi
+          corps="${entete}"$'\n\n'"${verdict}"$'\n\n'"${EN_LIGNE_LIGNES:-}"$'\n'"Exécution : ${RUN_URL}"
+          printf '%s\n' "$corps" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$corps"
+          if [[ "${PR:-}" =~ ^[0-9]+$ ]]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -f body="$corps" > /dev/null || echo "::warning::commentaire refusé sur la Pull Request #${PR}"
+          fi
+          case "$verdict" in OK*|Essai\ réussi*|Demande\ déjà\ reçue*) exit 0 ;; *) exit 1 ;; esac
